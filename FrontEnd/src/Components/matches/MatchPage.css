@@ -1,0 +1,590 @@
+/* ==========================================
+   MATCH PAGE
+========================================== */
+
+.matches-page {
+    min-height: 100vh;
+    box-sizing: border-box;
+
+    padding: 40px 7.5%;
+
+    background: #faf9fd;
+
+    color: #11101b;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+}
+
+
+/* ==========================================
+   COACH HEADER
+========================================== */
+
+.coach-header {
+    display: flex;
+    align-items: center;
+
+    gap: 14px;
+
+    margin-bottom: 34px;
+}
+
+.coach-avatar {
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: #cda4e8;
+
+    color: white;
+
+    font-size: 16px;
+    font-weight: 700;
+
+    border: 3px solid #e3c9f2;
+}
+
+.coach-label {
+    font-size: 17px;
+
+    margin-bottom: 2px;
+}
+
+.coach-name {
+    font-size: 22px;
+
+    font-weight: 600;
+}
+
+
+/* ==========================================
+   PAGE HEADER
+========================================== */
+
+.matches-header {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 28px;
+}
+
+.matches-header h1 {
+    margin: 0;
+
+    font-size: 40px;
+
+    font-weight: 700;
+}
+
+.matches-header p {
+    margin: 8px 0 0;
+
+    font-size: 18px;
+}
+
+
+/* ==========================================
+   CREATE MATCH BUTTON
+========================================== */
+
+.create-match-button {
+    padding: 12px 22px;
+
+    border: none;
+
+    border-radius: 10px;
+
+    background: #c1ec75;
+
+    color: #11101b;
+
+    font-size: 17px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition: 0.2s ease;
+}
+
+.create-match-button:hover {
+    background: #afe45d;
+
+    transform: translateY(-1px);
+}
+
+
+/* ==========================================
+   FILTER SECTION
+========================================== */
+
+.filters {
+    display: flex;
+
+    align-items: center;
+
+    gap: 16px;
+
+    margin-bottom: 32px;
+}
+
+
+/* Filter tabs container */
+
+.filter-tabs {
+    display: flex;
+
+    overflow: hidden;
+
+    border: 1px solid #d4cfdb;
+
+    border-radius: 9px;
+
+    background: white;
+}
+
+
+/* Individual filter */
+
+.filter {
+    padding: 9px 16px;
+
+    border: none;
+
+    border-right: 1px solid #ddd8e1;
+
+    background: white;
+
+    color: #17151d;
+
+    font-size: 16px;
+
+    cursor: pointer;
+
+    transition: 0.2s ease;
+}
+
+.filter:last-child {
+    border-right: none;
+}
+
+.filter:hover {
+    background: #f4edf8;
+}
+
+.filter.active {
+    background: #d3afea;
+}
+
+
+/* ==========================================
+   PLAYER FILTER
+========================================== */
+
+.player-filter {
+    padding: 9px 15px;
+
+    min-width: 190px;
+
+    border: 1px solid #d4cfdb;
+
+    border-radius: 9px;
+
+    background: white;
+
+    color: #17151d;
+
+    font-size: 16px;
+
+    cursor: pointer;
+
+    outline: none;
+}
+
+.player-filter:focus {
+    border-color: #a06ac4;
+}
+
+
+/* ==========================================
+   SECTION TITLE
+========================================== */
+
+.section-title {
+    margin: 0 0 14px;
+
+    font-size: 23px;
+
+    font-weight: 600;
+}
+
+
+/* ==========================================
+   MATCH GRID
+========================================== */
+
+.matches-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 30px 18px;
+}
+
+
+/* ==========================================
+   MATCH CARD
+========================================== */
+
+.match-card {
+    overflow: hidden;
+
+    border: 1px solid #dedbe3;
+
+    border-radius: 13px;
+
+    background: white;
+
+    box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.08);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.match-card:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 7px 16px rgba(0, 0, 0, 0.12);
+}
+
+
+/* ==========================================
+   MATCH MAIN CONTENT
+========================================== */
+
+.match-main {
+    min-height: 84px;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        40px
+        minmax(0, 1fr);
+
+    align-items: center;
+
+    padding: 15px;
+}
+
+
+/* ==========================================
+   PLAYERS
+========================================== */
+
+.players {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 8px;
+
+    min-width: 0;
+
+    font-size: 17px;
+}
+
+.players div {
+    overflow: hidden;
+
+    white-space: nowrap;
+
+    text-overflow: ellipsis;
+}
+
+
+/* ==========================================
+   VS
+========================================== */
+
+.versus {
+    text-align: center;
+
+    color: #55505c;
+
+    font-size: 15px;
+}
+
+
+/* ==========================================
+   SCORE
+========================================== */
+
+.score {
+    text-align: right;
+
+    min-width: 0;
+}
+
+.score-top {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: flex-end;
+
+    gap: 8px;
+}
+
+.score-top strong {
+    font-size: 18px;
+}
+
+.set-score {
+    margin-top: 8px;
+
+    font-size: 14px;
+
+    white-space: nowrap;
+}
+
+
+/* ==========================================
+   WIN / LOSS BADGES
+========================================== */
+
+.result {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 5px 8px;
+
+    border-radius: 6px;
+
+    font-size: 13px;
+
+    font-weight: 700;
+}
+
+.result.win {
+    background: #c1ec75;
+
+    color: #17200d;
+}
+
+.result.loss {
+    background: #f0d3e4;
+
+    color: #6b3151;
+}
+
+
+/* ==========================================
+   MATCH FOOTER
+========================================== */
+
+.match-footer {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 10px 15px;
+
+    border-top: 1px solid #e5e2e8;
+
+    font-size: 14px;
+}
+
+
+/* ==========================================
+   VIEW MORE
+========================================== */
+
+.match-footer button {
+    display: flex;
+
+    align-items: center;
+
+    gap: 3px;
+
+    padding: 0;
+
+    border: none;
+
+    background: transparent;
+
+    color: #11101b;
+
+    font-size: 14px;
+
+    cursor: pointer;
+}
+
+.match-footer button:hover {
+    color: #a06ac4;
+}
+
+.more-icon {
+    font-size: 18px;
+
+    line-height: 1;
+}
+
+
+/* ==========================================
+   LOADING
+========================================== */
+
+.matches-page > p {
+    font-size: 16px;
+}
+
+
+/* ==========================================
+   ERROR
+========================================== */
+
+.error-message {
+    padding: 12px 16px;
+
+    border-radius: 8px;
+
+    background: #f8e4e4;
+
+    color: #a32222;
+
+    font-size: 15px;
+}
+
+
+/* ==========================================
+   IPAD LANDSCAPE
+========================================== */
+
+/*
+   Designed around an iPad-sized display.
+   At approximately 1024px wide, we maintain
+   the three-column card layout.
+*/
+
+@media (max-width: 1050px) {
+
+    .matches-page {
+        padding: 32px 5%;
+    }
+
+    .matches-grid {
+        gap: 20px 14px;
+    }
+
+    .matches-header h1 {
+        font-size: 36px;
+    }
+
+    .matches-header p {
+        font-size: 17px;
+    }
+
+}
+
+
+/* ==========================================
+   TABLET / SMALL IPAD
+========================================== */
+
+@media (max-width: 850px) {
+
+    .matches-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .matches-header {
+        align-items: flex-start;
+
+        gap: 20px;
+    }
+
+}
+
+
+/* ==========================================
+   MOBILE
+========================================== */
+
+@media (max-width: 600px) {
+
+    .matches-page {
+        padding: 24px 16px;
+    }
+
+    .coach-header {
+        margin-bottom: 25px;
+    }
+
+    .coach-avatar {
+        width: 50px;
+        height: 50px;
+    }
+
+    .coach-name {
+        font-size: 19px;
+    }
+
+    .matches-header {
+        flex-direction: column;
+
+        align-items: flex-start;
+    }
+
+    .matches-header h1 {
+        font-size: 32px;
+    }
+
+    .create-match-button {
+        width: 100%;
+    }
+
+    .filters {
+        flex-direction: column;
+
+        align-items: stretch;
+    }
+
+    .filter-tabs {
+        width: 100%;
+    }
+
+    .filter {
+        flex: 1;
+
+        padding: 9px 8px;
+
+        font-size: 14px;
+    }
+
+    .player-filter {
+        width: 100%;
+    }
+
+    .matches-grid {
+        grid-template-columns: 1fr;
+    }
+}
