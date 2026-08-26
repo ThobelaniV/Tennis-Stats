@@ -1,0 +1,173 @@
+.live-match-page {
+  min-height: 100vh;
+  background: #f4f6f8;
+  padding: 24px;
+  font-family: Arial, sans-serif;
+}
+
+.live-match-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.live-match-header h1 {
+  margin: 0;
+}
+
+.live-match-header p {
+  margin-top: 6px;
+}
+
+.live-indicator {
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: red;
+}
+
+.score-board {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+
+  margin-bottom: 24px;
+}
+
+.score-board h2 {
+  font-size: 32px;
+  margin: 6px 0;
+}
+
+.match-content {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 24px;
+}
+
+.quick-stats,
+.point-entry {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.quick-stats h3,
+.point-entry h2 {
+  margin-top: 0;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.step-label {
+  margin-top: 24px;
+  font-weight: 600;
+}
+
+.button-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.point-button {
+  min-height: 72px;
+  border: 2px solid #d0d5dd;
+  border-radius: 10px;
+  background: white;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.point-button:hover {
+  background: #f2f4f7;
+}
+
+.point-button.selected {
+  border-color: #222;
+  background: #e8eaed;
+}
+
+.point-button.danger {
+  border-color: #d92d20;
+}
+
+.rally-length {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rally-length button {
+  width: 60px;
+  height: 60px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  background: white;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.last-point {
+  margin-top: 24px;
+  background: white;
+  border-radius: 12px;
+  padding: 18px;
+
+  display: flex;
+  gap: 10px;
+}
+
+.match-controls {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.undo-button,
+.end-match-button {
+  padding: 14px 22px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.undo-button {
+  background: white;
+  border: 1px solid #aaa;
+}
+
+.end-match-button {
+  background: #222;
+  color: white;
+  border: none;
+}
+
+@media (max-width: 800px) {
+  .match-content {
+    grid-template-columns: 1fr;
+  }
+
+  .score-board {
+    flex-direction: column;
+    gap: 16px;
+  }
+}
