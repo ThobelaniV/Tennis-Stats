@@ -12,7 +12,7 @@
 }
 
 
-/* BRAND */
+
 
 .login-brand {
     text-align: center;
@@ -38,7 +38,6 @@
 }
 
 
-/* CARD */
 
 .login-card {
     width: 100%;
@@ -61,8 +60,6 @@
     font-size: 30px;
 }
 
-
-/* INPUTS */
 
 .input-group {
     margin-bottom: 22px;
@@ -92,8 +89,6 @@
 }
 
 
-/* FORGOT PASSWORD */
-
 .forgot-password {
     text-align: center;
 
@@ -104,8 +99,6 @@
     font-size: 18px;
 }
 
-
-/* LOGIN BUTTON */
 
 .login-button {
     width: 100%;
@@ -123,7 +116,6 @@
 }
 
 
-/* SIGN UP */
 
 .signup-text {
     text-align: center;
