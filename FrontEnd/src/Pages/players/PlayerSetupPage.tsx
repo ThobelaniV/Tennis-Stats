@@ -7,6 +7,7 @@ import './PlayerSetupPage.css'
 
 export function PlayerSetupPage() {
   const { players, addPlayer, removePlayer, matches } = useData()
+  // Controlled input for the "add player" form below.
   const [name, setName] = useState('')
 
   const handleSubmit = (e: FormEvent) => {
@@ -17,6 +18,8 @@ export function PlayerSetupPage() {
     setName('')
   }
 
+  // A player with recorded matches can't be removed, since deleting them would
+  // orphan the playerAId/playerBId references on those matches.
   const playerHasMatches = (id: string) => matches.some((m) => m.playerAId === id || m.playerBId === id)
 
   return (
@@ -28,6 +31,7 @@ export function PlayerSetupPage() {
         </div>
       </header>
 
+      {/* Add-player form */}
       <Card>
         <form className="inline-form" onSubmit={handleSubmit}>
           <input
@@ -42,6 +46,7 @@ export function PlayerSetupPage() {
         </form>
       </Card>
 
+      {/* Roster list; each entry links to that player's analytics page */}
       <Card>
         <h3 className="heading-icon">
           <PlayersIcon size={18} />

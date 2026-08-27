@@ -10,12 +10,16 @@ import { MedalIcon, PlayersIcon, PulseIcon, TrophyIcon } from '../../Components/
 import './DashboardPage.css'
 
 export function DashboardPage() {
+  // Signed-in coach (for the greeting) and the shared player/match store.
   const { user } = useAuth()
   const { players, matches, getPlayer } = useData()
 
+  // Split matches by status for the "in progress" / "recent results" cards below.
   const inProgress = matches.filter((m) => m.status === 'in_progress')
   const completed = matches.filter((m) => m.status === 'completed')
 
+  // Rank players by win rate and only show ones who've actually finished a match,
+  // so new/winless players don't clutter the leaderboard.
   const topPerformers = rankByPerformance(computePlayerStats(players, matches))
     .filter((s) => s.completedMatches > 0)
     .slice(0, 5)
@@ -32,12 +36,14 @@ export function DashboardPage() {
         </Link>
       </header>
 
+      {/* Top-level counts; clicking "Players" jumps to the roster page */}
       <div className="dashboard-stat-grid">
         <StatTile label="Players" value={players.length} to="/players" icon={PlayersIcon} />
         <StatTile label="Matches in progress" value={inProgress.length} icon={PulseIcon} />
         <StatTile label="Matches completed" value={completed.length} icon={MedalIcon} />
       </div>
 
+      {/* Leaderboard: top 5 players by win rate, linking through to their profile */}
       <Card>
         <h3 className="heading-icon">
           <TrophyIcon size={18} />
@@ -62,6 +68,7 @@ export function DashboardPage() {
         </ol>
       </Card>
 
+      {/* Matches still being scored live, linking to the live scoring page */}
       <Card>
         <h3 className="heading-icon">
           <PulseIcon size={18} />
@@ -72,6 +79,7 @@ export function DashboardPage() {
           {inProgress.map((m) => (
             <li key={m.id}>
               <Link to={`/match/${m.id}/live`}>
+                {/* playerBName resolves either a roster player or a typed-in guest opponent name */}
                 {getPlayer(m.playerAId)?.name} vs {playerBName(m, getPlayer)}
               </Link>
               <span className="tag tag-live">Live</span>
@@ -80,6 +88,7 @@ export function DashboardPage() {
         </ul>
       </Card>
 
+      {/* Finished matches, most recent first, with the winner shown ahead of the loser */}
       <Card>
         <h3 className="heading-icon">
           <MedalIcon size={18} />
