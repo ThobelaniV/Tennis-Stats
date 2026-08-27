@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import { Link } from 'react-router-dom'
 import type { IconProps } from './icons'
+import './StatTile.css'
 
 export function StatTile({
   label,

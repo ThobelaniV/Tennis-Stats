@@ -8,6 +8,7 @@ import MatchesPage from '../Pages/matches/MatchPage'
 import CreateMatchPage from '../Pages/creatematch/CreateMatchPage'
 import LiveMatchPage from '../Pages/liveMatch/LiveMatchPage'
 import AnalyticsPage from '../Pages/analytics/AnalyticsPage'
+import './AppShell.css'
 
 function AppShell({ children }: { children: React.ReactNode }) {
   return (

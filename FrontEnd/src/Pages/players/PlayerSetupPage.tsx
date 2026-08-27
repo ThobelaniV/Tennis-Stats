@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Card } from '../../Components/dashboard/Card'
 import { useData } from '../../context/DataContext'
 import { PlayersIcon } from '../../Components/dashboard/icons'
+import './PlayerSetupPage.css'
 
 export function PlayerSetupPage() {
   const { players, addPlayer, removePlayer, matches } = useData()

@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { initials } from '../../utils/initials'
 import { AnalyticsIcon, DashboardIcon, NotesIcon, PlayersIcon, RacketIcon, TennisBallIcon } from './icons'
+import './Sidebar.css'
 
 const links = [
   { to: '/', label: 'Dashboard', icon: DashboardIcon },

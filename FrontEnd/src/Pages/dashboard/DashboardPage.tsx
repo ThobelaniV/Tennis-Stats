@@ -7,6 +7,7 @@ import { computePlayerStats, rankByPerformance } from '../../utils/playerStats'
 import { formatMatchScore } from '../../utils/tennisScoring'
 import { playerBName } from '../../utils/matchDisplay'
 import { MedalIcon, PlayersIcon, PulseIcon, TrophyIcon } from '../../Components/dashboard/icons'
+import './DashboardPage.css'
 
 export function DashboardPage() {
   const { user } = useAuth()
@@ -31,7 +32,7 @@ export function DashboardPage() {
         </Link>
       </header>
 
-      <div className="stat-row">
+      <div className="dashboard-stat-grid">
         <StatTile label="Players" value={players.length} to="/players" icon={PlayersIcon} />
         <StatTile label="Matches in progress" value={inProgress.length} icon={PulseIcon} />
         <StatTile label="Matches completed" value={completed.length} icon={MedalIcon} />

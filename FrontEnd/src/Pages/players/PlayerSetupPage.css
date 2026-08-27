@@ -1,0 +1,41 @@
+.inline-form {
+  display: flex;
+  gap: 12px;
+}
+
+.inline-form input {
+  flex: 1;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 30px;
+  background: var(--color-bg-alt);
+  font-size: 15px;
+}
+
+.roster-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.roster-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+}
+
+.roster-list li:hover {
+  background: var(--color-bg-alt);
+}
+
+.roster-list a {
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 500;
+}
