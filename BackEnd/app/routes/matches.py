@@ -26,3 +26,12 @@ def create_match(match: MatchCreate):
     matches.append(new_match)
 
     return new_match
+
+# Get a match by ID
+@router.get("/matches/{match_id}")
+def get_match(match_id: int):
+    for match in matches:
+        if match["id"] == match_id:
+            return match
+
+    return {"error": "Match not found"}
