@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Card } from '../components/Card'
-import { useData } from '../context/DataContext'
-import { PlayersIcon } from '../components/icons'
+import { Card } from '../../Components/dashboard/Card'
+import { useData } from '../../context/DataContext'
+import { PlayersIcon } from '../../Components/dashboard/icons'
 
 export function PlayerSetupPage() {
   const { players, addPlayer, removePlayer, matches } = useData()

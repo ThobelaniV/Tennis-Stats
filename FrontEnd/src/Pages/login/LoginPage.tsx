@@ -1,6 +1,21 @@
+import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import "./LoginPage.css";
 
 function LoginPage() {
+    const { login } = useAuth();
+    const navigate = useNavigate();
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+
+    const handleSubmit = (event: FormEvent) => {
+        event.preventDefault();
+        const name = email.split("@")[0] || "Coach";
+        login(name, email);
+        navigate("/");
+    };
+
     return (
         <div className="login-page">
             <div className="login-brand">
@@ -13,7 +28,7 @@ function LoginPage() {
                 </p>
             </div>
 
-        <div className="login-card">
+        <form className="login-card" onSubmit={handleSubmit}>
             <h2>login</h2>
 
             <div className="input-group">
@@ -22,6 +37,8 @@ function LoginPage() {
                 <input
                     type="email"
                     placeholder="Enter your email"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
                 />
             </div>
 
@@ -31,6 +48,8 @@ function LoginPage() {
                 <input
                    type="password"
                    placeholder="Enter your password"
+                   value={password}
+                   onChange={(event) => setPassword(event.target.value)}
 
                 />
             </div>
@@ -39,7 +58,7 @@ function LoginPage() {
                 Forgot Password?
             </div>
 
-            <button className="login-button">
+            <button className="login-button" type="submit">
                 LOGIN
             </button>
 
@@ -48,7 +67,7 @@ function LoginPage() {
                 <span>SIGN UP</span>
             </div>
 
-        </div>
+        </form>
 
     </div>
     );

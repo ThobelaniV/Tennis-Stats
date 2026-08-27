@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { PointData } from "../../pages/LiveMatch/LiveMatchPage";
+import type { PointData } from "../../Pages/liveMatch/LiveMatchPage";
 
 type PointEntryProps = {
   onPointRecorded: (point: PointData) => void;

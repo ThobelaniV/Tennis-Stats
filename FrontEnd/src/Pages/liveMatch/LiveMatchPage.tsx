@@ -1,8 +1,8 @@
 import { useState } from "react";
-import ScoreBoard from "../../Components/LiveMatch/ScoreBoard";
-import QuickStats from "../../Components/LiveMatch/QuickStats";
-import PointEntry from "../../Components/LiveMatch/PointEntry";
-import MatchControls from "../../Components/LiveMatch/MatchControls";
+import ScoreBoard from "../../Components/liveMatch/ScoreBoard";
+import QuickStats from "../../Components/liveMatch/QuickStats";
+import PointEntry from "../../Components/liveMatch/PointEntry";
+import MatchControls from "../../Components/liveMatch/MatchControls";
 import "./LiveMatchPage.css";
 
 export type PointData = {

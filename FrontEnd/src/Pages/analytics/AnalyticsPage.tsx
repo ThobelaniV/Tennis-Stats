@@ -1,9 +1,9 @@
-import AnalyticsFilters from "../../Components/Analytics/AnalyticsFilters";
-import StatCard from "../../Components/Analytics/StatCard";
-import ServeStats from "../../Components/Analytics/ServeStats";
-import RallyStats from "../../Components/Analytics/RallyStats";
-import MatchTrends from "../../Components/Analytics/MatchTrends";
-import TrainingFocus from "../../Components/Analytics/TrainingFocus";
+import AnalyticsFilters from "../../Components/analytics/AnalyticsFilters";
+import StatCard from "../../Components/analytics/StatCard";
+import ServeStats from "../../Components/analytics/ServeStats";
+import RallyStats from "../../Components/analytics/RallyStats";
+import MatchTrends from "../../Components/analytics/MatchTrends";
+import TrainingFocus from "../../Components/analytics/TrainingFocus";
 import "./AnalyticsPage.css";
 
 const AnalyticsPage = () => {

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import type { Match } from "../types/Match";
-import MatchService from "../services/MatchService";
+import type { Match } from "../../types/Match";
+import MatchService from "../../services/MatchService";
 
 import "./MatchPage.css";
 

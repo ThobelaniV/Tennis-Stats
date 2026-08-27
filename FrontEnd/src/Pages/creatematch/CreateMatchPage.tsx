@@ -1,6 +1,6 @@
 import{ useEffect, useState } from "react";
-import type{ MatchFormData } from "../types/Match";
-import MatchService from "../services/MatchService";
+import type{ MatchFormData } from "../../types/Match";
+import MatchService from "../../services/MatchService";
 
 import "./CreateMatchPage.css";
 

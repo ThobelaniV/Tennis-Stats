@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
-import { Card } from '../components/Card'
-import { StatTile } from '../components/StatTile'
-import { useData } from '../context/DataContext'
-import { useAuth } from '../context/AuthContext'
-import { computePlayerStats, rankByPerformance } from '../utils/playerStats'
-import { formatMatchScore } from '../utils/tennisScoring'
-import { playerBName } from '../utils/matchDisplay'
-import { MedalIcon, PlayersIcon, PulseIcon, TrophyIcon } from '../components/icons'
+import { Card } from '../../Components/dashboard/Card'
+import { StatTile } from '../../Components/dashboard/StatTile'
+import { useData } from '../../context/DataContext'
+import { useAuth } from '../../context/AuthContext'
+import { computePlayerStats, rankByPerformance } from '../../utils/playerStats'
+import { formatMatchScore } from '../../utils/tennisScoring'
+import { playerBName } from '../../utils/matchDisplay'
+import { MedalIcon, PlayersIcon, PulseIcon, TrophyIcon } from '../../Components/dashboard/icons'
 
 export function DashboardPage() {
   const { user } = useAuth()
