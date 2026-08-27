@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
 from app.schemas.point import PointCreate
 
@@ -11,6 +11,18 @@ points = []
 @router.get("/points")
 def get_points():
     return points
+
+
+@router.get("/points/{point_id}")
+def get_point(point_id: int):
+    for point in points:
+        if point["id"] == point_id:
+            return point
+
+    raise HTTPException(
+        status_code=404,
+        detail="Point not found"
+    )
 
 
 @router.get("/matches/{match_id}/points")

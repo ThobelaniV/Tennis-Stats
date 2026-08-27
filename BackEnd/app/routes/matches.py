@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
 from app.schemas.match import MatchCreate
 
@@ -7,12 +7,12 @@ router = APIRouter()
 
 matches = []
 
-# Get all matches
+
 @router.get("/matches")
 def get_matches():
     return matches
 
-# Create a new match
+
 @router.post("/matches")
 def create_match(match: MatchCreate):
     new_match = {
@@ -27,11 +27,47 @@ def create_match(match: MatchCreate):
 
     return new_match
 
-# Get a match by ID
+
 @router.get("/matches/{match_id}")
 def get_match(match_id: int):
     for match in matches:
         if match["id"] == match_id:
             return match
 
-    return {"error": "Match not found"}
+    raise HTTPException(
+        status_code=404,
+        detail="Match not found"
+    )
+
+
+@router.put("/matches/{match_id}")
+def update_match(match_id: int, updated_match: MatchCreate):
+    for match in matches:
+        if match["id"] == match_id:
+            match["player_id"] = updated_match.player_id
+            match["opponent_name"] = updated_match.opponent_name
+            match["match_type"] = updated_match.match_type
+            match["court_surface"] = updated_match.court_surface
+
+            return match
+
+    raise HTTPException(
+        status_code=404,
+        detail="Match not found"
+    )
+
+
+@router.delete("/matches/{match_id}")
+def delete_match(match_id: int):
+    for match in matches:
+        if match["id"] == match_id:
+            matches.remove(match)
+
+            return {
+                "message": "Match deleted successfully"
+            }
+
+    raise HTTPException(
+        status_code=404,
+        detail="Match not found"
+    )
