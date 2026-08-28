@@ -1,6 +1,6 @@
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ServeOutcome(str, Enum):
@@ -21,4 +21,16 @@ class PointCreate(BaseModel):
     rally_length: int | None = Field(
         default=None,
         ge=1
+    )
+
+
+class PointResponse(BaseModel):
+    id: int
+    match_id: int
+    serve_outcome: str
+    rally_outcome: str | None
+    rally_length: int | None
+
+    model_config = ConfigDict(
+        from_attributes=True
     )
