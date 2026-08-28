@@ -9,7 +9,8 @@ const MATCHES_KEY = 'matchpoint_matches'
 interface DataContextValue {
   players: Player[]
   matches: Match[]
-  addPlayer: (name: string) => void
+  // photo is an optional base64 data URL, captured from a file input on the Players page.
+  addPlayer: (name: string, photo?: string) => void
   removePlayer: (id: string) => void
   getPlayer: (id: string) => Player | undefined
 }
@@ -23,8 +24,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   useEffect(() => saveJSON(PLAYERS_KEY, players), [players])
   useEffect(() => saveJSON(MATCHES_KEY, matches), [matches])
 
-  const addPlayer = (name: string) => {
-    setPlayers((prev) => [...prev, { id: generateId(), name, createdAt: new Date().toISOString() }])
+  const addPlayer = (name: string, photo?: string) => {
+    setPlayers((prev) => [...prev, { id: generateId(), name, createdAt: new Date().toISOString(), photo }])
   }
 
   const removePlayer = (id: string) => {

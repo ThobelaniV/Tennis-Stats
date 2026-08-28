@@ -4,6 +4,8 @@ export interface Player {
   id: string
   name: string
   createdAt: string
+  // Data URL (base64) for the player's uploaded profile picture, if any.
+  photo?: string
 }
 
 export interface SetScore {

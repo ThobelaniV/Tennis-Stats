@@ -1,0 +1,19 @@
+.player-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Larger avatar for the profile header, reusing the .avatar base styles from Sidebar.css */
+.avatar-lg {
+  width: 64px;
+  height: 64px;
+  font-size: 22px;
+}
+
+.win-rate-value {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--color-accent);
+}

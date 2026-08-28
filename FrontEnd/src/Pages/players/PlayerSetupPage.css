@@ -34,8 +34,55 @@
   background: var(--color-bg-alt);
 }
 
-.roster-list a {
+.roster-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   color: var(--color-text);
   text-decoration: none;
   font-weight: 500;
+}
+
+/* Small circular photo/initials badge used in the roster list */
+.avatar-sm {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+
+/* Clickable circular preview + hidden file input for choosing a profile picture */
+.photo-picker {
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--color-bg-alt);
+  border: 1px dashed var(--color-border);
+}
+
+.photo-picker-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-picker-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+}
+
+.photo-picker input[type='file'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
 }
