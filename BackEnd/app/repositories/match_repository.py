@@ -1,46 +1,71 @@
-matches = []
+from sqlalchemy.orm import Session
+
+from app.models.match import Match
 
 
-def get_all_matches():
-    return matches
+def get_all_matches(db: Session):
+    return db.query(Match).all()
 
 
-def get_match_by_id(match_id: int):
-    for match in matches:
-        if match["id"] == match_id:
-            return match
-
-    return None
-
-
-def create_match(match_data: dict):
-    new_match = {
-        "id": len(matches) + 1,
-        **match_data,
-    }
-
-    matches.append(new_match)
-
-    return new_match
+def get_match_by_id(
+    db: Session,
+    match_id: int
+):
+    return (
+        db.query(Match)
+        .filter(Match.id == match_id)
+        .first()
+    )
 
 
-def update_match(match_id: int, match_data: dict):
-    match = get_match_by_id(match_id)
+def create_match(
+    db: Session,
+    match_data: dict
+):
+    match = Match(**match_data)
 
-    if match is None:
-        return None
-
-    match.update(match_data)
+    db.add(match)
+    db.commit()
+    db.refresh(match)
 
     return match
 
 
-def delete_match(match_id: int):
-    match = get_match_by_id(match_id)
+def update_match(
+    db: Session,
+    match_id: int,
+    match_data: dict
+):
+    match = get_match_by_id(
+        db,
+        match_id
+    )
+
+    if match is None:
+        return None
+
+    for key, value in match_data.items():
+        setattr(match, key, value)
+
+    db.commit()
+    db.refresh(match)
+
+    return match
+
+
+def delete_match(
+    db: Session,
+    match_id: int
+):
+    match = get_match_by_id(
+        db,
+        match_id
+    )
 
     if match is None:
         return False
 
-    matches.remove(match)
+    db.delete(match)
+    db.commit()
 
     return True
