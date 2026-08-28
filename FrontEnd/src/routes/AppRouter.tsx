@@ -4,6 +4,7 @@ import { ProtectedRoute } from './ProtectedRoute'
 import LoginPage from '../Pages/login/LoginPage'
 import { DashboardPage } from '../Pages/dashboard/DashboardPage'
 import { PlayerSetupPage } from '../Pages/players/PlayerSetupPage'
+import { PlayerAnalyticsPage } from '../Pages/players/PlayerAnalyticsPage'
 import MatchesPage from '../Pages/matches/MatchPage'
 import CreateMatchPage from '../Pages/creatematch/CreateMatchPage'
 import LiveMatchPage from '../Pages/liveMatch/LiveMatchPage'
@@ -31,6 +32,7 @@ export function AppRouter() {
               <Routes>
                 <Route path="/" element={<DashboardPage />} />
                 <Route path="/players" element={<PlayerSetupPage />} />
+                <Route path="/players/:playerId" element={<PlayerAnalyticsPage />} />
                 <Route path="/matches" element={<MatchesPage />} />
                 <Route path="/create-match" element={<CreateMatchPage />} />
                 <Route path="/match/new" element={<CreateMatchPage />} />
