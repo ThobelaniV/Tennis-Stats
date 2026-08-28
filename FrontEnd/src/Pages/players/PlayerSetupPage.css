@@ -9,7 +9,9 @@
 
 .inline-form-top {
   display: flex;
-  align-items: flex-end;
+  /* flex-start so the labels ("Insert Picture"/"Name"/"Surname") line up on the
+     same row regardless of the photo circle vs. input having different heights. */
+  align-items: flex-start;
   gap: 16px;
   width: 100%;
 }
@@ -69,8 +71,9 @@
 .photo-picker {
   position: relative;
   flex-shrink: 0;
-  width: 46px;
-  height: 46px;
+  /* Matches the 44px height of the Name/Surname inputs beside it. */
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   overflow: hidden;
   cursor: pointer;
