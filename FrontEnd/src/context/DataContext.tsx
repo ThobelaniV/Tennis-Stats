@@ -16,6 +16,9 @@ interface DataContextValue {
   // entry point used by both the Create Match page and (later) live scoring.
   createMatch: (input: NewMatchInput) => Match
   getMatch: (id: string) => Match | undefined
+  // Shallow-merges a patch into an existing match — used by live scoring to
+  // record games/sets and mark the match completed.
+  updateMatch: (id: string, patch: Partial<Match>) => void
 }
 
 const DataContext = createContext<DataContextValue | undefined>(undefined)
@@ -51,9 +54,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const getMatch = (id: string) => matches.find((m) => m.id === id)
 
+  const updateMatch = (id: string, patch: Partial<Match>) => {
+    setMatches((prev) => prev.map((m) => (m.id === id ? { ...m, ...patch } : m)))
+  }
+
   return (
     <DataContext.Provider
-      value={{ players, matches, addPlayer, removePlayer, getPlayer, createMatch, getMatch }}
+      value={{ players, matches, addPlayer, removePlayer, getPlayer, createMatch, getMatch, updateMatch }}
     >
       {children}
     </DataContext.Provider>
