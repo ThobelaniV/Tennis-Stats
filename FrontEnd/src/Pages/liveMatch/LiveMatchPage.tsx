@@ -51,8 +51,10 @@ const LiveMatchPage = () => {
   const match = matchId ? getMatch(matchId) : undefined;
 
   const [gamePoints, setGamePoints] = useState<GamePoints>(zeroGame);
-  const [aces, setAces] = useState(0);
-  const [doubleFaults, setDoubleFaults] = useState(0);
+  // Seed from the match's saved stats, so leaving and returning to a live match
+  // (or reloading the page) doesn't reset the aces/double-fault tally to zero.
+  const [aces, setAces] = useState(() => match?.stats?.aces ?? 0);
+  const [doubleFaults, setDoubleFaults] = useState(() => match?.stats?.doubleFaults ?? 0);
   const [lastPoint, setLastPoint] = useState<PointData | null>(null);
   const [pointLog, setPointLog] = useState<PointData[]>([]);
   const [history, setHistory] = useState<Snapshot[]>([]);
@@ -91,8 +93,15 @@ const LiveMatchPage = () => {
     setHistory((h) => [...h, { gamePoints, matchState: match.state, aces, doubleFaults, pointLog }]);
     setLastPoint(point);
     setPointLog((log) => [...log, point]);
-    if (point.serveOutcome === "ACE") setAces((n) => n + 1);
-    if (point.serveOutcome === "DOUBLE_FAULT") setDoubleFaults((n) => n + 1);
+
+    // Computed synchronously (not via setState's functional form) so the same
+    // up-to-date numbers can be written into the match record below, in the
+    // same call -- setAces(n => n + 1) wouldn't be visible until next render.
+    const newAces = point.serveOutcome === "ACE" ? aces + 1 : aces;
+    const newDoubleFaults = point.serveOutcome === "DOUBLE_FAULT" ? doubleFaults + 1 : doubleFaults;
+    setAces(newAces);
+    setDoubleFaults(newDoubleFaults);
+    const stats = { aces: newAces, doubleFaults: newDoubleFaults };
 
     const winner = pointWinner(point);
     const updated: GamePoints =
@@ -101,6 +110,7 @@ const LiveMatchPage = () => {
     const gameWinner = isGameWon(updated.a, updated.b);
     if (!gameWinner) {
       setGamePoints(updated);
+      updateMatch(match.id, { stats });
       return;
     }
 
@@ -108,6 +118,7 @@ const LiveMatchPage = () => {
     const { state, matchWinner } = applyGameWin(match.state, gameWinner);
     updateMatch(match.id, {
       state,
+      stats,
       ...(matchWinner ? { status: "completed", completedAt: new Date().toISOString() } : {}),
     });
   };
@@ -124,7 +135,12 @@ const LiveMatchPage = () => {
     setLastPoint(last.pointLog[last.pointLog.length - 1] ?? null);
     // Always pass a full MatchState (not a partial patch) so a reverted `winner`
     // is actually cleared rather than left over from a shallow merge.
-    updateMatch(match.id, { state: last.matchState, status: "in_progress", completedAt: undefined });
+    updateMatch(match.id, {
+      state: last.matchState,
+      status: "in_progress",
+      completedAt: undefined,
+      stats: { aces: last.aces, doubleFaults: last.doubleFaults },
+    });
   };
 
   const handleEndMatch = () => {
@@ -146,6 +162,7 @@ const LiveMatchPage = () => {
       status: "completed",
       completedAt: new Date().toISOString(),
       state: { ...match.state, winner: setsWon.A > setsWon.B ? "A" : "B" },
+      stats: { aces, doubleFaults },
     });
   };
 

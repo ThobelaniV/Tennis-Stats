@@ -12,6 +12,9 @@ interface DataContextValue {
   addPlayer: (input: NewPlayerInput) => void
   removePlayer: (id: string) => void
   getPlayer: (id: string) => Player | undefined
+  // Shallow-merges a patch into an existing player — used to save edits like
+  // suggested training notes and the coach note.
+  updatePlayer: (id: string, patch: Partial<Player>) => void
   // Creates a new match in the 'in_progress' state (no score yet) — the single
   // entry point used by both the Create Match page and (later) live scoring.
   createMatch: (input: NewMatchInput) => Match
@@ -40,6 +43,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const getPlayer = (id: string) => players.find((p) => p.id === id)
 
+  const updatePlayer = (id: string, patch: Partial<Player>) => {
+    setPlayers((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)))
+  }
+
   const createMatch = (input: NewMatchInput): Match => {
     const match: Match = {
       id: generateId(),
@@ -60,7 +67,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   return (
     <DataContext.Provider
-      value={{ players, matches, addPlayer, removePlayer, getPlayer, createMatch, getMatch, updateMatch }}
+      value={{ players, matches, addPlayer, removePlayer, getPlayer, updatePlayer, createMatch, getMatch, updateMatch }}
     >
       {children}
     </DataContext.Provider>

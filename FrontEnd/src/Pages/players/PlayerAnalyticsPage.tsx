@@ -1,3 +1,4 @@
+import { useState, type ComponentType } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { Card } from '../../Components/dashboard/Card'
 import { StatTile } from '../../Components/dashboard/StatTile'
@@ -7,12 +8,96 @@ import { initials } from '../../utils/initials'
 import { fullName } from '../../utils/playerName'
 import { playerBName } from '../../utils/matchDisplay'
 import { formatMatchScore } from '../../utils/tennisScoring'
-import { MedalIcon, PulseIcon, TrophyIcon } from '../../Components/dashboard/icons'
+import { MedalIcon, NotesIcon, PulseIcon, RacketIcon, TrophyIcon, type IconProps } from '../../Components/dashboard/icons'
 import './PlayerAnalyticsPage.css'
+
+// Shared editable-text block used for both Suggested Training and Coach Note:
+// shows the saved text (or a placeholder) with an Edit button that swaps in a
+// textarea + Save/Cancel. `bulleted` renders each non-empty line as a list item
+// instead of one paragraph, for the training-notes case.
+function EditableNote({
+  title,
+  icon: Icon,
+  value,
+  placeholder,
+  bulleted,
+  onSave,
+}: {
+  title: string
+  icon: ComponentType<IconProps>
+  value: string
+  placeholder: string
+  bulleted?: boolean
+  onSave: (value: string) => void
+}) {
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(value)
+
+  const startEditing = () => {
+    setDraft(value)
+    setEditing(true)
+  }
+
+  const save = () => {
+    onSave(draft.trim())
+    setEditing(false)
+  }
+
+  const lines = value
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+  return (
+    <Card>
+      <div className="note-card-header">
+        <h3 className="heading-icon">
+          <Icon size={18} />
+          {title}
+        </h3>
+        {!editing && (
+          <button className="btn-ghost" onClick={startEditing}>
+            Edit
+          </button>
+        )}
+      </div>
+
+      {editing ? (
+        <>
+          <textarea
+            className="note-textarea"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder={placeholder}
+            rows={4}
+          />
+          <div className="note-actions">
+            <button className="btn-ghost" onClick={() => setEditing(false)}>
+              Cancel
+            </button>
+            <button className="btn-primary" onClick={save}>
+              Save
+            </button>
+          </div>
+        </>
+      ) : lines.length === 0 ? (
+        <p className="empty-state">{placeholder}</p>
+      ) : bulleted ? (
+        <ul className="note-bullets">
+          {lines.map((line, i) => (
+            <li key={i}>{line}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="note-text">{value}</p>
+      )}
+    </Card>
+  )
+}
 
 export function PlayerAnalyticsPage() {
   const { playerId } = useParams<{ playerId: string }>()
-  const { players, matches, getPlayer } = useData()
+  const { players, matches, getPlayer, updatePlayer } = useData()
   const player = playerId ? getPlayer(playerId) : undefined
 
   // Bad/stale link (e.g. a removed player) — bounce back to the roster instead of crashing.
@@ -36,6 +121,20 @@ export function PlayerAnalyticsPage() {
     .filter((m) => m.playerAId === player.id || m.playerBId === player.id)
     .slice()
     .sort((a, b) => (a.playedAt < b.playedAt ? 1 : -1))
+
+  // Aces/double-faults are recorded live (see LiveMatchPage) and saved onto each
+  // match as match.stats; games-played comes from summing every set's game count.
+  // Totals include in-progress matches too, so the averages update live.
+  const onCourtTotals = playerMatches.reduce(
+    (acc, m) => ({
+      games: acc.games + m.state.sets.reduce((sum, s) => sum + s.a + s.b, 0),
+      aces: acc.aces + (m.stats?.aces ?? 0),
+      doubleFaults: acc.doubleFaults + (m.stats?.doubleFaults ?? 0),
+    }),
+    { games: 0, aces: 0, doubleFaults: 0 },
+  )
+  const perGame = (total: number) => (onCourtTotals.games > 0 ? (total / onCourtTotals.games).toFixed(1) : '—')
+  const perMatch = (total: number) => (playerMatches.length > 0 ? (total / playerMatches.length).toFixed(1) : '—')
 
   return (
     <div className="page">
@@ -99,6 +198,52 @@ export function PlayerAnalyticsPage() {
           icon={TrophyIcon}
         />
       </div>
+
+      {/* On the court: averages derived from aces/double faults recorded during live
+          scoring across all of this player's matches. More can be added here as more
+          per-point detail gets tracked (e.g. rally win %) -- everything here is a
+          real computed average, not a placeholder number. */}
+      <Card>
+        <h3 className="heading-icon">
+          <RacketIcon size={18} />
+          On the court
+        </h3>
+        <dl className="profile-details">
+          <div>
+            <dt>Aces / game</dt>
+            <dd>{perGame(onCourtTotals.aces)}</dd>
+          </div>
+          <div>
+            <dt>Aces / match</dt>
+            <dd>{perMatch(onCourtTotals.aces)}</dd>
+          </div>
+          <div>
+            <dt>Double faults / game</dt>
+            <dd>{perGame(onCourtTotals.doubleFaults)}</dd>
+          </div>
+          <div>
+            <dt>Double faults / match</dt>
+            <dd>{perMatch(onCourtTotals.doubleFaults)}</dd>
+          </div>
+        </dl>
+      </Card>
+
+      <EditableNote
+        title="Suggested training"
+        icon={RacketIcon}
+        value={player.suggestedTraining ?? ''}
+        placeholder="No training notes yet. Click Edit to add some."
+        bulleted
+        onSave={(value) => updatePlayer(player.id, { suggestedTraining: value || undefined })}
+      />
+
+      <EditableNote
+        title="Coach note"
+        icon={NotesIcon}
+        value={player.coachNote ?? ''}
+        placeholder="No notes yet. Click Edit to add one."
+        onSave={(value) => updatePlayer(player.id, { coachNote: value || undefined })}
+      />
 
       {/* Recent games: opponent, result, score, plus when/where it was played */}
       <Card>
