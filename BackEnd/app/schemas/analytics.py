@@ -1,6 +1,13 @@
 from pydantic import BaseModel
 
 
+class RallyBreakdown(BaseModel):
+    one_to_three: int
+    four_to_six: int
+    seven_to_nine: int
+    ten_plus: int
+
+
 class MatchAnalyticsResponse(BaseModel):
     match_id: int
     total_points: int
@@ -11,3 +18,18 @@ class MatchAnalyticsResponse(BaseModel):
     first_serve_percentage: float
     rally_win_percentage: float
     average_rally_length: float
+
+
+class PlayerAnalyticsResponse(BaseModel):
+    player_id: int
+
+    total_matches: int
+    total_points: int
+
+    aces: int
+    double_faults: int
+
+    rally_win_percentage: float
+    average_rally_length: float
+
+    rally_breakdown: RallyBreakdown
