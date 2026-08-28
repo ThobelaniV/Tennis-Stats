@@ -1,16 +1,17 @@
+/* Add-player form: a photo+name row on top, then a grid of the remaining
+   profile fields below. .form-field/.form-grid are shared with CreateMatchPage.css. */
 .inline-form {
   display: flex;
-  gap: 12px;
+  flex-direction: column;
+  gap: 20px;
+  align-items: flex-start;
 }
 
-.inline-form input {
-  flex: 1;
-  height: 46px;
-  padding: 0 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 30px;
-  background: var(--color-bg-alt);
-  font-size: 15px;
+.inline-form-top {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  width: 100%;
 }
 
 .roster-list {

@@ -4,6 +4,7 @@ import { StatTile } from '../../Components/dashboard/StatTile'
 import { useData } from '../../context/DataContext'
 import { computePlayerStats } from '../../utils/playerStats'
 import { initials } from '../../utils/initials'
+import { fullName } from '../../utils/playerName'
 import { MedalIcon, PulseIcon, TrophyIcon } from '../../Components/dashboard/icons'
 import './PlayerAnalyticsPage.css'
 
@@ -31,10 +32,10 @@ export function PlayerAnalyticsPage() {
         <div className="player-header">
           {/* Profile picture set on the Players page; falls back to initials if none was uploaded */}
           <span className="avatar avatar-lg">
-            {player.photo ? <img src={player.photo} alt="" /> : <span>{initials(player.name)}</span>}
+            {player.photo ? <img src={player.photo} alt="" /> : <span>{initials(fullName(player))}</span>}
           </span>
           <div>
-            <h1>{player.name}</h1>
+            <h1>{fullName(player)}</h1>
             <p className="page-subtitle">Player analytics</p>
           </div>
         </div>
@@ -48,6 +49,39 @@ export function PlayerAnalyticsPage() {
         <StatTile label="Wins" value={wins} icon={TrophyIcon} />
         <StatTile label="Losses" value={losses} icon={MedalIcon} />
       </div>
+
+      {/* Profile details captured on the Players page; only rendered when at least one is set */}
+      {(player.age || player.height || player.handedness || player.sex) && (
+        <Card>
+          <h3 className="heading-icon">Profile</h3>
+          <dl className="profile-details">
+            {player.age && (
+              <div>
+                <dt>Age</dt>
+                <dd>{player.age}</dd>
+              </div>
+            )}
+            {player.height && (
+              <div>
+                <dt>Height</dt>
+                <dd>{player.height} cm</dd>
+              </div>
+            )}
+            {player.handedness && (
+              <div>
+                <dt>Handedness</dt>
+                <dd>{player.handedness}</dd>
+              </div>
+            )}
+            {player.sex && (
+              <div>
+                <dt>Sex</dt>
+                <dd>{player.sex}</dd>
+              </div>
+            )}
+          </dl>
+        </Card>
+      )}
 
       <Card>
         <h3 className="heading-icon">

@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext'
 import { computePlayerStats, rankByPerformance } from '../../utils/playerStats'
 import { formatMatchScore } from '../../utils/tennisScoring'
 import { playerBName } from '../../utils/matchDisplay'
+import { fullName } from '../../utils/playerName'
 import { MedalIcon, PlayersIcon, PulseIcon, TrophyIcon } from '../../Components/dashboard/icons'
 import './DashboardPage.css'
 
@@ -57,7 +58,7 @@ export function DashboardPage() {
             <li key={s.player.id}>
               <Link to={`/players/${s.player.id}`} className="performer-row">
                 <span className="performer-rank">#{i + 1}</span>
-                <span className="performer-name">{s.player.name}</span>
+                <span className="performer-name">{fullName(s.player)}</span>
                 <span className="performer-record">
                   {s.wins}W – {s.losses}L
                 </span>
@@ -80,7 +81,7 @@ export function DashboardPage() {
             <li key={m.id}>
               <Link to={`/match/${m.id}/live`}>
                 {/* playerBName resolves either a roster player or a typed-in guest opponent name */}
-                {getPlayer(m.playerAId)?.name} vs {playerBName(m, getPlayer)}
+                {fullName(getPlayer(m.playerAId))} vs {playerBName(m, getPlayer)}
               </Link>
               <span className="tag tag-live">Live</span>
             </li>
@@ -100,8 +101,8 @@ export function DashboardPage() {
             .slice()
             .reverse()
             .map((m) => {
-              const winnerName = m.state.winner === 'A' ? getPlayer(m.playerAId)?.name : playerBName(m, getPlayer)
-              const loserName = m.state.winner === 'A' ? playerBName(m, getPlayer) : getPlayer(m.playerAId)?.name
+              const winnerName = m.state.winner === 'A' ? fullName(getPlayer(m.playerAId)) : playerBName(m, getPlayer)
+              const loserName = m.state.winner === 'A' ? playerBName(m, getPlayer) : fullName(getPlayer(m.playerAId))
               return (
                 <li key={m.id}>
                   <Link to={`/match/${m.id}/summary`}>

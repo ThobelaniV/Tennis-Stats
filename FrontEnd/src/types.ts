@@ -1,10 +1,31 @@
 export type Side = 'A' | 'B'
 
+export type Handedness = 'Right' | 'Left'
+export type Sex = 'Female' | 'Male' | 'Other'
+
 export interface Player {
   id: string
+  // First/given name. Combine with `surname` for display via utils/playerName.
   name: string
   createdAt: string
+  surname?: string
+  age?: number
+  handedness?: Handedness
+  sex?: Sex
+  // Height in centimetres.
+  height?: number
   // Data URL (base64) for the player's uploaded profile picture, if any.
+  photo?: string
+}
+
+// Fields collected on the "add player" form. id/createdAt are filled in by DataContext.
+export interface NewPlayerInput {
+  name: string
+  surname?: string
+  age?: number
+  handedness?: Handedness
+  sex?: Sex
+  height?: number
   photo?: string
 }
 
