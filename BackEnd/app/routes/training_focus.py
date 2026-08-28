@@ -1,158 +1,97 @@
-from fastapi import HTTPException
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
-from app.repositories import (
-    match_repository,
-    player_repository,
-    training_focus_repository,
-)
-
+from app.config.database import get_db
 from app.schemas.training_focus import (
     TrainingFocusCreate,
     TrainingFocusUpdate,
+    TrainingFocusResponse,
+)
+from app.services import training_focus_service
+
+
+router = APIRouter(
+    tags=["Training Focus"]
 )
 
 
-def get_all(db: Session):
-    return training_focus_repository.get_all(
-        db
-    )
-
-
-def get_by_id(
-    db: Session,
-    focus_id: int
+@router.get(
+    "/training-focus",
+    response_model=list[TrainingFocusResponse]
+)
+def get_all_training_focus(
+    db: Session = Depends(get_db)
 ):
-    focus = (
-        training_focus_repository.get_by_id(
-            db,
-            focus_id
-        )
-    )
-
-    if focus is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Training focus not found"
-        )
-
-    return focus
+    return training_focus_service.get_all(db)
 
 
-def get_player_focus(
-    db: Session,
-    player_id: int
-):
-    player = player_repository.get_player_by_id(
-        db,
-        player_id
-    )
-
-    if player is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Player not found"
-        )
-
-    return training_focus_repository.get_by_player(
-        db,
-        player_id
-    )
-
-
-def create_focus(
-    db: Session,
-    focus: TrainingFocusCreate
-):
-    player = player_repository.get_player_by_id(
-        db,
-        focus.player_id
-    )
-
-    if player is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Player not found"
-        )
-
-    if focus.match_id is not None:
-
-        match = match_repository.get_match_by_id(
-            db,
-            focus.match_id
-        )
-
-        if match is None:
-            raise HTTPException(
-                status_code=404,
-                detail="Match not found"
-            )
-
-        if match.player_id != focus.player_id:
-            raise HTTPException(
-                status_code=400,
-                detail="Match does not belong to this player"
-            )
-
-    focus_data = {
-        "player_id": focus.player_id,
-        "match_id": focus.match_id,
-        "title": focus.title,
-        "description": focus.description,
-        "completed": False,
-    }
-
-    return training_focus_repository.create(
-        db,
-        focus_data
-    )
-
-
-def update_focus(
-    db: Session,
+@router.get(
+    "/training-focus/{focus_id}",
+    response_model=TrainingFocusResponse
+)
+def get_training_focus(
     focus_id: int,
-    focus: TrainingFocusUpdate
+    db: Session = Depends(get_db)
 ):
-    focus_data = {
-        "title": focus.title,
-        "description": focus.description,
-        "completed": focus.completed,
-    }
-
-    updated = (
-        training_focus_repository.update(
-            db,
-            focus_id,
-            focus_data
-        )
+    return training_focus_service.get_by_id(
+        db,
+        focus_id
     )
 
-    if updated is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Training focus not found"
-        )
 
-    return updated
-
-
-def delete_focus(
-    db: Session,
-    focus_id: int
+@router.get(
+    "/players/{player_id}/training-focus",
+    response_model=list[TrainingFocusResponse]
+)
+def get_player_training_focus(
+    player_id: int,
+    db: Session = Depends(get_db)
 ):
-    deleted = (
-        training_focus_repository.delete(
-            db,
-            focus_id
-        )
+    return training_focus_service.get_player_focus(
+        db,
+        player_id
     )
 
-    if not deleted:
-        raise HTTPException(
-            status_code=404,
-            detail="Training focus not found"
-        )
 
-    return {
-        "message": "Training focus deleted successfully"
-    }
+@router.post(
+    "/training-focus",
+    response_model=TrainingFocusResponse,
+    status_code=status.HTTP_201_CREATED
+)
+def create_training_focus(
+    focus: TrainingFocusCreate,
+    db: Session = Depends(get_db)
+):
+    return training_focus_service.create_focus(
+        db,
+        focus
+    )
+
+
+@router.put(
+    "/training-focus/{focus_id}",
+    response_model=TrainingFocusResponse
+)
+def update_training_focus(
+    focus_id: int,
+    focus: TrainingFocusUpdate,
+    db: Session = Depends(get_db)
+):
+    return training_focus_service.update_focus(
+        db,
+        focus_id,
+        focus
+    )
+
+
+@router.delete(
+    "/training-focus/{focus_id}"
+)
+def delete_training_focus(
+    focus_id: int,
+    db: Session = Depends(get_db)
+):
+    return training_focus_service.delete_focus(
+        db,
+        focus_id
+    )
