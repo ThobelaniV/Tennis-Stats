@@ -1,13 +1,17 @@
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from app.repositories import match_repository
-from app.repositories import player_repository
+from app.repositories import (
+    match_repository,
+    player_repository,
+)
 from app.schemas.match import MatchCreate
 
 
 def get_matches(db: Session):
-    return match_repository.get_all_matches(db)
+    return match_repository.get_all_matches(
+        db
+    )
 
 
 def get_match(
@@ -48,6 +52,8 @@ def create_match(
         "opponent_name": match.opponent_name,
         "match_type": match.match_type,
         "court_surface": match.court_surface,
+        "match_date": match.match_date,
+        "status": match.status.value,
     }
 
     return match_repository.create_match(
@@ -61,17 +67,32 @@ def update_match(
     match_id: int,
     match: MatchCreate
 ):
+    player = player_repository.get_player_by_id(
+        db,
+        match.player_id
+    )
+
+    if player is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Player not found"
+        )
+
     match_data = {
         "player_id": match.player_id,
         "opponent_name": match.opponent_name,
         "match_type": match.match_type,
         "court_surface": match.court_surface,
+        "match_date": match.match_date,
+        "status": match.status.value,
     }
 
-    updated_match = match_repository.update_match(
-        db,
-        match_id,
-        match_data
+    updated_match = (
+        match_repository.update_match(
+            db,
+            match_id,
+            match_data
+        )
     )
 
     if updated_match is None:
