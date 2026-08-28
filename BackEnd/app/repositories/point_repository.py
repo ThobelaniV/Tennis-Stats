@@ -1,33 +1,46 @@
-points = []
+from sqlalchemy.orm import Session
+
+from app.models.point import Point
 
 
-def get_all_points():
-    return points
+def get_all_points(db: Session):
+    return db.query(Point).all()
 
 
-def get_point_by_id(point_id: int):
-    for point in points:
-        if point["id"] == point_id:
-            return point
-
-    return None
-
-
-def get_points_by_match(match_id: int):
-    return [
-        point
-        for point in points
-        if point["match_id"] == match_id
-    ]
+def get_point_by_id(
+    db: Session,
+    point_id: int
+):
+    return (
+        db.query(Point)
+        .filter(Point.id == point_id)
+        .first()
+    )
 
 
-def create_point(match_id: int, point_data: dict):
-    new_point = {
-        "id": len(points) + 1,
-        "match_id": match_id,
-        **point_data,
-    }
+def get_points_by_match(
+    db: Session,
+    match_id: int
+):
+    return (
+        db.query(Point)
+        .filter(Point.match_id == match_id)
+        .all()
+    )
 
-    points.append(new_point)
 
-    return new_point
+def create_point(
+    db: Session,
+    match_id: int,
+    point_data: dict
+):
+    point = Point(
+        match_id=match_id,
+        **point_data
+    )
+
+    db.add(point)
+    db.commit()
+    db.refresh(point)
+
+    return point
