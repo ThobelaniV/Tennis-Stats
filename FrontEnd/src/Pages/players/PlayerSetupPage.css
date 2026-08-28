@@ -51,6 +51,20 @@
   font-size: 12px;
 }
 
+/* Wraps the photo-picker so it gets an "Insert Picture" label above it, matching
+   the label-above-control layout of the Name/Surname fields beside it. */
+.photo-picker-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.photo-picker-field > label:first-child {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
 /* Clickable circular preview + hidden file input for choosing a profile picture */
 .photo-picker {
   position: relative;

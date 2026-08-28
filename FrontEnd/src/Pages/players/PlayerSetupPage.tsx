@@ -86,22 +86,26 @@ export function PlayerSetupPage() {
         <form className="inline-form" onSubmit={handleSubmit}>
           <div className="inline-form-top">
             {/* Small circular preview of the chosen photo, falls back to a placeholder icon */}
-            <label className="photo-picker" title="Add a profile picture">
-              {photo ? (
-                <img src={photo} alt="" className="photo-picker-preview" />
-              ) : (
-                <span className="photo-picker-placeholder">
-                  <PlayersIcon size={18} />
-                </span>
-              )}
-              <input
-                key={photoInputKey}
-                type="file"
-                accept="image/*"
-                onChange={handlePhotoChange}
-                aria-label="Player profile picture"
-              />
-            </label>
+            <div className="photo-picker-field">
+              <label htmlFor="player-photo">Insert Picture</label>
+              <label className="photo-picker" title="Add a profile picture">
+                {photo ? (
+                  <img src={photo} alt="" className="photo-picker-preview" />
+                ) : (
+                  <span className="photo-picker-placeholder">
+                    <PlayersIcon size={18} />
+                  </span>
+                )}
+                <input
+                  id="player-photo"
+                  key={photoInputKey}
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoChange}
+                  aria-label="Player profile picture"
+                />
+              </label>
+            </div>
 
             <div className="form-field" style={{ flex: 1 }}>
               <label htmlFor="player-name">Name</label>
