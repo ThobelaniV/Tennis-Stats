@@ -39,3 +39,9 @@ class Player(Base):
         back_populates="player",
         cascade="all, delete-orphan"
     )
+
+    training_focus = relationship(
+        "TrainingFocus",
+        back_populates="player",
+        cascade="all, delete-orphan"
+    )
