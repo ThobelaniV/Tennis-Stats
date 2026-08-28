@@ -67,3 +67,9 @@ class Match(Base):
         back_populates="match",
         cascade="all, delete-orphan"
     )
+
+    training_focus = relationship(
+        "TrainingFocus",
+        back_populates="match",
+        cascade="all, delete-orphan"
+    )
