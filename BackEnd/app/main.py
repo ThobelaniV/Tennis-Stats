@@ -1,14 +1,9 @@
 from fastapi import FastAPI
 
-from app.config.database import Base, engine
 from app.routes.players import router as players_router
 from app.routes.matches import router as matches_router
 from app.routes.points import router as points_router
-
-# Import models so SQLAlchemy knows about them.
-from app.models import Player, Match, Point
-
-
+from app.routes.analytics import router as analytics_router
 
 
 app = FastAPI(
@@ -20,6 +15,7 @@ app = FastAPI(
 app.include_router(players_router)
 app.include_router(matches_router)
 app.include_router(points_router)
+app.include_router(analytics_router)
 
 
 @app.get("/")
