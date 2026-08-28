@@ -1,0 +1,35 @@
+from sqlalchemy import Column, Integer, String
+from sqlalchemy.orm import relationship
+
+from app.config.database import Base
+
+
+class Player(Base):
+    __tablename__ = "players"
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    first_name = Column(
+        String,
+        nullable=False
+    )
+
+    last_name = Column(
+        String,
+        nullable=False
+    )
+
+    age = Column(
+        Integer,
+        nullable=False
+    )
+
+    matches = relationship(
+        "Match",
+        back_populates="player",
+        cascade="all, delete-orphan"
+    )
