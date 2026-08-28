@@ -9,7 +9,6 @@ from app.routes.points import router as points_router
 from app.models import Player, Match, Point
 
 
-Base.metadata.create_all(bind=engine)
 
 
 app = FastAPI(
