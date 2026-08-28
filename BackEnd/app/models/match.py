@@ -1,4 +1,10 @@
-from sqlalchemy import Column, ForeignKey, Integer, String
+from sqlalchemy import (
+    Column,
+    Date,
+    ForeignKey,
+    Integer,
+    String,
+)
 from sqlalchemy.orm import relationship
 
 from app.config.database import Base
@@ -34,6 +40,17 @@ class Match(Base):
         nullable=False
     )
 
+    match_date = Column(
+        Date,
+        nullable=True
+    )
+
+    status = Column(
+        String,
+        nullable=False,
+        default="SCHEDULED"
+    )
+
     player = relationship(
         "Player",
         back_populates="matches"
@@ -41,6 +58,12 @@ class Match(Base):
 
     points = relationship(
         "Point",
+        back_populates="match",
+        cascade="all, delete-orphan"
+    )
+
+    notes = relationship(
+        "CoachNote",
         back_populates="match",
         cascade="all, delete-orphan"
     )
