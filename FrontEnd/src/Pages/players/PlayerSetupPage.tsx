@@ -4,6 +4,8 @@ import { Card } from '../../Components/dashboard/Card'
 import { useData } from '../../context/DataContext'
 import { PlayersIcon } from '../../Components/dashboard/icons'
 import { initials } from '../../utils/initials'
+// Player.name only holds the first name; fullName() joins it with the (optional)
+// surname for display in the roster and everywhere else a player is shown.
 import { fullName } from '../../utils/playerName'
 import type { Handedness, Sex } from '../../types'
 import './PlayerSetupPage.css'

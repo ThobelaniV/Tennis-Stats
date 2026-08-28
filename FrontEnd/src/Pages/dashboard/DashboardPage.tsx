@@ -6,6 +6,8 @@ import { useAuth } from '../../context/AuthContext'
 import { computePlayerStats, rankByPerformance } from '../../utils/playerStats'
 import { formatMatchScore } from '../../utils/tennisScoring'
 import { playerBName } from '../../utils/matchDisplay'
+// Player.name only holds the first name (surname is separate), so every player
+// display name below goes through fullName() rather than reading .name directly.
 import { fullName } from '../../utils/playerName'
 import { MedalIcon, PlayersIcon, PulseIcon, TrophyIcon } from '../../Components/dashboard/icons'
 import './DashboardPage.css'
