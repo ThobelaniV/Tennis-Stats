@@ -115,7 +115,7 @@ const LiveMatchPage = () => {
     }
 
     setGamePoints(zeroGame);
-    const { state, matchWinner } = applyGameWin(match.state, gameWinner);
+    const { state, matchWinner } = applyGameWin(match.state, gameWinner, match.bestOf ?? 3);
     updateMatch(match.id, {
       state,
       stats,

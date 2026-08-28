@@ -19,6 +19,7 @@ interface MatchFormData {
     tournamentName: string;
     tournamentType: string;
     format: "Singles" | "Doubles";
+    gameFormat: "Best of 3" | "Best of 5";
 }
 
 const emptyFormData: MatchFormData = {
@@ -31,6 +32,7 @@ const emptyFormData: MatchFormData = {
     tournamentName: "",
     tournamentType: "",
     format: "Singles",
+    gameFormat: "Best of 3",
 };
 
 function CreateMatchPage() {
@@ -80,6 +82,7 @@ function CreateMatchPage() {
             tournamentName: formData.tournamentName.trim() || undefined,
             tournamentType: formData.tournamentType || undefined,
             format: formData.format,
+            bestOf: formData.gameFormat === "Best of 5" ? 5 : 3,
         });
 
         // The new match now lives in the shared store, so jump to the list that reads it.
@@ -481,6 +484,51 @@ function CreateMatchPage() {
 
                             </div>
 
+
+                            {/* Game Format */}
+
+                            <div className="form-field full-width">
+
+                                <label>
+                                    Game Format
+                                </label>
+
+                                <div className="option-group">
+
+                                    {[
+                                        "Best of 3",
+                                        "Best of 5"
+                                    ].map(
+                                        gameFormat => (
+
+                                            <button
+                                                key={
+                                                    gameFormat
+                                                }
+                                                type="button"
+                                                className={
+                                                    formData.gameFormat ===
+                                                    gameFormat
+                                                        ? "option selected"
+                                                        : "option"
+                                                }
+                                                onClick={() =>
+                                                    handleChange(
+                                                        "gameFormat",
+                                                        gameFormat
+                                                    )
+                                                }
+                                            >
+                                                {gameFormat}
+                                            </button>
+
+                                        )
+                                    )}
+
+                                </div>
+
+                            </div>
+
                         </div>
 
                     </div>
@@ -576,6 +624,17 @@ function CreateMatchPage() {
 
                             <strong>
                                 {formData.format}
+                            </strong>
+                        </div>
+
+
+                        <div>
+                            <span>
+                                Game Format:
+                            </span>
+
+                            <strong>
+                                {formData.gameFormat}
                             </strong>
                         </div>
 

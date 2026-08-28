@@ -69,6 +69,8 @@ export interface Match {
   tournamentName?: string
   tournamentType?: string
   format?: 'Singles' | 'Doubles'
+  // Sets needed to win the match. Missing on older matches -- treat as 3 (applyGameWin's default).
+  bestOf?: 3 | 5
   stats?: MatchStats
 }
 
@@ -84,6 +86,7 @@ export interface NewMatchInput {
   tournamentName?: string
   tournamentType?: string
   format?: 'Singles' | 'Doubles'
+  bestOf?: 3 | 5
 }
 
 export interface AuthUser {
