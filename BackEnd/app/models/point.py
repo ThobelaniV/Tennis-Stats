@@ -1,4 +1,9 @@
-from sqlalchemy import Column, ForeignKey, Integer, String
+from sqlalchemy import (
+    Column,
+    ForeignKey,
+    Integer,
+    String,
+)
 from sqlalchemy.orm import relationship
 
 from app.config.database import Base
@@ -19,7 +24,12 @@ class Point(Base):
         nullable=False
     )
 
-    serve_outcome = Column(
+    serve_number = Column(
+        Integer,
+        nullable=False
+    )
+
+    serve_result = Column(
         String,
         nullable=False
     )
