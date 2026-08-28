@@ -18,6 +18,17 @@ def get_match_by_id(
     )
 
 
+def get_matches_by_player(
+    db: Session,
+    player_id: int
+):
+    return (
+        db.query(Match)
+        .filter(Match.player_id == player_id)
+        .all()
+    )
+
+
 def create_match(
     db: Session,
     match_data: dict
