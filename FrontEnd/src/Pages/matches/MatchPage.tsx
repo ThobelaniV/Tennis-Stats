@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import type { Match } from "../../types/Match";
-import MatchService from "../../services/MatchService";
+import type { Match } from "../../types";
+import { useData } from "../../context/DataContext";
+import { fullName } from "../../utils/playerName";
+import { playerBName } from "../../utils/matchDisplay";
+import { formatMatchScore } from "../../utils/tennisScoring";
 
 import "./MatchPage.css";
 
@@ -11,64 +14,36 @@ function MatchesPage() {
 
     const navigate = useNavigate();
 
-    const matchService = new MatchService();
-    const [matches, setMatches] =
-        useState<Match[]>([]);
+    // Reads from the same central store the Create Match and Players pages write
+    // to, so a match created there shows up here immediately -- no separate service.
+    const { matches, players, getPlayer } = useData();
 
     const [selectedFilter, setSelectedFilter] =
         useState("All Matches");
 
-    const [selectedPlayer, setSelectedPlayer] =
+    const [selectedPlayerId, setSelectedPlayerId] =
         useState("All Players");
-
-    const [loading, setLoading] =
-        useState(true);
-
-    const [error, setError] =
-        useState("");
-    useEffect(() => {
-
-        loadMatches();
-
-    }, []);
-
-
-    async function loadMatches() {
-
-        try {
-
-            setLoading(true);
-
-            const data =
-                await matchService.getMatches();
-
-            setMatches(data);
-
-        } catch (error) {
-
-            console.error(error);
-
-            setError(
-                "Unable to load matches."
-            );
-
-        } finally {
-
-            setLoading(false);
-        }
-    }
 
     function getFilteredMatches(): Match[] {
 
         let filtered = [...matches];
 
 
+        if (selectedFilter === "Recent") {
 
+            filtered = filtered
+                .slice()
+                .sort((a, b) => (a.playedAt < b.playedAt ? 1 : -1));
+        }
+
+        // A match's playerAId is always the roster player being tracked, so a
+        // "win" here means player A won.
         if (selectedFilter === "Wins") {
 
             filtered = filtered.filter(
                 match =>
-                    match.result === "WIN"
+                    match.status === "completed" &&
+                    match.state.winner === "A"
             );
         }
 
@@ -76,19 +51,20 @@ function MatchesPage() {
 
             filtered = filtered.filter(
                 match =>
-                    match.result === "LOSS"
+                    match.status === "completed" &&
+                    match.state.winner === "B"
             );
         }
 
 
         // Player filter
 
-        if (selectedPlayer !== "All Players") {
+        if (selectedPlayerId !== "All Players") {
 
             filtered = filtered.filter(
                 match =>
-                    match.playerName ===
-                    selectedPlayer
+                    match.playerAId ===
+                    selectedPlayerId
             );
         }
 
@@ -96,7 +72,7 @@ function MatchesPage() {
         return filtered;
     }
 
-    function viewMatch(matchId: number) {
+    function viewMatch(matchId: string) {
 
         navigate(
             `/matches/${matchId}`
@@ -109,18 +85,9 @@ function MatchesPage() {
     }
 
 
-    const players = [
-        "All Players",
-        ...Array.from(
-            new Set(
-                matches.map(
-                    match =>
-                        match.playerName
-                )
-            )
-        )
-    ];
-
+    // Only offer roster players who actually have a match on record, so the
+    // filter isn't cluttered with everyone in the roster.
+    const trackedPlayerIds = Array.from(new Set(matches.map(match => match.playerAId)));
 
     const filteredMatches =
         getFilteredMatches();
@@ -128,27 +95,6 @@ function MatchesPage() {
     return (
 
         <div className="matches-page">
-
-            <div className="coach-header">
-
-                <div className="coach-avatar">
-                    SM
-                </div>
-
-                <div>
-
-                    <div className="coach-label">
-                        Coach
-                    </div>
-
-                    <div className="coach-name">
-                        Sarah Mokoena
-                    </div>
-
-                </div>
-
-            </div>
-
 
             <div className="matches-header">
 
@@ -209,21 +155,25 @@ function MatchesPage() {
 
                 <select
                     className="player-filter"
-                    value={selectedPlayer}
+                    value={selectedPlayerId}
                     onChange={event =>
-                        setSelectedPlayer(
+                        setSelectedPlayerId(
                             event.target.value
                         )
                     }
                 >
 
-                    {players.map(player => (
+                    <option value="All Players">
+                        All Players
+                    </option>
+
+                    {trackedPlayerIds.map(playerId => (
 
                         <option
-                            key={player}
-                            value={player}
+                            key={playerId}
+                            value={playerId}
                         >
-                            {player}
+                            {fullName(getPlayer(playerId))}
                         </option>
 
                     ))}
@@ -236,57 +186,42 @@ function MatchesPage() {
                 Recent Match List
             </h2>
 
+            {players.length === 0 && (
 
-            {loading && (
+                <p className="empty-state">
+                    Add players on the Players page before creating a match.
+                </p>
+
+            )}
+
+            <div className="matches-grid">
+
+                {filteredMatches.map(
+                    match => (
+
+                        <MatchCard
+                            key={match.id}
+                            match={match}
+                            playerAName={fullName(getPlayer(match.playerAId))}
+                            playerBName={playerBName(match, getPlayer)}
+                            onView={
+                                viewMatch
+                            }
+                        />
+
+                    )
+                )}
+
+            </div>
+
+
+            {filteredMatches.length === 0 && (
 
                 <p>
-                    Loading matches...
+                    No matches found.
                 </p>
 
             )}
-
-
-            {error && (
-
-                <p className="error-message">
-                    {error}
-                </p>
-
-            )}
-
-
-            {!loading && !error && (
-
-                <div className="matches-grid">
-
-                    {filteredMatches.map(
-                        match => (
-
-                            <MatchCard
-                                key={match.id}
-                                match={match}
-                                onView={
-                                    viewMatch
-                                }
-                            />
-
-                        )
-                    )}
-
-                </div>
-
-            )}
-
-
-            {!loading &&
-                !error &&
-                filteredMatches.length === 0 && (
-
-                    <p>
-                        No matches found.
-                    </p>
-
-                )}
 
         </div>
     );
@@ -296,16 +231,23 @@ function MatchesPage() {
 interface MatchCardProps {
 
     match: Match;
+    playerAName: string;
+    playerBName: string;
 
     onView:
-        (matchId: number) => void;
+        (matchId: string) => void;
 }
 
 
 function MatchCard({
     match,
+    playerAName,
+    playerBName,
     onView
 }: MatchCardProps) {
+
+    const isCompleted = match.status === "completed";
+    const won = isCompleted && match.state.winner === "A";
 
     return (
 
@@ -316,11 +258,11 @@ function MatchCard({
                 <div className="players">
 
                     <div>
-                        {match.playerName}
+                        {playerAName}
                     </div>
 
                     <div>
-                        {match.opponentName}
+                        {playerBName}
                     </div>
 
                 </div>
@@ -336,24 +278,28 @@ function MatchCard({
                     <div className="score-top">
 
                         <strong>
-                            {match.score}
+                            {formatMatchScore(match.state)}
                         </strong>
 
                         <span
                             className={
-                                match.result === "WIN"
-                                    ? "result win"
-                                    : "result loss"
+                                !isCompleted
+                                    ? "result live"
+                                    : won
+                                        ? "result win"
+                                        : "result loss"
                             }
                         >
-                            {match.result}
+                            {isCompleted ? (won ? "WIN" : "LOSS") : "LIVE"}
                         </span>
 
                     </div>
 
-                    <div className="set-score">
-                        {match.sets}
-                    </div>
+                    {match.tournamentName && (
+                        <div className="set-score">
+                            {match.tournamentName}
+                        </div>
+                    )}
 
                 </div>
 
@@ -363,7 +309,7 @@ function MatchCard({
             <div className="match-footer">
 
                 <span>
-                    {match.date}
+                    {new Date(match.playedAt).toLocaleDateString()}
                 </span>
 
                 <button

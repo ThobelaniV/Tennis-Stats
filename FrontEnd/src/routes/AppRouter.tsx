@@ -38,6 +38,8 @@ export function AppRouter() {
                 <Route path="/match/new" element={<CreateMatchPage />} />
                 <Route path="/live-match" element={<LiveMatchPage />} />
                 <Route path="/match/:matchId/live" element={<LiveMatchPage />} />
+                {/* "View More" on the Matches list navigates here */}
+                <Route path="/matches/:matchId" element={<LiveMatchPage />} />
                 <Route path="/analytics" element={<AnalyticsPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>

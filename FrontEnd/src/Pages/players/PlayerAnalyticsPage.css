@@ -11,11 +11,17 @@
   font-size: 22px;
 }
 
-.win-rate-value {
-  margin: 0;
-  font-size: 40px;
-  font-weight: 700;
-  color: var(--color-accent);
+/* Widen the shared 3-column dashboard-stat-grid to fit the Win rate tile alongside
+   Matches played/Wins/Losses. Compound selector so it reliably beats the base
+   3-column rule regardless of CSS import order (plain global stylesheets, no modules). */
+.dashboard-stat-grid.player-stat-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .dashboard-stat-grid.player-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Age/Height/Handedness/Sex grid on the profile card */
@@ -41,4 +47,114 @@
   .profile-details {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.recent-games-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.game-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.game-row:hover {
+  background: var(--color-bg-alt);
+}
+
+.game-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.game-opponent {
+  flex: 1;
+  font-weight: 500;
+}
+
+.game-score {
+  font-weight: 600;
+}
+
+.game-meta {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.tag-win {
+  background: var(--color-success-soft);
+  color: #17200d;
+}
+
+.tag-loss {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+@media (max-width: 500px) {
+  .game-main {
+    flex-wrap: wrap;
+  }
+
+  .game-meta {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+/* Suggested Training / Coach Note cards */
+.note-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.note-card-header .heading-icon {
+  margin-bottom: 0;
+}
+
+.note-text {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.note-bullets {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.note-textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-alt);
+  font-family: inherit;
+  font-size: 15px;
+  resize: vertical;
+}
+
+.note-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
 }

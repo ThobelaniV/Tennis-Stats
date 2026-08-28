@@ -6,6 +6,8 @@ import { useAuth } from '../../context/AuthContext'
 import { computePlayerStats, rankByPerformance } from '../../utils/playerStats'
 import { formatMatchScore } from '../../utils/tennisScoring'
 import { playerBName } from '../../utils/matchDisplay'
+// Player.name only holds the first name (surname is separate), so every player
+// display name below goes through fullName() rather than reading .name directly.
 import { fullName } from '../../utils/playerName'
 import { MedalIcon, PlayersIcon, PulseIcon, TrophyIcon } from '../../Components/dashboard/icons'
 import './DashboardPage.css'
@@ -105,7 +107,9 @@ export function DashboardPage() {
               const loserName = m.state.winner === 'A' ? playerBName(m, getPlayer) : fullName(getPlayer(m.playerAId))
               return (
                 <li key={m.id}>
-                  <Link to={`/match/${m.id}/summary`}>
+                  {/* /matches/:id resolves to LiveMatchPage, which shows a completed-match
+                      summary for finished matches -- there's no separate summary page. */}
+                  <Link to={`/matches/${m.id}`}>
                     {winnerName} d. {loserName} · {formatMatchScore(m.state)}
                   </Link>
                   <span className="tag">Final</span>
