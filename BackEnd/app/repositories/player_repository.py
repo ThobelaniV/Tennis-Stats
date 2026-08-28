@@ -1,46 +1,71 @@
-players = []
+from sqlalchemy.orm import Session
+
+from app.models.player import Player
 
 
-def get_all_players():
-    return players
+def get_all_players(db: Session):
+    return db.query(Player).all()
 
 
-def get_player_by_id(player_id: int):
-    for player in players:
-        if player["id"] == player_id:
-            return player
-
-    return None
-
-
-def create_player(player_data: dict):
-    new_player = {
-        "id": len(players) + 1,
-        **player_data,
-    }
-
-    players.append(new_player)
-
-    return new_player
+def get_player_by_id(
+    db: Session,
+    player_id: int
+):
+    return (
+        db.query(Player)
+        .filter(Player.id == player_id)
+        .first()
+    )
 
 
-def update_player(player_id: int, player_data: dict):
-    player = get_player_by_id(player_id)
+def create_player(
+    db: Session,
+    player_data: dict
+):
+    player = Player(**player_data)
 
-    if player is None:
-        return None
-
-    player.update(player_data)
+    db.add(player)
+    db.commit()
+    db.refresh(player)
 
     return player
 
 
-def delete_player(player_id: int):
-    player = get_player_by_id(player_id)
+def update_player(
+    db: Session,
+    player_id: int,
+    player_data: dict
+):
+    player = get_player_by_id(
+        db,
+        player_id
+    )
+
+    if player is None:
+        return None
+
+    for key, value in player_data.items():
+        setattr(player, key, value)
+
+    db.commit()
+    db.refresh(player)
+
+    return player
+
+
+def delete_player(
+    db: Session,
+    player_id: int
+):
+    player = get_player_by_id(
+        db,
+        player_id
+    )
 
     if player is None:
         return False
 
-    players.remove(player)
+    db.delete(player)
+    db.commit()
 
     return True
