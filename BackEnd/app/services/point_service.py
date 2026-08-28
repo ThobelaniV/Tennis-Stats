@@ -1,8 +1,10 @@
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from app.repositories import match_repository
-from app.repositories import point_repository
+from app.repositories import (
+    match_repository,
+    point_repository,
+)
 from app.schemas.point import PointCreate
 
 
@@ -66,12 +68,15 @@ def create_point(
         )
 
     point_data = {
-        "serve_outcome": point.serve_outcome.value,
+        "serve_number": point.serve_number.value,
+        "serve_result": point.serve_result.value,
+
         "rally_outcome": (
             point.rally_outcome.value
             if point.rally_outcome
             else None
         ),
+
         "rally_length": point.rally_length,
     }
 
