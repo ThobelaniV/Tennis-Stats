@@ -1,79 +1,50 @@
-import{ useEffect, useState } from "react";
-import type{ MatchFormData } from "../../types/Match";
-import MatchService from "../../services/MatchService";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import { useData } from "../../context/DataContext";
+import { fullName } from "../../utils/playerName";
 
 import "./CreateMatchPage.css";
 
+// Local shape for the form fields; separate from the central Match type since
+// date/time are edited as two plain strings here and combined into `playedAt`
+// (an ISO string) only when the match is actually created.
+interface MatchFormData {
+    playerId: string;
+    opponentName: string;
+    date: string;
+    startTime: string;
+    surface: "Hard" | "Clay" | "Grass";
+    tournamentName: string;
+    tournamentType: string;
+    format: "Singles" | "Doubles";
+}
+
+const emptyFormData: MatchFormData = {
+    playerId: "",
+    opponentName: "",
+    date: "",
+    startTime: "",
+    surface: "Hard",
+    tournamentName: "",
+    tournamentType: "",
+    format: "Singles",
+};
+
 function CreateMatchPage() {
-    const matchService = new MatchService();
+    const navigate = useNavigate();
+    const { user } = useAuth();
+    // players/createMatch come from the same central store the Dashboard, Players,
+    // and Matches pages all read from -- so a player added on the Players page shows
+    // up here, and a match created here shows up everywhere else immediately.
+    const { players, createMatch } = useData();
 
-    const [formData, setFormData]= 
-    useState<MatchFormData>({
-        playerId: "",
-        playerName: "",
-        playerAge: 0,
+    const [formData, setFormData] =
+        useState<MatchFormData>(emptyFormData);
 
-        opponentName: "",
-        opponentAge: 0,
-
-        date: "",
-        startTime: "",
-
-        surface: "Hard",
-
-        tournamentName: "",
-        tournamentType: "",
-
-        format: "Singles"
-
-    });
-
-    const [players, setPlayers] =
-        useState<any[]> ([]);
-
-    useEffect(() => {
-        loadPlayers();
-    },[]);
-
-    async function loadPlayers() {
-        try {
-            const data = 
-                await matchService.getPlayers();
-            setPlayers(data);
-
-        } catch (error) {
-            console.log(
-                "Backend  not connected yet."
-            );
-
-            setPlayers([
-                {
-                    id: "1",
-                    name: "Anele Ngxongo",
-                    age: 22
-
-                },
-                {
-                    id: "2",
-                    name: "Samkelo Mlotshwa",
-                    age: 22
-
-                },
-
-                {
-                    id: "3",
-                    name: "Luvuyo Shandu",
-                    age: 21
-
-                }
-            ]);
-        }
-    }
-    
     function handleChange(
-
         field: keyof MatchFormData,
-        value: string | number
+        value: string
     ) {
         setFormData(
             previous => ({
@@ -83,84 +54,37 @@ function CreateMatchPage() {
         );
     }
 
-    function handlePlayerSelect(
-        playerId: string
-    ){
-        const selectedPlayer = 
-        players.find(
-            player =>
-                player.id === playerId
-        );
+    const selectedPlayer = players.find(player => player.id === formData.playerId);
 
-        if (!selectedPlayer){
+    function handleCreateMatch() {
+        const opponentName = formData.opponentName.trim();
+        // A match needs a roster player and an opponent name; silently no-op otherwise,
+        // same guard style used on the Players page's add-player form.
+        if (!formData.playerId || !opponentName) {
             return;
         }
 
-        setFormData(
-            previous => ({
-                ...previous,
-
-                playerId:
-                selectedPlayer.id,
-
-                playerName:
-                selectedPlayer.name,
-
-                playerAge:
-                selectedPlayer.age
-            })
-        );
-    }
-
-    async function createMatch() {
-        console.log(
-            "Creating match:",
-            formData
-        );
-
-        try {
-            await matchService.createMatch(
-                formData
-            );
-
-            alert("Match created successfully!");
-
-        } catch(error) {
-            console.log(
-                "Backend not connected:",
-                error
-            );
-
-            alert(
-                "Match information captured successfully."
-            );
-        }
-    }
-
-     function cancelMatch() {
-
-        console.log(
-            "Create match cancelled"
-        );
-
-        setFormData({
-            playerId: "",
-            playerName: "",
-            playerAge: 0,
-
-            opponentName: "",
-            opponentAge: 0,
-
-            date: "",
-            startTime: "",
-
-            surface: "Hard",
-
-            tournamentName: "",
-            tournamentType: "",
-
-            format: "Singles"
+        createMatch({
+            playerAId: formData.playerId,
+            playerBName: opponentName,
+            surface: formData.surface,
+            // Falls back to "now" if no date was picked, so the match always has a
+            // usable timestamp for sorting/display.
+            playedAt: formData.date
+                ? new Date(`${formData.date}T${formData.startTime || "00:00"}`).toISOString()
+                : new Date().toISOString(),
+            startTime: formData.startTime || undefined,
+            tournamentName: formData.tournamentName.trim() || undefined,
+            tournamentType: formData.tournamentType || undefined,
+            format: formData.format,
         });
+
+        // The new match now lives in the shared store, so jump to the list that reads it.
+        navigate("/matches");
+    }
+
+    function cancelMatch() {
+        setFormData(emptyFormData);
     }
 
 
@@ -189,7 +113,7 @@ function CreateMatchPage() {
                     </span>
 
                     <span>
-                        Coach: Sarah Mokoena
+                        Coach: {user?.name ?? "Coach"}
                     </span>
 
                 </div>
@@ -227,7 +151,7 @@ function CreateMatchPage() {
 
                         <div className="form-grid">
 
-                            {/* Player */}
+                            {/* Player -- pulled from the roster (Players page), not hardcoded */}
 
                             <div className="form-field">
 
@@ -241,7 +165,8 @@ function CreateMatchPage() {
                                     }
                                     onChange={
                                         event =>
-                                            handlePlayerSelect(
+                                            handleChange(
+                                                "playerId",
                                                 event.target.value
                                             )
                                     }
@@ -262,7 +187,7 @@ function CreateMatchPage() {
                                                     player.id
                                                 }
                                             >
-                                                {player.name}
+                                                {fullName(player)}
                                             </option>
 
                                         )
@@ -273,35 +198,7 @@ function CreateMatchPage() {
                             </div>
 
 
-                            {/* Player Age */}
-
-                            <div className="form-field">
-
-                                <label>
-                                    Player Age
-                                </label>
-
-                                <input
-                                    type="number"
-                                    value={
-                                        formData.playerAge ||
-                                        ""
-                                    }
-                                    onChange={
-                                        event =>
-                                            handleChange(
-                                                "playerAge",
-                                                Number(
-                                                    event.target.value
-                                                )
-                                            )
-                                    }
-                                />
-
-                            </div>
-
-
-                            {/* Opponent */}
+                            {/* Opponent -- a free-text guest, not added to the roster */}
 
                             <div className="form-field">
 
@@ -320,34 +217,6 @@ function CreateMatchPage() {
                                             handleChange(
                                                 "opponentName",
                                                 event.target.value
-                                            )
-                                    }
-                                />
-
-                            </div>
-
-
-                            {/* Opponent Age */}
-
-                            <div className="form-field">
-
-                                <label>
-                                    Opponent Age
-                                </label>
-
-                                <input
-                                    type="number"
-                                    value={
-                                        formData.opponentAge ||
-                                        ""
-                                    }
-                                    onChange={
-                                        event =>
-                                            handleChange(
-                                                "opponentAge",
-                                                Number(
-                                                    event.target.value
-                                                )
                                             )
                                     }
                                 />
@@ -443,6 +312,7 @@ function CreateMatchPage() {
                                                 key={
                                                     surface
                                                 }
+                                                type="button"
                                                 className={
                                                     formData.surface ===
                                                     surface
@@ -558,6 +428,7 @@ function CreateMatchPage() {
                                                 key={
                                                     format
                                                 }
+                                                type="button"
                                                 className={
                                                     formData.format ===
                                                     format
@@ -608,8 +479,7 @@ function CreateMatchPage() {
                         </span>
 
                         <strong>
-                            {formData.playerName ||
-                                "Select player"}
+                            {selectedPlayer ? fullName(selectedPlayer) : "Select player"}
                         </strong>
 
 
@@ -688,6 +558,7 @@ function CreateMatchPage() {
                     <div className="summary-actions">
 
                         <button
+                            type="button"
                             className="cancel-button"
                             onClick={
                                 cancelMatch
@@ -697,9 +568,10 @@ function CreateMatchPage() {
                         </button>
 
                         <button
+                            type="button"
                             className="create-button"
                             onClick={
-                                createMatch
+                                handleCreateMatch
                             }
                         >
                             Create Match

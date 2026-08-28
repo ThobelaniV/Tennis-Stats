@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import type { Match, NewPlayerInput, Player } from '../types'
+import type { Match, NewMatchInput, NewPlayerInput, Player } from '../types'
 import { loadJSON, saveJSON } from '../utils/storage'
 import { generateId } from '../utils/id'
 
@@ -12,6 +12,10 @@ interface DataContextValue {
   addPlayer: (input: NewPlayerInput) => void
   removePlayer: (id: string) => void
   getPlayer: (id: string) => Player | undefined
+  // Creates a new match in the 'in_progress' state (no score yet) — the single
+  // entry point used by both the Create Match page and (later) live scoring.
+  createMatch: (input: NewMatchInput) => Match
+  getMatch: (id: string) => Match | undefined
 }
 
 const DataContext = createContext<DataContextValue | undefined>(undefined)
@@ -33,8 +37,24 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const getPlayer = (id: string) => players.find((p) => p.id === id)
 
+  const createMatch = (input: NewMatchInput): Match => {
+    const match: Match = {
+      id: generateId(),
+      createdAt: new Date().toISOString(),
+      status: 'in_progress',
+      state: { sets: [] },
+      ...input,
+    }
+    setMatches((prev) => [...prev, match])
+    return match
+  }
+
+  const getMatch = (id: string) => matches.find((m) => m.id === id)
+
   return (
-    <DataContext.Provider value={{ players, matches, addPlayer, removePlayer, getPlayer }}>
+    <DataContext.Provider
+      value={{ players, matches, addPlayer, removePlayer, getPlayer, createMatch, getMatch }}
+    >
       {children}
     </DataContext.Provider>
   )

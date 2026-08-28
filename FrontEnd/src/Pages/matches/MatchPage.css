@@ -393,6 +393,13 @@
     color: #6b3151;
 }
 
+/* A match that hasn't finished yet (no winner recorded) */
+.result.live {
+    background: var(--color-danger-soft);
+
+    color: var(--color-danger);
+}
+
 
 /* ==========================================
    MATCH FOOTER
