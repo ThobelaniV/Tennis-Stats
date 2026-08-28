@@ -5,6 +5,8 @@ import { useData } from '../../context/DataContext'
 import { computePlayerStats } from '../../utils/playerStats'
 import { initials } from '../../utils/initials'
 import { fullName } from '../../utils/playerName'
+import { playerBName } from '../../utils/matchDisplay'
+import { formatMatchScore } from '../../utils/tennisScoring'
 import { MedalIcon, PulseIcon, TrophyIcon } from '../../Components/dashboard/icons'
 import './PlayerAnalyticsPage.css'
 
@@ -25,6 +27,15 @@ export function PlayerAnalyticsPage() {
   const losses = stats?.losses ?? 0
   const completedMatches = stats?.completedMatches ?? 0
   const winRate = stats?.winRate ?? 0
+
+  // Every match this player is part of, most recent first. Create Match always
+  // assigns the roster pick to side A and the opponent as a free-text guest, so
+  // in practice this player is always A -- but this also covers B in case a
+  // roster player is ever selectable as the opponent later.
+  const playerMatches = matches
+    .filter((m) => m.playerAId === player.id || m.playerBId === player.id)
+    .slice()
+    .sort((a, b) => (a.playedAt < b.playedAt ? 1 : -1))
 
   return (
     <div className="page">
@@ -88,6 +99,46 @@ export function PlayerAnalyticsPage() {
           icon={TrophyIcon}
         />
       </div>
+
+      {/* Recent games: opponent, result, score, plus when/where it was played */}
+      <Card>
+        <h3 className="heading-icon">
+          <MedalIcon size={18} />
+          Recent games
+        </h3>
+        {playerMatches.length === 0 ? (
+          <p className="empty-state">No matches recorded yet for this player.</p>
+        ) : (
+          <ul className="recent-games-list">
+            {playerMatches.map((m) => {
+              const isPlayerA = m.playerAId === player.id
+              const opponentName = isPlayerA ? playerBName(m, getPlayer) : fullName(getPlayer(m.playerAId))
+              const isCompleted = m.status === 'completed'
+              const won = isCompleted && m.state.winner === (isPlayerA ? 'A' : 'B')
+              const resultLabel = isCompleted ? (won ? 'Win' : 'Loss') : 'Live'
+              const resultClass = isCompleted ? (won ? 'tag tag-win' : 'tag tag-loss') : 'tag tag-live'
+
+              return (
+                <li key={m.id}>
+                  {/* /matches/:id resolves to LiveMatchPage, which shows either the live
+                      scoring screen or a completed-match summary depending on status. */}
+                  <Link to={`/matches/${m.id}`} className="game-row">
+                    <div className="game-main">
+                      <span className={resultClass}>{resultLabel}</span>
+                      <span className="game-opponent">vs {opponentName}</span>
+                      <span className="game-score">{formatMatchScore(m.state)}</span>
+                    </div>
+                    <div className="game-meta">
+                      <span>{new Date(m.playedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                      <span>{m.location || 'Location not set'}</span>
+                    </div>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </Card>
     </div>
   )
 }

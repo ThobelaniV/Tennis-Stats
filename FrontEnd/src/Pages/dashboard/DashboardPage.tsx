@@ -107,7 +107,9 @@ export function DashboardPage() {
               const loserName = m.state.winner === 'A' ? playerBName(m, getPlayer) : fullName(getPlayer(m.playerAId))
               return (
                 <li key={m.id}>
-                  <Link to={`/match/${m.id}/summary`}>
+                  {/* /matches/:id resolves to LiveMatchPage, which shows a completed-match
+                      summary for finished matches -- there's no separate summary page. */}
+                  <Link to={`/matches/${m.id}`}>
                     {winnerName} d. {loserName} · {formatMatchScore(m.state)}
                   </Link>
                   <span className="tag">Final</span>

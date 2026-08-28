@@ -15,6 +15,7 @@ interface MatchFormData {
     date: string;
     startTime: string;
     surface: "Hard" | "Clay" | "Grass";
+    location: string;
     tournamentName: string;
     tournamentType: string;
     format: "Singles" | "Doubles";
@@ -26,6 +27,7 @@ const emptyFormData: MatchFormData = {
     date: "",
     startTime: "",
     surface: "Hard",
+    location: "",
     tournamentName: "",
     tournamentType: "",
     format: "Singles",
@@ -68,6 +70,7 @@ function CreateMatchPage() {
             playerAId: formData.playerId,
             playerBName: opponentName,
             surface: formData.surface,
+            location: formData.location.trim() || undefined,
             // Falls back to "now" if no date was picked, so the match always has a
             // usable timestamp for sorting/display.
             playedAt: formData.date
@@ -283,6 +286,32 @@ function CreateMatchPage() {
                                         event =>
                                             handleChange(
                                                 "startTime",
+                                                event.target.value
+                                            )
+                                    }
+                                />
+
+                            </div>
+
+
+                            {/* Location */}
+
+                            <div className="form-field">
+
+                                <label>
+                                    Location
+                                </label>
+
+                                <input
+                                    type="text"
+                                    placeholder="Court or venue"
+                                    value={
+                                        formData.location
+                                    }
+                                    onChange={
+                                        event =>
+                                            handleChange(
+                                                "location",
                                                 event.target.value
                                             )
                                     }
@@ -512,6 +541,18 @@ function CreateMatchPage() {
 
                             <strong>
                                 {formData.surface}
+                            </strong>
+                        </div>
+
+
+                        <div>
+                            <span>
+                                Location:
+                            </span>
+
+                            <strong>
+                                {formData.location ||
+                                    "—"}
                             </strong>
                         </div>
 
