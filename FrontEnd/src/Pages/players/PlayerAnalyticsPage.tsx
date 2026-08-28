@@ -44,12 +44,6 @@ export function PlayerAnalyticsPage() {
         </Link>
       </header>
 
-      <div className="dashboard-stat-grid">
-        <StatTile label="Matches played" value={completedMatches} icon={PulseIcon} />
-        <StatTile label="Wins" value={wins} icon={TrophyIcon} />
-        <StatTile label="Losses" value={losses} icon={MedalIcon} />
-      </div>
-
       {/* Profile details captured on the Players page; only rendered when at least one is set */}
       {(player.age || player.height || player.handedness || player.sex) && (
         <Card>
@@ -83,17 +77,17 @@ export function PlayerAnalyticsPage() {
         </Card>
       )}
 
-      <Card>
-        <h3 className="heading-icon">
-          <TrophyIcon size={18} />
-          Win rate
-        </h3>
-        {completedMatches === 0 ? (
-          <p className="empty-state">No completed matches yet for this player.</p>
-        ) : (
-          <p className="win-rate-value">{Math.round(winRate * 100)}%</p>
-        )}
-      </Card>
+      {/* Win rate sits in the same row as the match counts rather than its own card */}
+      <div className="dashboard-stat-grid player-stat-grid">
+        <StatTile label="Matches played" value={completedMatches} icon={PulseIcon} />
+        <StatTile label="Wins" value={wins} icon={TrophyIcon} />
+        <StatTile label="Losses" value={losses} icon={MedalIcon} />
+        <StatTile
+          label="Win rate"
+          value={completedMatches === 0 ? '—' : `${Math.round(winRate * 100)}%`}
+          icon={TrophyIcon}
+        />
+      </div>
     </div>
   )
 }

@@ -11,11 +11,17 @@
   font-size: 22px;
 }
 
-.win-rate-value {
-  margin: 0;
-  font-size: 40px;
-  font-weight: 700;
-  color: var(--color-accent);
+/* Widen the shared 3-column dashboard-stat-grid to fit the Win rate tile alongside
+   Matches played/Wins/Losses. Compound selector so it reliably beats the base
+   3-column rule regardless of CSS import order (plain global stylesheets, no modules). */
+.dashboard-stat-grid.player-stat-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .dashboard-stat-grid.player-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Age/Height/Handedness/Sex grid on the profile card */
