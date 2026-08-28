@@ -33,3 +33,9 @@ class Player(Base):
         back_populates="player",
         cascade="all, delete-orphan"
     )
+
+    notes = relationship(
+        "CoachNote",
+        back_populates="player",
+        cascade="all, delete-orphan"
+    )
