@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import ScoreBoard from "../../Components/liveMatch/ScoreBoard";
 import QuickStats from "../../Components/liveMatch/QuickStats";
 import PointEntry from "../../Components/liveMatch/PointEntry";
@@ -7,7 +7,7 @@ import MatchControls from "../../Components/liveMatch/MatchControls";
 import { useData } from "../../context/DataContext";
 import { teamAName, teamBName } from "../../utils/matchDisplay";
 import { applyGameWin, formatMatchScore, isGameWon } from "../../utils/tennisScoring";
-import { computePointStats } from "../../utils/pointStats";
+import { computePointStats, pointWinner } from "../../utils/pointStats";
 import type { PointData, Side } from "../../types";
 import "./LiveMatchPage.css";
 
@@ -25,19 +25,6 @@ interface GamePoints {
 
 const zeroGame: GamePoints = { a: 0, b: 0 };
 
-// Who won a recorded point. Ace/double-fault are relative to who served
-// (point.server, defaulting to 'A' for points recorded before serve
-// alternation existed). Rally Won/Lost stay relative to OUR tracked player
-// (A) regardless of who served -- the coach is only tracking A's own rally
-// performance, so "Rally Won" always means A won it, even on the opponent's serve.
-function pointWinner(point: PointData): Side {
-  const server = point.server ?? "A";
-  const returner: Side = server === "A" ? "B" : "A";
-  if (point.serveOutcome === "ACE") return server;
-  if (point.serveOutcome === "DOUBLE_FAULT") return returner;
-  return point.rallyOutcome === "WON" ? "A" : "B";
-}
-
 // Snapshot of everything Undo needs to restore, taken right before a point is applied.
 interface Snapshot {
   gamePoints: GamePoints;
@@ -52,6 +39,7 @@ interface Snapshot {
 
 const LiveMatchPage = () => {
   const { matchId } = useParams<{ matchId: string }>();
+  const navigate = useNavigate();
   const { getMatch, getPlayer, updateMatch } = useData();
   const match = matchId ? getMatch(matchId) : undefined;
 
@@ -167,6 +155,12 @@ const LiveMatchPage = () => {
       ...serverPatch,
       ...(matchWinner ? { status: "completed", completedAt: new Date().toISOString() } : {}),
     });
+
+    // The match just finished -- jump straight to its analytics instead of
+    // sitting on the live scoring screen.
+    if (matchWinner) {
+      navigate(`/analytics/${match.id}`, { replace: true });
+    }
   };
 
   // A fault on the first attempt -- doesn't end the point (an "extra chance"
@@ -229,6 +223,8 @@ const LiveMatchPage = () => {
       serverPointsThisTurn,
       serveAttempt,
     });
+
+    navigate(`/analytics/${match.id}`, { replace: true });
   };
 
   if (isUpcoming) {

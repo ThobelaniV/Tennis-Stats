@@ -1,0 +1,101 @@
+export type RadarMetric = {
+  label: string;
+  // 0-100. Every metric plotted here is a percentage so the axes are directly
+  // comparable on one scale, rather than mixing in raw counts like aces.
+  value: number;
+};
+
+type PerformanceRadarProps = {
+  metrics: RadarMetric[];
+};
+
+const SIZE = 280;
+const CENTER = SIZE / 2;
+const RADIUS = 95;
+const LABEL_RADIUS = RADIUS + 40;
+const RINGS = [25, 50, 75, 100];
+
+// Axis index 0 starts straight up, the rest go clockwise around the circle.
+function pointOnAxis(index: number, total: number, radius: number) {
+  const angle = (Math.PI * 2 * index) / total - Math.PI / 2;
+  return {
+    x: CENTER + radius * Math.cos(angle),
+    y: CENTER + radius * Math.sin(angle),
+  };
+}
+
+// Star/radar chart: one axis per metric, all sharing a 0-100 scale, so the
+// filled shape gives an at-a-glance read on which parts of the game are
+// strong versus weak instead of scanning a list of separate numbers.
+const PerformanceRadar = ({ metrics }: PerformanceRadarProps) => {
+  const total = metrics.length;
+  const hasData = metrics.some((m) => m.value > 0);
+
+  const shapePoints = metrics
+    .map((m, i) => {
+      const { x, y } = pointOnAxis(i, total, (RADIUS * Math.max(0, Math.min(100, m.value))) / 100);
+      return `${x},${y}`;
+    })
+    .join(" ");
+
+  return (
+    <section className="analytics-card radar-card">
+      <h2>Performance Shape</h2>
+      <p className="section-description">
+        Serve and rally percentages plotted on one chart -- a bigger, rounder shape means a stronger
+        all-round game.
+      </p>
+
+      {!hasData ? (
+        <p className="empty-state">Not enough recorded points yet to plot this.</p>
+      ) : (
+        <div className="radar-wrap">
+          <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="radar-svg">
+            {RINGS.map((ring) => (
+              <polygon
+                key={ring}
+                className="radar-grid-ring"
+                points={metrics
+                  .map((_, i) => {
+                    const { x, y } = pointOnAxis(i, total, (RADIUS * ring) / 100);
+                    return `${x},${y}`;
+                  })
+                  .join(" ")}
+              />
+            ))}
+
+            {metrics.map((m, i) => {
+              const { x, y } = pointOnAxis(i, total, RADIUS);
+              return <line key={m.label} className="radar-axis-line" x1={CENTER} y1={CENTER} x2={x} y2={y} />;
+            })}
+
+            <polygon className="radar-data-shape" points={shapePoints} />
+
+            {metrics.map((m, i) => {
+              const { x, y } = pointOnAxis(i, total, (RADIUS * Math.max(0, Math.min(100, m.value))) / 100);
+              return <circle key={m.label} className="radar-data-point" cx={x} cy={y} r={3.5} />;
+            })}
+          </svg>
+
+          <div className="radar-labels">
+            {metrics.map((m, i) => {
+              const { x, y } = pointOnAxis(i, total, LABEL_RADIUS);
+              return (
+                <div
+                  key={m.label}
+                  className="radar-label"
+                  style={{ left: `${(x / SIZE) * 100}%`, top: `${(y / SIZE) * 100}%` }}
+                >
+                  <span className="radar-label-title">{m.label}</span>
+                  <span className="radar-label-value">{m.value}%</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
+
+export default PerformanceRadar;

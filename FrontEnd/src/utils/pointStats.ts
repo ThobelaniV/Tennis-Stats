@@ -1,4 +1,30 @@
-import type { PointData } from '../types'
+import type { PointData, Side } from '../types'
+
+// Who won a recorded point. Ace/double-fault are relative to who served
+// (point.server, defaulting to 'A' for points recorded before serve
+// alternation existed). Rally Won/Lost stay relative to OUR tracked player
+// (A) regardless of who served -- the coach is only tracking A's own rally
+// performance, so "Rally Won" always means A won it, even on the opponent's serve.
+export function pointWinner(point: PointData): Side {
+  const server = point.server ?? 'A'
+  const returner: Side = server === 'A' ? 'B' : 'A'
+  if (point.serveOutcome === 'ACE') return server
+  if (point.serveOutcome === 'DOUBLE_FAULT') return returner
+  return point.rallyOutcome === 'WON' ? 'A' : 'B'
+}
+
+// Running point-margin (A's points won minus B's) after each point, in the
+// order they were played -- the dataset behind the Match Momentum chart.
+// Unlike computePointStats, this uses every point in the log regardless of
+// who served, since a point's winner matters to the match score no matter
+// whose serve it was.
+export function momentumSeries(points: PointData[]): number[] {
+  let margin = 0
+  return points.map((point) => {
+    margin += pointWinner(point) === 'A' ? 1 : -1
+    return margin
+  })
+}
 
 export interface PointStats {
   totalPoints: number
@@ -66,37 +92,4 @@ export function computePointStats(rawPoints: PointData[]): PointStats {
       ? Math.round((rallyLengths.reduce((sum, n) => sum + n, 0) / rallyLengths.length) * 10) / 10
       : 0,
   }
-}
-
-export interface RallyBucket {
-  range: string
-  winPercentage: number
-  sampleSize: number
-}
-
-// Buckets rally length against win %. Bounded to what PointEntry can actually
-// record (rally length 1-4, or "5+") rather than the longer 7-9/10+ ranges a
-// full point-by-point tracker might support -- these buckets can actually be
-// populated by real data. Same server-'A'-only filter as computePointStats.
-export function rallyLengthBuckets(rawPoints: PointData[]): RallyBucket[] {
-  const points = rawPoints.filter((p) => (p.server ?? 'A') === 'A')
-  // Only points with a rallyOutcome are true rallies -- aces/double faults
-  // never reach this stage, even though an ace is stamped with rallyLength: 1.
-  const rallyPoints = points.filter((p) => p.rallyOutcome && typeof p.rallyLength === 'number')
-
-  const ranges: { range: string; min: number; max: number }[] = [
-    { range: '1–2 shots', min: 1, max: 2 },
-    { range: '3–4 shots', min: 3, max: 4 },
-    { range: '5+ shots', min: 5, max: Infinity },
-  ]
-
-  return ranges.map(({ range, min, max }) => {
-    const inBucket = rallyPoints.filter((p) => (p.rallyLength as number) >= min && (p.rallyLength as number) <= max)
-    const won = inBucket.filter((p) => p.rallyOutcome === 'WON').length
-    return {
-      range,
-      winPercentage: inBucket.length ? Math.round((won / inBucket.length) * 100) : 0,
-      sampleSize: inBucket.length,
-    }
-  })
 }

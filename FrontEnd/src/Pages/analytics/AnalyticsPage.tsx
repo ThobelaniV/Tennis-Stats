@@ -3,13 +3,18 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import AnalyticsFilters, { type Period } from "../../Components/analytics/AnalyticsFilters";
 import StatCard from "../../Components/analytics/StatCard";
 import ServeStats from "../../Components/analytics/ServeStats";
-import RallyStats from "../../Components/analytics/RallyStats";
 import MatchTrends from "../../Components/analytics/MatchTrends";
+import PerformanceRadar from "../../Components/analytics/PerformanceRadar";
+import FormGuide from "../../Components/analytics/FormGuide";
+import MatchMomentum from "../../Components/analytics/MatchMomentum";
 import TrainingFocus from "../../Components/analytics/TrainingFocus";
+import { EditableNote } from "../../Components/common/EditableNote";
+import { NotesIcon } from "../../Components/dashboard/icons";
 import { useData } from "../../context/DataContext";
-import { computePointStats, rallyLengthBuckets } from "../../utils/pointStats";
+import { computePointStats, momentumSeries } from "../../utils/pointStats";
 import { fullName } from "../../utils/playerName";
 import { teamAName, teamBName } from "../../utils/matchDisplay";
+import { formatMatchScore } from "../../utils/tennisScoring";
 import type { Match } from "../../types";
 import "./AnalyticsPage.css";
 
@@ -27,7 +32,7 @@ const AnalyticsPage = () => {
   // Present when navigated here from a specific match card -- locks the page
   // to that one match's stats instead of the usual player + period picker.
   const { matchId } = useParams<{ matchId?: string }>();
-  const { players, matches, getPlayer } = useData();
+  const { players, matches, getPlayer, updateMatch } = useData();
   const [selectedPlayerId, setSelectedPlayerId] = useState(() => players[0]?.id ?? "");
   const [period, setPeriod] = useState<Period>("5");
 
@@ -65,7 +70,6 @@ const AnalyticsPage = () => {
   // recorded during live scoring (see LiveMatchPage), not placeholder numbers.
   const allPoints = useMemo(() => periodMatches.flatMap((m) => m.pointLog ?? []), [periodMatches]);
   const pointStats = useMemo(() => computePointStats(allPoints), [allPoints]);
-  const rallyBuckets = useMemo(() => rallyLengthBuckets(allPoints), [allPoints]);
 
   const trends = useMemo(
     () =>
@@ -79,6 +83,48 @@ const AnalyticsPage = () => {
         })),
     [periodMatches],
   );
+
+  // Form Guide's W/L badges, oldest to most recent -- same completed-only
+  // filter and ordering as the Match Trends chart.
+  const formResults = useMemo(
+    () =>
+      periodMatches
+        .filter((m) => m.status === "completed")
+        .slice()
+        .sort((a, b) => (a.playedAt > b.playedAt ? 1 : -1))
+        .map((m) => ({
+          id: m.id,
+          won: m.state.winner === "A",
+          opponent: teamBName(m, getPlayer),
+          score: formatMatchScore(m.state),
+          date: new Date(m.playedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+        })),
+    [periodMatches, getPlayer],
+  );
+
+  // Point-by-point running margin for the Match Momentum chart. In single-match
+  // mode periodMatches is just [singleMatch], so this is that one match's full
+  // point log, in play order -- a momentum line mixing points from different
+  // matches wouldn't mean anything, so this is only rendered when singleMatch is set.
+  const momentumValues = useMemo(() => momentumSeries(allPoints), [allPoints]);
+
+  // Games-won % across every match in the period combined (not an average of
+  // each match's own percentage), same "total wins over total played" approach
+  // used for the Dashboard's overall win rate.
+  const totalGames = periodMatches.reduce((sum, m) => sum + m.state.sets.reduce((s, set) => s + set.a + set.b, 0), 0);
+  const gamesWonTotal = periodMatches.reduce((sum, m) => sum + m.state.sets.reduce((s, set) => s + set.a, 0), 0);
+  const gamesWonRate = totalGames > 0 ? Math.round((gamesWonTotal / totalGames) * 100) : 0;
+
+  // Every axis here is already a 0-100 percentage from computePointStats, so
+  // they plot on the radar without needing separate normalization -- unlike
+  // raw counts (aces, double faults), which don't share a scale with these.
+  const radarMetrics = [
+    { label: "1st Serve %", value: pointStats.firstServePercentage },
+    { label: "1st Serve Won %", value: pointStats.firstServePointsWonPercentage },
+    { label: "2nd Serve Won %", value: pointStats.secondServePointsWonPercentage },
+    { label: "Rally Win %", value: pointStats.rallyWinPercentage },
+    { label: "Games Won %", value: gamesWonRate },
+  ];
 
   const summaryStats = [
     {
@@ -114,7 +160,7 @@ const AnalyticsPage = () => {
       <header className="analytics-header">
         {singleMatch ? (
           <div>
-            <Link className="btn-ghost" to="/matches">
+            <Link className="analytics-back-link" to="/matches">
               ← Back to matches
             </Link>
             <h1>Match analytics</h1>
@@ -164,15 +210,36 @@ const AnalyticsPage = () => {
 
               <section className="analytics-grid">
                 <ServeStats stats={pointStats} />
-                <RallyStats buckets={rallyBuckets} />
+                <PerformanceRadar metrics={radarMetrics} />
               </section>
 
-              {/* A trend line needs more than one match to be meaningful */}
-              {!singleMatch && <MatchTrends trends={trends} />}
+              {/* Form Guide and Match Trends both need more than one match to be
+                  meaningful; Match Momentum instead needs a single match's own
+                  point-by-point log, so it only makes sense the other way round. */}
+              {singleMatch ? (
+                <MatchMomentum values={momentumValues} />
+              ) : (
+                <>
+                  <FormGuide results={formResults} />
+                  <MatchTrends trends={trends} />
+                </>
+              )}
             </>
           )}
 
           <TrainingFocus player={selectedPlayer} />
+
+          {/* Coach's own writeup for this specific match, entered manually after
+              it's played -- sits at the very bottom of the match's analytics. */}
+          {singleMatch && (
+            <EditableNote
+              title="Match notes"
+              icon={NotesIcon}
+              value={singleMatch.coachNotes ?? ""}
+              placeholder="No notes yet. Click Edit to add some after the match."
+              onSave={(value) => updateMatch(singleMatch.id, { coachNotes: value || undefined })}
+            />
+          )}
         </>
       )}
     </div>

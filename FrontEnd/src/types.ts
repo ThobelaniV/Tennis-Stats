@@ -82,6 +82,9 @@ export interface Match {
   playedAt: string
   createdAt: string
   completedAt?: string
+  // Freeform coaching notes, entered manually on the match analytics page
+  // after the match (see AnalyticsPage) -- not collected on the Create Match form.
+  coachNotes?: string
   // Optional context collected on the Create Match form.
   startTime?: string
   format?: 'Singles' | 'Doubles'

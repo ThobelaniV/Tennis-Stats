@@ -19,6 +19,29 @@
   color: #667085;
 }
 
+.analytics-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 9px 16px;
+  border: 1px solid #e3dee9;
+  border-radius: 999px;
+  background: white;
+  color: #4a4553;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.analytics-back-link:hover {
+  border-color: #cdb3e0;
+  background: #f8f3fb;
+  color: #17151d;
+  transform: translateX(-2px);
+}
+
 .analytics-filters {
   display: flex;
   gap: 20px;
@@ -102,17 +125,97 @@
   border-bottom: 1px solid #eaecf0;
 }
 
-.rally-row {
-  margin: 20px 0;
-}
-
-.rally-label {
+.form-strip {
   display: flex;
-  justify-content: space-between;
-  margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
 }
 
-.progress-track,
+.form-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: default;
+}
+
+.form-win {
+  background: #c1ec75;
+  color: #17200d;
+}
+
+.form-loss {
+  background: #f0d3e4;
+  color: #a32222;
+}
+
+.momentum-wrap {
+  margin-top: 12px;
+}
+
+.momentum-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.momentum-baseline {
+  stroke: #d0d5dd;
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.momentum-area {
+  stroke: none;
+}
+
+.momentum-area-above {
+  fill: rgba(112, 197, 43, 0.18);
+}
+
+.momentum-area-below {
+  fill: rgba(163, 34, 34, 0.14);
+}
+
+.momentum-line {
+  fill: none;
+  stroke: #344054;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.momentum-legend {
+  display: flex;
+  gap: 24px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: #667085;
+}
+
+.momentum-stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.momentum-stat strong {
+  font-size: 15px;
+}
+
+.momentum-positive {
+  color: #3f7d1c;
+}
+
+.momentum-negative {
+  color: #a32222;
+}
+
 .trend-track {
   height: 10px;
   background: #eaecf0;
@@ -120,7 +223,6 @@
   overflow: hidden;
 }
 
-.progress-value,
 .trend-value {
   height: 100%;
   background: #344054;
@@ -129,6 +231,82 @@
 
 .section-description {
   color: #667085;
+}
+
+.radar-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  margin: 16px auto 0;
+  overflow: visible;
+}
+
+.radar-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.radar-grid-ring {
+  fill: none;
+  stroke: #eaecf0;
+  stroke-width: 1;
+}
+
+.radar-axis-line {
+  stroke: #d0d5dd;
+  stroke-width: 1;
+}
+
+.radar-data-shape {
+  fill: rgba(160, 106, 196, 0.25);
+  stroke: #a06ac4;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.radar-data-point {
+  fill: #a06ac4;
+}
+
+.radar-labels {
+  position: absolute;
+  inset: 0;
+}
+
+.radar-label {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 92px;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.radar-label-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #344054;
+  line-height: 1.2;
+}
+
+.radar-label-value {
+  font-size: 12px;
+  font-weight: 700;
+  color: #a06ac4;
+}
+
+@media (max-width: 600px) {
+  .radar-label {
+    width: 74px;
+  }
+
+  .radar-label-title {
+    font-size: 10px;
+  }
 }
 
 .trend-row {
