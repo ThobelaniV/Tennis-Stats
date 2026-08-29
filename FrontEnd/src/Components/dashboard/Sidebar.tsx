@@ -2,7 +2,7 @@ import { useEffect, useState, type ChangeEvent } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { initials } from '../../utils/initials'
-import { AnalyticsIcon, DashboardIcon, NotesIcon, PlayersIcon, RacketIcon, TennisBallIcon } from './icons'
+import { AnalyticsIcon, DashboardIcon, PlayersIcon, RacketIcon, TennisBallIcon } from './icons'
 import './Sidebar.css'
 
 const links = [
@@ -11,7 +11,6 @@ const links = [
   { to: '/matches', label: 'Matches', icon: RacketIcon },
   { to: '/match/new', label: 'New Match', icon: RacketIcon },
   { to: '/analytics', label: 'Analytics', icon: AnalyticsIcon },
-  { to: '/notes', label: 'Notes', icon: NotesIcon },
 ]
 
 export function Sidebar() {
