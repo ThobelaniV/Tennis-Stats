@@ -10,6 +10,7 @@ import { PlayersIcon } from '../../Components/dashboard/icons'
 
 import {
   createPlayer,
+  deletePlayer,
   getPlayers,
   type Player,
 } from '../../services/playerService'
@@ -21,6 +22,10 @@ const emptyForm = {
   name: '',
   surname: '',
   age: '',
+  handedness: '',
+  sex: '',
+  height: '',
+  photo: '',
 }
 
 
@@ -30,6 +35,7 @@ export function PlayerSetupPage() {
 
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
+  const [deletingId, setDeletingId] = useState<number | null>(null)
   const [error, setError] = useState('')
 
 
@@ -57,7 +63,11 @@ export function PlayerSetupPage() {
 
   const updateField =
     (field: keyof typeof emptyForm) =>
-    (e: ChangeEvent<HTMLInputElement>) => {
+    (
+      e: ChangeEvent<
+        HTMLInputElement | HTMLSelectElement
+      >
+    ) => {
       setForm((prev) => ({
         ...prev,
         [field]: e.target.value,
@@ -76,6 +86,24 @@ export function PlayerSetupPage() {
       return
     }
 
+    const age = Number(form.age)
+    const height = form.height
+      ? Number(form.height)
+      : null
+
+    if (Number.isNaN(age) || age <= 0) {
+      setError('Please enter a valid age.')
+      return
+    }
+
+    if (
+      height !== null &&
+      (Number.isNaN(height) || height <= 0)
+    ) {
+      setError('Please enter a valid height.')
+      return
+    }
+
     try {
       setSubmitting(true)
       setError('')
@@ -83,7 +111,14 @@ export function PlayerSetupPage() {
       await createPlayer({
         first_name: firstName,
         last_name: lastName,
-        age: Number(form.age),
+        age,
+        handedness:
+          form.handedness.trim() || null,
+        sex:
+          form.sex.trim() || null,
+        height,
+        photo:
+          form.photo.trim() || null,
       })
 
       setForm(emptyForm)
@@ -95,6 +130,38 @@ export function PlayerSetupPage() {
       setError('Could not create player.')
     } finally {
       setSubmitting(false)
+    }
+  }
+
+
+  const handleDelete = async (
+    playerId: number
+  ) => {
+    const confirmed = window.confirm(
+      'Are you sure you want to delete this player?'
+    )
+
+    if (!confirmed) {
+      return
+    }
+
+    try {
+      setDeletingId(playerId)
+      setError('')
+
+      await deletePlayer(playerId)
+
+      setPlayers((currentPlayers) =>
+        currentPlayers.filter(
+          (player) => player.id !== playerId
+        )
+      )
+    } catch (err) {
+      console.error(err)
+
+      setError('Could not delete player.')
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -177,6 +244,87 @@ export function PlayerSetupPage() {
               />
             </div>
 
+
+            <div className="form-field">
+              <label htmlFor="player-handedness">
+                Handedness
+              </label>
+
+              <select
+                id="player-handedness"
+                value={form.handedness}
+                onChange={updateField('handedness')}
+              >
+                <option value="">
+                  Select handedness
+                </option>
+
+                <option value="Right">
+                  Right-handed
+                </option>
+
+                <option value="Left">
+                  Left-handed
+                </option>
+              </select>
+            </div>
+
+
+            <div className="form-field">
+              <label htmlFor="player-sex">
+                Sex
+              </label>
+
+              <select
+                id="player-sex"
+                value={form.sex}
+                onChange={updateField('sex')}
+              >
+                <option value="">
+                  Select
+                </option>
+
+                <option value="Male">
+                  Male
+                </option>
+
+                <option value="Female">
+                  Female
+                </option>
+              </select>
+            </div>
+
+
+            <div className="form-field">
+              <label htmlFor="player-height">
+                Height (cm)
+              </label>
+
+              <input
+                id="player-height"
+                type="number"
+                min={1}
+                value={form.height}
+                onChange={updateField('height')}
+                placeholder="e.g. 183"
+              />
+            </div>
+
+
+            <div className="form-field">
+              <label htmlFor="player-photo">
+                Photo URL
+              </label>
+
+              <input
+                id="player-photo"
+                type="url"
+                value={form.photo}
+                onChange={updateField('photo')}
+                placeholder="https://..."
+              />
+            </div>
+
           </div>
 
 
@@ -232,15 +380,58 @@ export function PlayerSetupPage() {
 
               <div className="roster-row">
 
-                <span className="avatar avatar-sm">
-                  {player.first_name.charAt(0)}
-                  {player.last_name.charAt(0)}
-                </span>
+                {player.photo ? (
+                  <img
+                    className="avatar avatar-sm"
+                    src={player.photo}
+                    alt={`${player.first_name} ${player.last_name}`}
+                  />
+                ) : (
+                  <span className="avatar avatar-sm">
+                    {player.first_name.charAt(0)}
+                    {player.last_name.charAt(0)}
+                  </span>
+                )}
 
-                <span>
-                  {player.first_name}{' '}
-                  {player.last_name}
-                </span>
+
+                <div>
+                  <strong>
+                    {player.first_name}{' '}
+                    {player.last_name}
+                  </strong>
+
+                  <div>
+                    Age: {player.age}
+
+                    {player.handedness && (
+                      <>
+                        {' • '}
+                        {player.handedness}-handed
+                      </>
+                    )}
+
+                    {player.height && (
+                      <>
+                        {' • '}
+                        {player.height} cm
+                      </>
+                    )}
+                  </div>
+                </div>
+
+
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  disabled={deletingId === player.id}
+                  onClick={() =>
+                    handleDelete(player.id)
+                  }
+                >
+                  {deletingId === player.id
+                    ? 'Deleting...'
+                    : 'Delete'}
+                </button>
 
               </div>
 
