@@ -18,19 +18,22 @@ function MatchesPage() {
     const { matches, players, getPlayer } = useData();
 
     const [selectedFilter, setSelectedFilter] =
-        useState("All Matches");
+        useState("Live");
 
     function getFilteredMatches(): Match[] {
 
         let filtered = [...matches];
 
+        if (selectedFilter === "Live") {
+            filtered = filtered.filter(match => match.status === "in_progress");
+        }
 
-        if (selectedFilter === "Upcoming") {
+        if (selectedFilter === "Fixtures") {
             filtered = filtered.filter(match => match.status === "upcoming");
         }
 
-        if (selectedFilter === "Recent") {
-
+        if (selectedFilter === "Results") {
+            filtered = filtered.filter(match => match.status === "completed");
             filtered = filtered
                 .slice()
                 .sort((a, b) => (a.playedAt < b.playedAt ? 1 : -1));
@@ -55,7 +58,6 @@ function MatchesPage() {
                     match.state.winner === "B"
             );
         }
-
 
         return filtered;
     }
@@ -111,9 +113,9 @@ function MatchesPage() {
                 <div className="filter-tabs">
 
                     {[
-                        "All Matches",
-                        "Recent",
-                        "Upcoming",
+                        "Live",
+                        "Fixtures",
+                        "Results",
                         "Wins",
                         "Losses"
                     ].map(filter => (
@@ -141,7 +143,7 @@ function MatchesPage() {
             </div>
 
             <h2 className="section-title">
-                Recent Match List
+                Match List
             </h2>
 
             {players.length === 0 && (

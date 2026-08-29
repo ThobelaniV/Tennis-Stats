@@ -137,25 +137,29 @@ export function DashboardPage() {
           Recent results
         </h3>
         {completed.length === 0 && <p className="empty-state">Completed matches will show up here.</p>}
-        <ul className="match-list">
+        <div className="recent-results-grid">
           {completed
             .slice()
             .reverse()
             .map((m) => {
               const winnerName = m.state.winner === 'A' ? teamAName(m, getPlayer) : teamBName(m, getPlayer)
               const loserName = m.state.winner === 'A' ? teamBName(m, getPlayer) : teamAName(m, getPlayer)
+              const didPlayerAWin = m.state.winner === 'A'
+              const resultLabel = didPlayerAWin ? 'Win' : 'Loss'
+              const resultClass = didPlayerAWin ? 'tag tag-win' : 'tag tag-loss'
+
               return (
-                <li key={m.id}>
+                <div key={m.id} className="recent-result-item">
                   {/* /matches/:id resolves to LiveMatchPage, which shows a completed-match
                       summary for finished matches -- there's no separate summary page. */}
                   <Link to={`/matches/${m.id}`}>
                     {winnerName} d. {loserName} · {formatMatchScore(m.state)}
                   </Link>
-                  <span className="tag">Final</span>
-                </li>
+                  <span className={resultClass}>{resultLabel}</span>
+                </div>
               )
             })}
-        </ul>
+        </div>
       </Card>
     </div>
   )
