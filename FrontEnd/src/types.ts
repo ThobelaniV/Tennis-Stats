@@ -51,6 +51,17 @@ export interface MatchStats {
   doubleFaults: number
 }
 
+export interface MatchAnalytics {
+  totalPoints: number
+  aces: number
+  doubleFaults: number
+  firstServePercentage: number
+  firstServePointsWonPercentage: number
+  secondServePointsWonPercentage: number
+  rallyWinPercentage: number
+  averageRallyLength: number
+}
+
 // One serve+rally recorded during live scoring (see PointEntry). Always
 // recorded from the tracked roster player's (playerAId's) own serve --
 // serveOutcome is one of ACE/FIRST_SERVE/SECOND_SERVE/DOUBLE_FAULT,
@@ -87,6 +98,9 @@ export interface Match {
   // Sets needed to win the match. Missing on older matches -- treat as 3 (applyGameWin's default).
   bestOf?: 3 | 5
   stats?: MatchStats
+  // Derived serve/rally analytics for the full match, persisted alongside the
+  // final score so the summary includes both the result and the performance data.
+  analytics?: MatchAnalytics
   // Full point-by-point log recorded during live scoring, kept on the match so
   // serve/rally analytics survive after the match ends and after navigation
   // (see LiveMatchPage and utils/pointStats).

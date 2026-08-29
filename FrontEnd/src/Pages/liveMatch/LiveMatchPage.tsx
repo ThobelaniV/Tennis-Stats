@@ -100,7 +100,11 @@ const LiveMatchPage = () => {
     const gameWinner = isGameWon(updated.a, updated.b);
     if (!gameWinner) {
       setGamePoints(updated);
-      updateMatch(match.id, { stats, pointLog: newPointLog });
+      updateMatch(match.id, {
+        stats,
+        pointLog: newPointLog,
+        analytics: computePointStats(newPointLog),
+      });
       return;
     }
 
@@ -110,6 +114,7 @@ const LiveMatchPage = () => {
       state,
       stats,
       pointLog: newPointLog,
+      analytics: computePointStats(newPointLog),
       ...(matchWinner ? { status: "completed", completedAt: new Date().toISOString() } : {}),
     });
   };
@@ -132,6 +137,7 @@ const LiveMatchPage = () => {
       completedAt: undefined,
       stats: { aces: last.aces, doubleFaults: last.doubleFaults },
       pointLog: last.pointLog,
+      analytics: computePointStats(last.pointLog),
     });
   };
 
@@ -156,6 +162,7 @@ const LiveMatchPage = () => {
       state: { ...match.state, winner: setsWon.A > setsWon.B ? "A" : "B" },
       stats: { aces, doubleFaults },
       pointLog,
+      analytics: computePointStats(pointLog),
     });
   };
 
@@ -192,6 +199,7 @@ const LiveMatchPage = () => {
 
   if (isComplete) {
     const winnerName = match.state.winner === "A" ? playerAName : opponentName;
+    const finalAnalytics = match.analytics ?? computePointStats(pointLog);
     return (
       <div className="live-match-page">
         <header className="live-match-header">
@@ -210,7 +218,20 @@ const LiveMatchPage = () => {
             <h2>{winnerName}</h2>
           </div>
         </section>
-        <Link className="btn-primary" to="/matches">
+
+        <section className="quick-stats" style={{ marginTop: '24px' }}>
+          <h3>Match analytics</h3>
+          <div className="stat-row"><span>Points played</span><strong>{finalAnalytics.totalPoints}</strong></div>
+          <div className="stat-row"><span>First serve %</span><strong>{finalAnalytics.firstServePercentage}%</strong></div>
+          <div className="stat-row"><span>First serve points won</span><strong>{finalAnalytics.firstServePointsWonPercentage}%</strong></div>
+          <div className="stat-row"><span>Second serve points won</span><strong>{finalAnalytics.secondServePointsWonPercentage}%</strong></div>
+          <div className="stat-row"><span>Aces</span><strong>{finalAnalytics.aces}</strong></div>
+          <div className="stat-row"><span>Double faults</span><strong>{finalAnalytics.doubleFaults}</strong></div>
+          <div className="stat-row"><span>Rally win %</span><strong>{finalAnalytics.rallyWinPercentage}%</strong></div>
+          <div className="stat-row"><span>Average rally length</span><strong>{finalAnalytics.averageRallyLength}</strong></div>
+        </section>
+
+        <Link className="btn-primary" to="/matches" style={{ marginTop: '24px', display: 'inline-flex' }}>
           Back to matches
         </Link>
       </div>
