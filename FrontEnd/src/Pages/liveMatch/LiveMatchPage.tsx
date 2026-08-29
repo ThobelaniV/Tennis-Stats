@@ -47,6 +47,7 @@ interface Snapshot {
   pointLog: PointData[];
   currentServer: Side;
   serverPointsThisTurn: 0 | 1;
+  serveAttempt: 1 | 2;
 }
 
 const LiveMatchPage = () => {
@@ -71,6 +72,10 @@ const LiveMatchPage = () => {
   // their 2nd and last before it switches).
   const [currentServer, setCurrentServer] = useState<Side>(() => match?.currentServer ?? "A");
   const [serverPointsThisTurn, setServerPointsThisTurn] = useState<0 | 1>(() => match?.serverPointsThisTurn ?? 0);
+  // Which attempt (First/Second Serve) the current point starts on. Toggles
+  // every time a point is fully decided -- independent of the server
+  // rotation above, since a mid-point fault-retry can also bump it.
+  const [serveAttempt, setServeAttempt] = useState<1 | 2>(() => match?.serveAttempt ?? 1);
 
   // Derive first-serve %, rally win %, and average rally length from the points
   // actually recorded, instead of showing fixed placeholder numbers.
@@ -95,7 +100,16 @@ const LiveMatchPage = () => {
 
     setHistory((h) => [
       ...h,
-      { gamePoints, matchState: match.state, aces, doubleFaults, pointLog, currentServer, serverPointsThisTurn },
+      {
+        gamePoints,
+        matchState: match.state,
+        aces,
+        doubleFaults,
+        pointLog,
+        currentServer,
+        serverPointsThisTurn,
+        serveAttempt,
+      },
     ]);
     setLastPoint(point);
 
@@ -119,7 +133,19 @@ const LiveMatchPage = () => {
     const newCurrentServer: Side = serverPointsThisTurn === 0 ? currentServer : currentServer === "A" ? "B" : "A";
     setServerPointsThisTurn(newServerPointsThisTurn);
     setCurrentServer(newCurrentServer);
-    const serverPatch = { currentServer: newCurrentServer, serverPointsThisTurn: newServerPointsThisTurn };
+
+    // Every fully-decided point flips which attempt the NEXT point starts
+    // on: decided from the first attempt (no fault) -> next starts on
+    // Second Serve; decided from the second (a fault-retry, or already
+    // carried over from the previous point) -> next resets to First Serve.
+    const newServeAttempt: 1 | 2 = serveAttempt === 1 ? 2 : 1;
+    setServeAttempt(newServeAttempt);
+
+    const serverPatch = {
+      currentServer: newCurrentServer,
+      serverPointsThisTurn: newServerPointsThisTurn,
+      serveAttempt: newServeAttempt,
+    };
 
     const winner = pointWinner(point);
     const updated: GamePoints =
@@ -143,6 +169,14 @@ const LiveMatchPage = () => {
     });
   };
 
+  // A fault on the first attempt -- doesn't end the point (an "extra chance"
+  // at the second serve), so it's not undo-tracked like a fully recorded point.
+  const handleFault = () => {
+    if (isComplete) return;
+    setServeAttempt(2);
+    updateMatch(match.id, { serveAttempt: 2 });
+  };
+
   const handleUndo = () => {
     const last = history[history.length - 1];
     if (!last) return;
@@ -154,6 +188,7 @@ const LiveMatchPage = () => {
     setPointLog(last.pointLog);
     setCurrentServer(last.currentServer);
     setServerPointsThisTurn(last.serverPointsThisTurn);
+    setServeAttempt(last.serveAttempt);
     setLastPoint(last.pointLog[last.pointLog.length - 1] ?? null);
     // Always pass a full MatchState (not a partial patch) so a reverted `winner`
     // is actually cleared rather than left over from a shallow merge.
@@ -165,6 +200,7 @@ const LiveMatchPage = () => {
       pointLog: last.pointLog,
       currentServer: last.currentServer,
       serverPointsThisTurn: last.serverPointsThisTurn,
+      serveAttempt: last.serveAttempt,
     });
   };
 
@@ -191,6 +227,7 @@ const LiveMatchPage = () => {
       pointLog,
       currentServer,
       serverPointsThisTurn,
+      serveAttempt,
     });
   };
 
@@ -258,7 +295,7 @@ const LiveMatchPage = () => {
         <div>
           <h1>{playerAName} vs {opponentName}</h1>
           <p>
-            {match.surface} Court · {match.tournamentName || "Practice Match"}
+            {match.surface} Court · {match.format ?? "Singles"} · Best of {match.bestOf ?? 3}
           </p>
         </div>
 
@@ -292,10 +329,13 @@ const LiveMatchPage = () => {
         />
 
         {/* key remounts PointEntry after every recorded point (or Undo), so its
-            in-progress serve-attempt state always resets for the new point. */}
+            local armed/rallyOutcome state always resets for the new point --
+            serveAttempt itself is owned here since it carries over between points. */}
         <PointEntry
           key={pointLog.length}
           currentServer={currentServer}
+          serveAttempt={serveAttempt}
+          onFault={handleFault}
           onPointRecorded={handlePointRecorded}
         />
       </main>

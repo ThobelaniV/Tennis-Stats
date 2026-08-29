@@ -6,16 +6,21 @@ type PointEntryProps = {
   // Who is serving the point currently being recorded -- drives the
   // Ace/Aced label and gets stamped onto the point PointEntry emits.
   currentServer: Side;
+  // Which serve attempt this point starts on -- owned by the parent (not
+  // local state) because it has to carry over across points, not just reset
+  // every time: a fault-free point advances it to 2 for the NEXT point too.
+  serveAttempt: 1 | 2;
+  // A fault on the first attempt -- doesn't end the point, just moves it to
+  // the second attempt. The parent bumps serveAttempt to 2; no point is recorded.
+  onFault: () => void;
   onPointRecorded: (point: PointData) => void;
 };
 
-// Records one point at a time: arm the serve (First Serve, or Second Serve
-// after a fault), then record what happened to it. The parent remounts this
-// component (via a changing `key`) after every fully-recorded point or an
-// Undo, which is what resets serveAttempt/armed/rallyOutcome back to their
-// defaults -- no manual reset needed here.
-const PointEntry = ({ currentServer, onPointRecorded }: PointEntryProps) => {
-  const [serveAttempt, setServeAttempt] = useState<1 | 2>(1);
+// Records one point at a time: arm the serve (labelled by serveAttempt), then
+// record what happened to it. The parent remounts this component (via a
+// changing `key`) after every fully-recorded point or an Undo, which is what
+// resets armed/rallyOutcome back to their defaults -- no manual reset needed here.
+const PointEntry = ({ currentServer, serveAttempt, onFault, onPointRecorded }: PointEntryProps) => {
   const [armed, setArmed] = useState(false);
   const [rallyOutcome, setRallyOutcome] = useState<"WON" | "LOST" | null>(null);
 
@@ -33,7 +38,7 @@ const PointEntry = ({ currentServer, onPointRecorded }: PointEntryProps) => {
     if (serveAttempt === 1) {
       // First serve missed -- an extra chance on the second serve, not a
       // lost point yet.
-      setServeAttempt(2);
+      onFault();
       setArmed(false);
       return;
     }
