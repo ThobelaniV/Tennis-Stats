@@ -2,26 +2,29 @@ import { useEffect, useState, type ChangeEvent } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { initials } from '../../utils/initials'
-import { AnalyticsIcon, DashboardIcon, NotesIcon, PlayersIcon, RacketIcon, TennisBallIcon } from './icons'
+import { AnalyticsIcon, DashboardIcon, PlayersIcon, RacketIcon, TennisBallIcon } from './icons'
 import './Sidebar.css'
 
+// Main navigation items for the app sidebar.
 const links = [
   { to: '/dashboard', label: 'Dashboard', icon: DashboardIcon },
   { to: '/players', label: 'Players', icon: PlayersIcon },
   { to: '/matches', label: 'Matches', icon: RacketIcon },
   { to: '/match/new', label: 'New Match', icon: RacketIcon },
   { to: '/analytics', label: 'Analytics', icon: AnalyticsIcon },
-  { to: '/notes', label: 'Notes', icon: NotesIcon },
 ]
 
 export function Sidebar() {
   const { user, logout, updateProfile } = useAuth()
+
+  // Local form state for the profile editor.
   const [isEditing, setIsEditing] = useState(false)
   const [draftName, setDraftName] = useState(user?.name ?? '')
   const [draftEmail, setDraftEmail] = useState(user?.email ?? '')
   const [draftRole, setDraftRole] = useState(user?.role ?? 'Coach')
   const [draftAvatar, setDraftAvatar] = useState(user?.avatar ?? '')
 
+  // Keep the editable profile fields in sync when the authenticated user changes.
   useEffect(() => {
     if (user) {
       setDraftName(user.name)
@@ -31,6 +34,7 @@ export function Sidebar() {
     }
   }, [user])
 
+  // Read the chosen image and store it as a data URL so it can be previewed immediately.
   const handleAvatarChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
@@ -42,6 +46,7 @@ export function Sidebar() {
     reader.readAsDataURL(file)
   }
 
+  // Save the edited profile back to the auth context and close the modal.
   const handleSaveProfile = () => {
     if (!user) return
 
@@ -57,11 +62,9 @@ export function Sidebar() {
   return (
     <>
       <nav className="sidebar">
+        {/* Top branding area with the MatchPoint logo. */}
         <div className="sidebar-brand">
-          <span className="sidebar-brand-mark">
-            <TennisBallIcon size={22} />
-          </span>
-          <span>MatchPoint</span>
+          <img src="/matchpoint_logo.svg" alt="MatchPoint logo" className="sidebar-brand-logo" />
         </div>
 
         {user && (

@@ -12,16 +12,16 @@
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 20px;
-  font-weight: 700;
-  margin-bottom: 28px;
-  color: var(--color-text);
+  justify-content: center;
+  margin-bottom: 14px;
+  padding-top: 4px;
 }
 
-.sidebar-brand-mark {
-  color: var(--color-accent);
-  display: inline-flex;
+.sidebar-brand-logo {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
 }
 
 .profile-card {
