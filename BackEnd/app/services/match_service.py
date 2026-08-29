@@ -5,7 +5,10 @@ from app.repositories import (
     match_repository,
     player_repository,
 )
-from app.schemas.match import MatchCreate
+from app.schemas.match import (
+    MatchCreate,
+    MatchUpdate,
+)
 
 
 def get_matches(db: Session):
@@ -47,14 +50,9 @@ def create_match(
             detail="Player not found"
         )
 
-    match_data = {
-        "player_id": match.player_id,
-        "opponent_name": match.opponent_name,
-        "match_type": match.match_type,
-        "court_surface": match.court_surface,
-        "match_date": match.match_date,
-        "status": match.status.value,
-    }
+    match_data = match.model_dump()
+
+    match_data["status"] = match.status.value
 
     return match_repository.create_match(
         db,
@@ -65,41 +63,46 @@ def create_match(
 def update_match(
     db: Session,
     match_id: int,
-    match: MatchCreate
+    match: MatchUpdate
 ):
-    player = player_repository.get_player_by_id(
+    existing_match = match_repository.get_match_by_id(
         db,
-        match.player_id
+        match_id
     )
 
-    if player is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Player not found"
-        )
-
-    match_data = {
-        "player_id": match.player_id,
-        "opponent_name": match.opponent_name,
-        "match_type": match.match_type,
-        "court_surface": match.court_surface,
-        "match_date": match.match_date,
-        "status": match.status.value,
-    }
-
-    updated_match = (
-        match_repository.update_match(
-            db,
-            match_id,
-            match_data
-        )
-    )
-
-    if updated_match is None:
+    if existing_match is None:
         raise HTTPException(
             status_code=404,
             detail="Match not found"
         )
+
+    match_data = match.model_dump(
+        exclude_unset=True
+    )
+
+    if "player_id" in match_data:
+        player = player_repository.get_player_by_id(
+            db,
+            match_data["player_id"]
+        )
+
+        if player is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Player not found"
+            )
+
+    if (
+        "status" in match_data
+        and match_data["status"] is not None
+    ):
+        match_data["status"] = match_data["status"].value
+
+    updated_match = match_repository.update_match(
+        db,
+        match_id,
+        match_data
+    )
 
     return updated_match
 
