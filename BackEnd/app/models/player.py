@@ -28,6 +28,26 @@ class Player(Base):
         nullable=False
     )
 
+    handedness = Column(
+        String,
+        nullable=True
+    )
+
+    sex = Column(
+        String,
+        nullable=True
+    )
+
+    height = Column(
+        Integer,
+        nullable=True
+    )
+
+    photo = Column(
+        String,
+        nullable=True
+    )
+
     matches = relationship(
         "Match",
         back_populates="player",
