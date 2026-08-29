@@ -42,7 +42,7 @@ export interface MatchState {
   winner?: Side
 }
 
-export type MatchStatus = 'in_progress' | 'completed'
+export type MatchStatus = 'upcoming' | 'in_progress' | 'completed'
 
 // Running totals recorded during live scoring (see LiveMatchPage), kept on the
 // match so per-player averages (aces/game, etc.) survive after the match ends.

@@ -15,8 +15,8 @@ interface DataContextValue {
   // Shallow-merges a patch into an existing player — used to save edits like
   // suggested training notes and the coach note.
   updatePlayer: (id: string, patch: Partial<Player>) => void
-  // Creates a new match in the 'in_progress' state (no score yet) — the single
-  // entry point used by both the Create Match page and (later) live scoring.
+  // Creates a new scheduled match in the 'upcoming' state so it appears as a
+  // planned fixture instead of a live match that is already underway.
   createMatch: (input: NewMatchInput) => Match
   getMatch: (id: string) => Match | undefined
   // Shallow-merges a patch into an existing match — used by live scoring to
@@ -51,7 +51,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     const match: Match = {
       id: generateId(),
       createdAt: new Date().toISOString(),
-      status: 'in_progress',
+      status: 'upcoming',
       state: { sets: [] },
       ...input,
     }

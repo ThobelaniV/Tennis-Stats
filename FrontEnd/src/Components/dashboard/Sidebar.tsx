@@ -6,7 +6,7 @@ import { AnalyticsIcon, DashboardIcon, NotesIcon, PlayersIcon, RacketIcon, Tenni
 import './Sidebar.css'
 
 const links = [
-  { to: '/', label: 'Dashboard', icon: DashboardIcon },
+  { to: '/dashboard', label: 'Dashboard', icon: DashboardIcon },
   { to: '/players', label: 'Players', icon: PlayersIcon },
   { to: '/matches', label: 'Matches', icon: RacketIcon },
   { to: '/match/new', label: 'New Match', icon: RacketIcon },
@@ -87,7 +87,7 @@ export function Sidebar() {
             const Icon = link.icon
             return (
               <li key={link.to}>
-                <NavLink to={link.to} end={link.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
+                <NavLink to={link.to} end={link.to === '/dashboard'} className={({ isActive }) => (isActive ? 'active' : '')}>
                   <Icon size={18} />
                   {link.label}
                 </NavLink>

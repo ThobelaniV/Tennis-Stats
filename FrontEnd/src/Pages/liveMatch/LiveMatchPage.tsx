@@ -72,6 +72,7 @@ const LiveMatchPage = () => {
 
   const playerAName = fullName(getPlayer(match.playerAId));
   const opponentName = playerBName(match, getPlayer);
+  const isUpcoming = match.status === "upcoming";
   const isComplete = match.status === "completed";
   const currentSet = match.state.sets[match.state.sets.length - 1] ?? { a: 0, b: 0 };
 
@@ -157,6 +158,37 @@ const LiveMatchPage = () => {
       pointLog,
     });
   };
+
+  if (isUpcoming) {
+    return (
+      <div className="live-match-page">
+        <header className="live-match-header">
+          <div>
+            <h1>{playerAName} vs {opponentName}</h1>
+            <p>Upcoming match</p>
+          </div>
+        </header>
+        <section className="score-board">
+          <div>
+            <p>SCHEDULED</p>
+            <h2>{new Date(match.playedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</h2>
+          </div>
+          <div>
+            <p>FORMAT</p>
+            <h2>{match.format ?? 'Singles'}</h2>
+          </div>
+        </section>
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+          <button className="btn-primary" onClick={() => updateMatch(match.id, { status: 'in_progress' })}>
+            Start match
+          </button>
+          <Link className="btn-ghost" to="/matches">
+            Back to matches
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (isComplete) {
     const winnerName = match.state.winner === "A" ? playerAName : opponentName;

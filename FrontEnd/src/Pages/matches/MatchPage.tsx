@@ -29,6 +29,10 @@ function MatchesPage() {
         let filtered = [...matches];
 
 
+        if (selectedFilter === "Upcoming") {
+            filtered = filtered.filter(match => match.status === "upcoming");
+        }
+
         if (selectedFilter === "Recent") {
 
             filtered = filtered
@@ -127,6 +131,7 @@ function MatchesPage() {
 
                     {[
                         "All Matches",
+                        "Upcoming",
                         "Recent",
                         "Wins",
                         "Losses"
@@ -247,6 +252,7 @@ function MatchCard({
 }: MatchCardProps) {
 
     const isCompleted = match.status === "completed";
+    const isUpcoming = match.status === "upcoming";
     const won = isCompleted && match.state.winner === "A";
 
     return (
@@ -283,14 +289,16 @@ function MatchCard({
 
                         <span
                             className={
-                                !isCompleted
-                                    ? "result live"
-                                    : won
-                                        ? "result win"
-                                        : "result loss"
+                                isUpcoming
+                                    ? "result upcoming"
+                                    : !isCompleted
+                                        ? "result live"
+                                        : won
+                                            ? "result win"
+                                            : "result loss"
                             }
                         >
-                            {isCompleted ? (won ? "WIN" : "LOSS") : "LIVE"}
+                            {isUpcoming ? "UPCOMING" : isCompleted ? (won ? "WIN" : "LOSS") : "LIVE"}
                         </span>
 
                     </div>
