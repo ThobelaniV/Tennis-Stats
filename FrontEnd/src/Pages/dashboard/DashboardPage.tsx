@@ -9,7 +9,7 @@ import { teamAName, teamBName } from '../../utils/matchDisplay'
 // Player.name only holds the first name (surname is separate), so every player
 // display name below goes through fullName() rather than reading .name directly.
 import { fullName } from '../../utils/playerName'
-import { MedalIcon, PlayersIcon, PulseIcon, TrophyIcon } from '../../Components/dashboard/icons'
+import { CalendarIcon, MedalIcon, PlayersIcon, PulseIcon, TrophyIcon } from '../../Components/dashboard/icons'
 import './DashboardPage.css'
 
 export function DashboardPage() {
@@ -17,8 +17,9 @@ export function DashboardPage() {
   const { user } = useAuth()
   const { players, matches, getPlayer } = useData()
 
-  // Split matches by status for the "in progress" / "recent results" cards below.
+  // Split matches by status for the dashboard tiles and the match lists below.
   const inProgress = matches.filter((m) => m.status === 'in_progress')
+  const upcoming = matches.filter((m) => m.status === 'upcoming')
   const completed = matches.filter((m) => m.status === 'completed')
 
   const playerStats = computePlayerStats(players, matches)
@@ -27,7 +28,7 @@ export function DashboardPage() {
   // so new/winless players don't clutter the leaderboard.
   const topPerformers = rankByPerformance(playerStats)
     .filter((s) => s.completedMatches > 0)
-    .slice(0, 5)
+    .slice(0, 3)
 
   // Coach's overall win rate: every player's wins and completed matches added
   // together, not an average of each player's individual win rate.
@@ -52,6 +53,7 @@ export function DashboardPage() {
         <StatTile label="Players" value={players.length} to="/players" icon={PlayersIcon} />
         <StatTile label="Overall win rate" value={totalCompleted === 0 ? '—' : `${overallWinRate}%`} icon={TrophyIcon} />
         <StatTile label="Matches completed" value={completed.length} icon={MedalIcon} />
+        <StatTile label="Upcoming matches" value={upcoming.length} icon={CalendarIcon} />
       </div>
 
       {/* Leaderboard: top 5 players by win rate, linking through to their profile */}
@@ -64,18 +66,43 @@ export function DashboardPage() {
           <p className="empty-state">Complete a match to see your top performing players here.</p>
         )}
         <ol className="performer-list">
-          {topPerformers.map((s, i) => (
-            <li key={s.player.id}>
-              <Link to={`/players/${s.player.id}`} className="performer-row">
-                <span className="performer-rank">#{i + 1}</span>
-                <span className="performer-name">{fullName(s.player)}</span>
-                <span className="performer-record">
-                  {s.wins}W – {s.losses}L
-                </span>
-                <span className="performer-winrate">{Math.round(s.winRate * 100)}% win rate</span>
-              </Link>
-            </li>
-          ))}
+          {topPerformers.map((s, i) => {
+            const nextMatch = matches.find(
+              (m) =>
+                m.status === 'upcoming' &&
+                (m.playerAId === s.player.id || (m.playerBId && m.playerBId === s.player.id)),
+            )
+
+            const nextOpponent = nextMatch
+              ? nextMatch.playerAId === s.player.id
+                ? teamBName(nextMatch, getPlayer)
+                : teamAName(nextMatch, getPlayer)
+              : 'No upcoming match'
+
+            const nextMatchDate = nextMatch?.playedAt ? new Date(nextMatch.playedAt).toLocaleDateString(undefined, {
+              month: 'short',
+              day: 'numeric',
+            }) : 'TBD'
+
+            return (
+              <li key={s.player.id}>
+                <Link to={`/players/${s.player.id}`} className="performer-row">
+                  <span className="performer-rank">#{i + 1}</span>
+                  <div className="performer-main">
+                    <span className="performer-name">{fullName(s.player)}</span>
+                    <div className="performer-metrics">
+                      <span>{s.wins}W</span>
+                      <span>{s.losses}L</span>
+                      <span>{Math.round(s.winRate * 100)}% win rate</span>
+                    </div>
+                    <div className="performer-next-match">
+                      Next match: {nextOpponent} {nextMatch ? `• ${nextMatchDate}` : ''}
+                    </div>
+                  </div>
+                </Link>
+              </li>
+            )
+          })}
         </ol>
       </Card>
 
@@ -87,16 +114,28 @@ export function DashboardPage() {
         </h3>
         {inProgress.length === 0 && <p className="empty-state">No live matches. Start one to see it here.</p>}
         <ul className="match-list">
-          {inProgress.map((m) => (
-            <li key={m.id}>
-              <Link to={`/match/${m.id}/live`}>
-                {/* teamAName/teamBName resolve the roster player (or guest name) plus
-                    their doubles partner, when the match is Doubles */}
-                {teamAName(m, getPlayer)} vs {teamBName(m, getPlayer)}
-              </Link>
-              <span className="tag tag-live">Live</span>
-            </li>
-          ))}
+          {inProgress.map((m) => {
+            const setsWonA = m.state.sets.filter((set) => set.a > set.b).length
+            const setsWonB = m.state.sets.filter((set) => set.b > set.a).length
+            const currentScore = m.state.sets.length > 0 ? formatMatchScore(m.state) : '0-0'
+
+            return (
+              <li key={m.id}>
+                <Link to={`/match/${m.id}/live`} className="match-item-main">
+                  {/* teamAName/teamBName resolve the roster player (or guest name) plus
+                      their doubles partner, when the match is Doubles */}
+                  {teamAName(m, getPlayer)} vs {teamBName(m, getPlayer)}
+                </Link>
+
+                <div className="match-item-meta">
+                  <span className="match-item-score">Score: {currentScore}</span>
+                  <span className="match-item-sets">Sets won: {setsWonA}-{setsWonB}</span>
+                </div>
+
+                <span className="tag tag-live">Live</span>
+              </li>
+            )
+          })}
         </ul>
       </Card>
 
