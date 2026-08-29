@@ -1,11 +1,15 @@
 from fastapi import APIRouter, Depends, status
+
 from sqlalchemy.orm import Session
 
 from app.config.database import get_db
+
 from app.schemas.player import (
     PlayerCreate,
+    PlayerUpdate,
     PlayerResponse,
 )
+
 from app.services import player_service
 
 
@@ -60,7 +64,7 @@ def get_player(
 )
 def update_player(
     player_id: int,
-    player: PlayerCreate,
+    player: PlayerUpdate,
     db: Session = Depends(get_db)
 ):
     return player_service.update_player(
