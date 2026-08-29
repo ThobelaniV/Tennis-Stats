@@ -1,42 +1,29 @@
-const RallyStats = () => {
-  const rallyStats = [
-    {
-      range: "1–3 shots",
-      winPercentage: 61,
-    },
-    {
-      range: "4–6 shots",
-      winPercentage: 55,
-    },
-    {
-      range: "7–9 shots",
-      winPercentage: 48,
-    },
-    {
-      range: "10+ shots",
-      winPercentage: 42,
-    },
-  ];
+import type { RallyBucket } from "../../utils/pointStats";
 
+type RallyStatsProps = {
+  buckets: RallyBucket[];
+};
+
+const RallyStats = ({ buckets }: RallyStatsProps) => {
   return (
     <section className="analytics-card">
       <h2>Rally Performance</h2>
 
-      {rallyStats.map((stat) => (
+      {buckets.map((bucket) => (
         <div
           className="rally-row"
-          key={stat.range}
+          key={bucket.range}
         >
           <div className="rally-label">
-            <span>{stat.range}</span>
-            <strong>{stat.winPercentage}%</strong>
+            <span>{bucket.range}</span>
+            <strong>{bucket.sampleSize > 0 ? `${bucket.winPercentage}%` : "—"}</strong>
           </div>
 
           <div className="progress-track">
             <div
               className="progress-value"
               style={{
-                width: `${stat.winPercentage}%`,
+                width: `${bucket.winPercentage}%`,
               }}
             />
           </div>

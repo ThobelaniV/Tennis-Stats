@@ -1,9 +1,23 @@
-import { useState } from "react";
+import { fullName } from "../../utils/playerName";
+import type { Player } from "../../types";
 
-const AnalyticsFilters = () => {
-  const [player, setPlayer] = useState("john");
-  const [period, setPeriod] = useState("5");
+export type Period = "1" | "5" | "10" | "all";
 
+type AnalyticsFiltersProps = {
+  players: Player[];
+  selectedPlayerId: string;
+  onPlayerChange: (id: string) => void;
+  period: Period;
+  onPeriodChange: (period: Period) => void;
+};
+
+const AnalyticsFilters = ({
+  players,
+  selectedPlayerId,
+  onPlayerChange,
+  period,
+  onPeriodChange,
+}: AnalyticsFiltersProps) => {
   return (
     <section className="analytics-filters">
       <div className="filter-group">
@@ -11,12 +25,14 @@ const AnalyticsFilters = () => {
 
         <select
           id="player"
-          value={player}
-          onChange={(event) => setPlayer(event.target.value)}
+          value={selectedPlayerId}
+          onChange={(event) => onPlayerChange(event.target.value)}
         >
-          <option value="john">John Smith</option>
-          <option value="sarah">Sarah Adams</option>
-          <option value="david">David Williams</option>
+          {players.map((player) => (
+            <option key={player.id} value={player.id}>
+              {fullName(player)}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -26,7 +42,7 @@ const AnalyticsFilters = () => {
         <select
           id="period"
           value={period}
-          onChange={(event) => setPeriod(event.target.value)}
+          onChange={(event) => onPeriodChange(event.target.value as Period)}
         >
           <option value="1">Last Match</option>
           <option value="5">Last 5 Matches</option>

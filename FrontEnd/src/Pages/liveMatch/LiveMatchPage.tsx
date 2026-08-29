@@ -8,14 +8,13 @@ import { useData } from "../../context/DataContext";
 import { fullName } from "../../utils/playerName";
 import { playerBName } from "../../utils/matchDisplay";
 import { applyGameWin, formatMatchScore, isGameWon } from "../../utils/tennisScoring";
-import type { Side } from "../../types";
+import { computePointStats } from "../../utils/pointStats";
+import type { PointData, Side } from "../../types";
 import "./LiveMatchPage.css";
 
-export type PointData = {
-  serveOutcome: string;
-  rallyOutcome?: string;
-  rallyLength?: number;
-};
+// Re-exported so PointEntry (and anything else) can keep importing PointData
+// from this page instead of reaching into types.ts directly.
+export type { PointData };
 
 // In-game point count (0/15/30/40 -> 0-3, 4+ is advantage/game point). This is
 // transient UI state: only completed games get persisted, as an entry in the
@@ -56,26 +55,15 @@ const LiveMatchPage = () => {
   const [aces, setAces] = useState(() => match?.stats?.aces ?? 0);
   const [doubleFaults, setDoubleFaults] = useState(() => match?.stats?.doubleFaults ?? 0);
   const [lastPoint, setLastPoint] = useState<PointData | null>(null);
-  const [pointLog, setPointLog] = useState<PointData[]>([]);
+  // Seed from the match's saved point log, so leaving and returning to a live
+  // match (or reloading the page) doesn't lose serve/rally history -- same
+  // reasoning as seeding aces/doubleFaults from match.stats above.
+  const [pointLog, setPointLog] = useState<PointData[]>(() => match?.pointLog ?? []);
   const [history, setHistory] = useState<Snapshot[]>([]);
 
   // Derive first-serve %, rally win %, and average rally length from the points
-  // actually recorded this session, instead of showing fixed placeholder numbers.
-  const derivedStats = useMemo(() => {
-    const rallyPoints = pointLog.filter((p) => p.rallyOutcome);
-    const firstServeIn = pointLog.filter((p) => p.serveOutcome === "ACE" || p.serveOutcome === "FIRST_SERVE");
-    const rallyLengths = pointLog.map((p) => p.rallyLength).filter((n): n is number => typeof n === "number");
-
-    return {
-      firstServePercentage: pointLog.length ? Math.round((firstServeIn.length / pointLog.length) * 100) : 0,
-      rallyWinPercentage: rallyPoints.length
-        ? Math.round((rallyPoints.filter((p) => p.rallyOutcome === "WON").length / rallyPoints.length) * 100)
-        : 0,
-      averageRallyLength: rallyLengths.length
-        ? Math.round((rallyLengths.reduce((sum, n) => sum + n, 0) / rallyLengths.length) * 10) / 10
-        : 0,
-    };
-  }, [pointLog]);
+  // actually recorded, instead of showing fixed placeholder numbers.
+  const derivedStats = useMemo(() => computePointStats(pointLog), [pointLog]);
 
   // No such match (bad link, or it was somehow removed) -- bounce back to the list.
   if (!match) {
@@ -92,15 +80,16 @@ const LiveMatchPage = () => {
 
     setHistory((h) => [...h, { gamePoints, matchState: match.state, aces, doubleFaults, pointLog }]);
     setLastPoint(point);
-    setPointLog((log) => [...log, point]);
 
     // Computed synchronously (not via setState's functional form) so the same
-    // up-to-date numbers can be written into the match record below, in the
+    // up-to-date values can be written into the match record below, in the
     // same call -- setAces(n => n + 1) wouldn't be visible until next render.
     const newAces = point.serveOutcome === "ACE" ? aces + 1 : aces;
     const newDoubleFaults = point.serveOutcome === "DOUBLE_FAULT" ? doubleFaults + 1 : doubleFaults;
+    const newPointLog = [...pointLog, point];
     setAces(newAces);
     setDoubleFaults(newDoubleFaults);
+    setPointLog(newPointLog);
     const stats = { aces: newAces, doubleFaults: newDoubleFaults };
 
     const winner = pointWinner(point);
@@ -110,15 +99,16 @@ const LiveMatchPage = () => {
     const gameWinner = isGameWon(updated.a, updated.b);
     if (!gameWinner) {
       setGamePoints(updated);
-      updateMatch(match.id, { stats });
+      updateMatch(match.id, { stats, pointLog: newPointLog });
       return;
     }
 
     setGamePoints(zeroGame);
-    const { state, matchWinner } = applyGameWin(match.state, gameWinner);
+    const { state, matchWinner } = applyGameWin(match.state, gameWinner, match.bestOf ?? 3);
     updateMatch(match.id, {
       state,
       stats,
+      pointLog: newPointLog,
       ...(matchWinner ? { status: "completed", completedAt: new Date().toISOString() } : {}),
     });
   };
@@ -140,6 +130,7 @@ const LiveMatchPage = () => {
       status: "in_progress",
       completedAt: undefined,
       stats: { aces: last.aces, doubleFaults: last.doubleFaults },
+      pointLog: last.pointLog,
     });
   };
 
@@ -163,6 +154,7 @@ const LiveMatchPage = () => {
       completedAt: new Date().toISOString(),
       state: { ...match.state, winner: setsWon.A > setsWon.B ? "A" : "B" },
       stats: { aces, doubleFaults },
+      pointLog,
     });
   };
 

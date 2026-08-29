@@ -51,12 +51,27 @@ export interface MatchStats {
   doubleFaults: number
 }
 
+// One serve+rally recorded during live scoring (see PointEntry). Always
+// recorded from the tracked roster player's (playerAId's) own serve --
+// serveOutcome is one of ACE/FIRST_SERVE/SECOND_SERVE/DOUBLE_FAULT,
+// rallyOutcome ('WON'/'LOST') and rallyLength are only set once a rally
+// actually happens (i.e. the serve wasn't an ace or double fault).
+export interface PointData {
+  serveOutcome: string
+  rallyOutcome?: string
+  rallyLength?: number
+}
+
 export interface Match {
   id: string
   playerAId: string
   // A guest opponent (not in the roster) has no id, just a typed-in name.
   playerBId?: string
   playerBName: string
+  // Doubles partners -- typed-in names, same as playerBName, collected only
+  // when format is 'Doubles'.
+  partnerName?: string
+  opponentPartnerName?: string
   status: MatchStatus
   state: MatchState
   surface: 'Hard' | 'Clay' | 'Grass' | 'Carpet'
@@ -69,7 +84,13 @@ export interface Match {
   tournamentName?: string
   tournamentType?: string
   format?: 'Singles' | 'Doubles'
+  // Sets needed to win the match. Missing on older matches -- treat as 3 (applyGameWin's default).
+  bestOf?: 3 | 5
   stats?: MatchStats
+  // Full point-by-point log recorded during live scoring, kept on the match so
+  // serve/rally analytics survive after the match ends and after navigation
+  // (see LiveMatchPage and utils/pointStats).
+  pointLog?: PointData[]
 }
 
 // Fields collected on the Create Match form. id/createdAt/status/state are filled in by DataContext.
@@ -77,6 +98,8 @@ export interface NewMatchInput {
   playerAId: string
   playerBId?: string
   playerBName: string
+  partnerName?: string
+  opponentPartnerName?: string
   surface: 'Hard' | 'Clay' | 'Grass' | 'Carpet'
   location?: string
   playedAt: string
@@ -84,6 +107,7 @@ export interface NewMatchInput {
   tournamentName?: string
   tournamentType?: string
   format?: 'Singles' | 'Doubles'
+  bestOf?: 3 | 5
 }
 
 export interface AuthUser {
