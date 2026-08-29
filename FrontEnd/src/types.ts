@@ -62,11 +62,11 @@ export interface MatchAnalytics {
   averageRallyLength: number
 }
 
-// One serve+rally recorded during live scoring (see PointEntry). serveOutcome
-// is one of ACE/FIRST_SERVE/SECOND_SERVE/DOUBLE_FAULT, rallyOutcome
-// ('WON'/'LOST') and rallyLength are only set once a rally actually happens
-// (i.e. the serve wasn't an ace or double fault). rallyOutcome/rallyLength
-// are always relative to `server` (WON = the server won the rally).
+// One serve+rally recorded during live scoring (see PointEntry). Always
+// recorded from the tracked roster player's (playerAId's) own serve --
+// serveOutcome is one of ACE/FIRST_SERVE/SECOND_SERVE/DOUBLE_FAULT,
+// rallyOutcome ('WON'/'LOST') and rallyLength are only set once a rally
+// actually happens (i.e. the serve wasn't an ace or double fault).
 export interface PointData {
   serveOutcome: string
   rallyOutcome?: string

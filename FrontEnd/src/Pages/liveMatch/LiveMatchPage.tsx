@@ -142,7 +142,7 @@ const LiveMatchPage = () => {
     const gameWinner = isGameWon(updated.a, updated.b);
     if (!gameWinner) {
       setGamePoints(updated);
-      updateMatch(match.id, { stats, pointLog: newPointLog, ...serverPatch });
+      updateMatch(match.id, { stats, pointLog: newPointLog });
       return;
     }
 
@@ -152,7 +152,6 @@ const LiveMatchPage = () => {
       state,
       stats,
       pointLog: newPointLog,
-      ...serverPatch,
       ...(matchWinner ? { status: "completed", completedAt: new Date().toISOString() } : {}),
     });
 
@@ -192,9 +191,6 @@ const LiveMatchPage = () => {
       completedAt: undefined,
       stats: { aces: last.aces, doubleFaults: last.doubleFaults },
       pointLog: last.pointLog,
-      currentServer: last.currentServer,
-      serverPointsThisTurn: last.serverPointsThisTurn,
-      serveAttempt: last.serveAttempt,
     });
   };
 
@@ -219,9 +215,6 @@ const LiveMatchPage = () => {
       state: { ...match.state, winner: setsWon.A > setsWon.B ? "A" : "B" },
       stats: { aces, doubleFaults },
       pointLog,
-      currentServer,
-      serverPointsThisTurn,
-      serveAttempt,
     });
 
     navigate(`/analytics/${match.id}`, { replace: true });
