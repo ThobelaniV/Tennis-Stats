@@ -1,20 +1,21 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
 import { useAuth } from "../../context/AuthContext";
-import { useData } from "../../context/DataContext";
-import { fullName } from "../../utils/playerName";
+import {
+    getPlayers,
+    type Player
+} from "../../services/playerService";
+import {
+    createMatch
+} from "../../services/matchService";
 
 import "./CreateMatchPage.css";
 
-// Local shape for the form fields; separate from the central Match type since
-// date/time are edited as two plain strings here and combined into `playedAt`
-// (an ISO string) only when the match is actually created.
+
 interface MatchFormData {
     playerId: string;
     opponentName: string;
-    // Doubles-only: the roster player's partner, and the opponent's partner.
-    // Both are free-text, same as opponentName -- doubles partners aren't
-    // required to already be on the roster.
     partnerName: string;
     opponentPartnerName: string;
     date: string;
@@ -24,6 +25,7 @@ interface MatchFormData {
     format: "Singles" | "Doubles";
     gameFormat: "Best of 3" | "Best of 5";
 }
+
 
 const emptyFormData: MatchFormData = {
     playerId: "",
@@ -38,74 +40,140 @@ const emptyFormData: MatchFormData = {
     gameFormat: "Best of 3",
 };
 
+
 function CreateMatchPage() {
+
     const navigate = useNavigate();
     const { user } = useAuth();
-    // players/createMatch come from the same central store the Dashboard, Players,
-    // and Matches pages all read from -- so a player added on the Players page shows
-    // up here, and a match created here shows up everywhere else immediately.
-    const { players, createMatch } = useData();
+
+    const [players, setPlayers] = useState<Player[]>([]);
 
     const [formData, setFormData] =
         useState<MatchFormData>(emptyFormData);
+
+    const [creating, setCreating] = useState(false);
+    const [error, setError] = useState("");
+
+
+    useEffect(() => {
+
+        async function loadPlayers() {
+
+            try {
+
+                const data = await getPlayers();
+
+                setPlayers(data);
+
+            } catch (err) {
+
+                console.error(err);
+                setError("Could not load players.");
+
+            }
+
+        }
+
+        loadPlayers();
+
+    }, []);
+
 
     function handleChange(
         field: keyof MatchFormData,
         value: string
     ) {
-        setFormData(
-            previous => ({
-                ...previous,
-                [field]: value
-            })
-        );
+
+        setFormData(previous => ({
+            ...previous,
+            [field]: value
+        }));
+
     }
 
-    const selectedPlayer = players.find(player => player.id === formData.playerId);
 
-    function handleCreateMatch() {
-        const opponentName = formData.opponentName.trim();
-        // A match needs a roster player and an opponent name; silently no-op otherwise,
-        // same guard style used on the Players page's add-player form.
-        if (!formData.playerId || !opponentName) {
+    const selectedPlayer = players.find(
+        player =>
+            player.id === Number(formData.playerId)
+    );
+
+
+    async function handleCreateMatch() {
+
+        const opponentName =
+            formData.opponentName.trim();
+
+        if (
+            !formData.playerId ||
+            !opponentName
+        ) {
+            setError(
+                "Please select a player and enter an opponent."
+            );
             return;
         }
 
-        const isDoubles = formData.format === "Doubles";
 
-        createMatch({
-            playerAId: formData.playerId,
-            playerBName: opponentName,
-            partnerName: isDoubles ? formData.partnerName.trim() || undefined : undefined,
-            opponentPartnerName: isDoubles ? formData.opponentPartnerName.trim() || undefined : undefined,
-            surface: formData.surface,
-            location: formData.location.trim() || undefined,
-            // Falls back to "now" if no date was picked, so the match always has a
-            // usable timestamp for sorting/display.
-            playedAt: formData.date
-                ? new Date(`${formData.date}T${formData.startTime || "00:00"}`).toISOString()
-                : new Date().toISOString(),
-            startTime: formData.startTime || undefined,
-            format: formData.format,
-            bestOf: formData.gameFormat === "Best of 5" ? 5 : 3,
-        });
+        try {
 
-        // The new match now lives in the shared store, so jump to the list that reads it.
-        navigate("/matches");
+            setCreating(true);
+            setError("");
+
+
+            await createMatch({
+
+                player_id:
+                    Number(formData.playerId),
+
+                opponent_name:
+                    opponentName,
+
+                match_type:
+                    formData.format,
+
+                court_surface:
+                    formData.surface,
+
+                match_date:
+                    formData.date || null,
+
+                status:
+                    "SCHEDULED"
+
+            });
+
+
+            navigate("/matches");
+
+
+        } catch (err) {
+
+            console.error(err);
+
+            setError(
+                "Could not create match."
+            );
+
+        } finally {
+
+            setCreating(false);
+
+        }
+
     }
 
+
     function cancelMatch() {
+
         setFormData(emptyFormData);
+        setError("");
+
     }
 
 
     return (
 
         <div className="create-match-page">
-
-            {/* =================================
-                TOP BAR
-            ================================= */}
 
             <header className="top-bar">
 
@@ -137,21 +205,9 @@ function CreateMatchPage() {
             </header>
 
 
-            {/* =================================
-                MAIN CONTENT
-            ================================= */}
-
             <main className="match-layout">
 
-
-                {/* =================================
-                    LEFT SIDE
-                ================================= */}
-
                 <section className="form-area">
-
-
-                    {/* PLAYERS */}
 
                     <div className="form-card">
 
@@ -161,9 +217,6 @@ function CreateMatchPage() {
 
 
                         <div className="form-grid">
-
-                            {/* Match Format -- Doubles expands the fields below from
-                                2 players to 4, so both teams' partners can be named. */}
 
                             <div className="form-field full-width">
 
@@ -176,39 +229,32 @@ function CreateMatchPage() {
                                     {[
                                         "Singles",
                                         "Doubles"
-                                    ].map(
-                                        format => (
+                                    ].map(format => (
 
-                                            <button
-                                                key={
+                                        <button
+                                            key={format}
+                                            type="button"
+                                            className={
+                                                formData.format === format
+                                                    ? "option selected"
+                                                    : "option"
+                                            }
+                                            onClick={() =>
+                                                handleChange(
+                                                    "format",
                                                     format
-                                                }
-                                                type="button"
-                                                className={
-                                                    formData.format ===
-                                                    format
-                                                        ? "option selected"
-                                                        : "option"
-                                                }
-                                                onClick={() =>
-                                                    handleChange(
-                                                        "format",
-                                                        format
-                                                    )
-                                                }
-                                            >
-                                                {format}
-                                            </button>
+                                                )
+                                            }
+                                        >
+                                            {format}
+                                        </button>
 
-                                        )
-                                    )}
+                                    ))}
 
                                 </div>
 
                             </div>
 
-
-                            {/* Player -- pulled from the roster (Players page), not hardcoded */}
 
                             <div className="form-field">
 
@@ -217,15 +263,12 @@ function CreateMatchPage() {
                                 </label>
 
                                 <select
-                                    value={
-                                        formData.playerId
-                                    }
-                                    onChange={
-                                        event =>
-                                            handleChange(
-                                                "playerId",
-                                                event.target.value
-                                            )
+                                    value={formData.playerId}
+                                    onChange={event =>
+                                        handleChange(
+                                            "playerId",
+                                            event.target.value
+                                        )
                                     }
                                 >
 
@@ -233,29 +276,22 @@ function CreateMatchPage() {
                                         Select player
                                     </option>
 
-                                    {players.map(
-                                        player => (
+                                    {players.map(player => (
 
-                                            <option
-                                                key={
-                                                    player.id
-                                                }
-                                                value={
-                                                    player.id
-                                                }
-                                            >
-                                                {fullName(player)}
-                                            </option>
+                                        <option
+                                            key={player.id}
+                                            value={player.id}
+                                        >
+                                            {player.first_name}{" "}
+                                            {player.last_name}
+                                        </option>
 
-                                        )
-                                    )}
+                                    ))}
 
                                 </select>
 
                             </div>
 
-
-                            {/* Partner -- a free-text teammate, only shown for Doubles */}
 
                             {formData.format === "Doubles" && (
 
@@ -268,15 +304,12 @@ function CreateMatchPage() {
                                     <input
                                         type="text"
                                         placeholder="Partner name"
-                                        value={
-                                            formData.partnerName
-                                        }
-                                        onChange={
-                                            event =>
-                                                handleChange(
-                                                    "partnerName",
-                                                    event.target.value
-                                                )
+                                        value={formData.partnerName}
+                                        onChange={event =>
+                                            handleChange(
+                                                "partnerName",
+                                                event.target.value
+                                            )
                                         }
                                     />
 
@@ -285,33 +318,30 @@ function CreateMatchPage() {
                             )}
 
 
-                            {/* Opponent -- a free-text guest, not added to the roster */}
-
                             <div className="form-field">
 
                                 <label>
-                                    {formData.format === "Doubles" ? "Opponent 1 Name" : "Enter Opponent Name"}
+                                    {
+                                        formData.format === "Doubles"
+                                            ? "Opponent 1 Name"
+                                            : "Enter Opponent Name"
+                                    }
                                 </label>
 
                                 <input
                                     type="text"
                                     placeholder="Opponent name"
-                                    value={
-                                        formData.opponentName
-                                    }
-                                    onChange={
-                                        event =>
-                                            handleChange(
-                                                "opponentName",
-                                                event.target.value
-                                            )
+                                    value={formData.opponentName}
+                                    onChange={event =>
+                                        handleChange(
+                                            "opponentName",
+                                            event.target.value
+                                        )
                                     }
                                 />
 
                             </div>
 
-
-                            {/* Opponent's partner -- a free-text guest, only shown for Doubles */}
 
                             {formData.format === "Doubles" && (
 
@@ -327,12 +357,11 @@ function CreateMatchPage() {
                                         value={
                                             formData.opponentPartnerName
                                         }
-                                        onChange={
-                                            event =>
-                                                handleChange(
-                                                    "opponentPartnerName",
-                                                    event.target.value
-                                                )
+                                        onChange={event =>
+                                            handleChange(
+                                                "opponentPartnerName",
+                                                event.target.value
+                                            )
                                         }
                                     />
 
@@ -345,10 +374,6 @@ function CreateMatchPage() {
                     </div>
 
 
-                    {/* =================================
-                        MATCH DETAILS
-                    ================================= */}
-
                     <div className="form-card">
 
                         <h2>
@@ -358,8 +383,6 @@ function CreateMatchPage() {
 
                         <div className="form-grid">
 
-                            {/* Date */}
-
                             <div className="form-field">
 
                                 <label>
@@ -368,22 +391,17 @@ function CreateMatchPage() {
 
                                 <input
                                     type="date"
-                                    value={
-                                        formData.date
-                                    }
-                                    onChange={
-                                        event =>
-                                            handleChange(
-                                                "date",
-                                                event.target.value
-                                            )
+                                    value={formData.date}
+                                    onChange={event =>
+                                        handleChange(
+                                            "date",
+                                            event.target.value
+                                        )
                                     }
                                 />
 
                             </div>
 
-
-                            {/* Time */}
 
                             <div className="form-field">
 
@@ -393,22 +411,17 @@ function CreateMatchPage() {
 
                                 <input
                                     type="time"
-                                    value={
-                                        formData.startTime
-                                    }
-                                    onChange={
-                                        event =>
-                                            handleChange(
-                                                "startTime",
-                                                event.target.value
-                                            )
+                                    value={formData.startTime}
+                                    onChange={event =>
+                                        handleChange(
+                                            "startTime",
+                                            event.target.value
+                                        )
                                     }
                                 />
 
                             </div>
 
-
-                            {/* Location */}
 
                             <div className="form-field">
 
@@ -419,22 +432,17 @@ function CreateMatchPage() {
                                 <input
                                     type="text"
                                     placeholder="Court or venue"
-                                    value={
-                                        formData.location
-                                    }
-                                    onChange={
-                                        event =>
-                                            handleChange(
-                                                "location",
-                                                event.target.value
-                                            )
+                                    value={formData.location}
+                                    onChange={event =>
+                                        handleChange(
+                                            "location",
+                                            event.target.value
+                                        )
                                     }
                                 />
 
                             </div>
 
-
-                            {/* Surface */}
 
                             <div className="form-field full-width">
 
@@ -448,39 +456,32 @@ function CreateMatchPage() {
                                         "Hard",
                                         "Clay",
                                         "Grass"
-                                    ].map(
-                                        surface => (
+                                    ].map(surface => (
 
-                                            <button
-                                                key={
+                                        <button
+                                            key={surface}
+                                            type="button"
+                                            className={
+                                                formData.surface === surface
+                                                    ? "option selected"
+                                                    : "option"
+                                            }
+                                            onClick={() =>
+                                                handleChange(
+                                                    "surface",
                                                     surface
-                                                }
-                                                type="button"
-                                                className={
-                                                    formData.surface ===
-                                                    surface
-                                                        ? "option selected"
-                                                        : "option"
-                                                }
-                                                onClick={() =>
-                                                    handleChange(
-                                                        "surface",
-                                                        surface
-                                                    )
-                                                }
-                                            >
-                                                {surface}
-                                            </button>
+                                                )
+                                            }
+                                        >
+                                            {surface}
+                                        </button>
 
-                                        )
-                                    )}
+                                    ))}
 
                                 </div>
 
                             </div>
 
-
-                            {/* Game Format */}
 
                             <div className="form-field full-width">
 
@@ -493,32 +494,28 @@ function CreateMatchPage() {
                                     {[
                                         "Best of 3",
                                         "Best of 5"
-                                    ].map(
-                                        gameFormat => (
+                                    ].map(gameFormat => (
 
-                                            <button
-                                                key={
+                                        <button
+                                            key={gameFormat}
+                                            type="button"
+                                            className={
+                                                formData.gameFormat ===
+                                                gameFormat
+                                                    ? "option selected"
+                                                    : "option"
+                                            }
+                                            onClick={() =>
+                                                handleChange(
+                                                    "gameFormat",
                                                     gameFormat
-                                                }
-                                                type="button"
-                                                className={
-                                                    formData.gameFormat ===
-                                                    gameFormat
-                                                        ? "option selected"
-                                                        : "option"
-                                                }
-                                                onClick={() =>
-                                                    handleChange(
-                                                        "gameFormat",
-                                                        gameFormat
-                                                    )
-                                                }
-                                            >
-                                                {gameFormat}
-                                            </button>
+                                                )
+                                            }
+                                        >
+                                            {gameFormat}
+                                        </button>
 
-                                        )
-                                    )}
+                                    ))}
 
                                 </div>
 
@@ -528,12 +525,17 @@ function CreateMatchPage() {
 
                     </div>
 
+
+                    {error && (
+
+                        <p className="empty-state">
+                            {error}
+                        </p>
+
+                    )}
+
                 </section>
 
-
-                {/* =================================
-                    SUMMARY
-                ================================= */}
 
                 <aside className="summary-card">
 
@@ -541,7 +543,7 @@ function CreateMatchPage() {
                         Match Setup Summary
                     </h2>
 
-                    <div className="summary-divider"></div>
+                    <div className="summary-divider" />
 
 
                     <div className="players-summary">
@@ -551,9 +553,19 @@ function CreateMatchPage() {
                         </span>
 
                         <strong>
-                            {selectedPlayer ? fullName(selectedPlayer) : "Select player"}
-                            {formData.format === "Doubles" && formData.partnerName &&
-                                ` / ${formData.partnerName}`}
+
+                            {
+                                selectedPlayer
+                                    ? `${selectedPlayer.first_name} ${selectedPlayer.last_name}`
+                                    : "Select player"
+                            }
+
+                            {
+                                formData.format === "Doubles" &&
+                                formData.partnerName &&
+                                ` / ${formData.partnerName}`
+                            }
+
                         </strong>
 
 
@@ -567,101 +579,84 @@ function CreateMatchPage() {
                         </span>
 
                         <strong>
-                            {formData.opponentName ||
-                                "Opponent"}
-                            {formData.format === "Doubles" && formData.opponentPartnerName &&
-                                ` / ${formData.opponentPartnerName}`}
+
+                            {
+                                formData.opponentName ||
+                                "Opponent"
+                            }
+
+                            {
+                                formData.format === "Doubles" &&
+                                formData.opponentPartnerName &&
+                                ` / ${formData.opponentPartnerName}`
+                            }
+
                         </strong>
 
                     </div>
 
 
-                    <div className="summary-divider"></div>
+                    <div className="summary-divider" />
 
 
                     <div className="summary-details">
 
                         <div>
-                            <span>
-                                Surface:
-                            </span>
+                            <span>Surface:</span>
+                            <strong>{formData.surface}</strong>
+                        </div>
 
+                        <div>
+                            <span>Location:</span>
                             <strong>
-                                {formData.surface}
+                                {formData.location || "—"}
                             </strong>
                         </div>
 
-
                         <div>
-                            <span>
-                                Location:
-                            </span>
-
-                            <strong>
-                                {formData.location ||
-                                    "—"}
-                            </strong>
+                            <span>Format:</span>
+                            <strong>{formData.format}</strong>
                         </div>
 
-
                         <div>
-                            <span>
-                                Format:
-                            </span>
-
-                            <strong>
-                                {formData.format}
-                            </strong>
-                        </div>
-
-
-                        <div>
-                            <span>
-                                Game Format:
-                            </span>
-
+                            <span>Game Format:</span>
                             <strong>
                                 {formData.gameFormat}
                             </strong>
                         </div>
 
-
                         <div>
-                            <span>
-                                Date:
-                            </span>
-
+                            <span>Date:</span>
                             <strong>
-                                {formData.date ||
-                                    "—"}
+                                {formData.date || "—"}
                             </strong>
                         </div>
 
                     </div>
 
-
-                    {/* ACTIONS */}
 
                     <div className="summary-actions">
 
                         <button
                             type="button"
                             className="cancel-button"
-                            onClick={
-                                cancelMatch
-                            }
+                            onClick={cancelMatch}
                         >
                             Cancel
                         </button>
 
+
                         <button
                             type="button"
                             className="create-button"
-                            onClick={
-                                handleCreateMatch
-                            }
+                            onClick={handleCreateMatch}
+                            disabled={creating}
                         >
-                            Create Match
+                            {
+                                creating
+                                    ? "Creating..."
+                                    : "Create Match"
+                            }
                         </button>
 
                     </div>
@@ -671,7 +666,10 @@ function CreateMatchPage() {
             </main>
 
         </div>
+
     );
+
 }
+
 
 export default CreateMatchPage;
