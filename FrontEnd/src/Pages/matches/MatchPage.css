@@ -252,6 +252,18 @@
     outline-offset: 2px;
 }
 
+/* Upcoming matches aren't clickable -- only their inline Start button is */
+.match-card-static {
+    cursor: default;
+}
+
+.match-card-static:hover {
+    transform: none;
+
+    box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
 
 /* ==========================================
    MATCH CARD BODY
@@ -400,15 +412,51 @@
 
     justify-content: center;
 
+    gap: 10px;
+
     padding: 10px 15px;
 
     border-top: 1px solid #e5e2e8;
+}
+
+.match-footer-upcoming {
+    justify-content: space-between;
 }
 
 .match-date {
     color: #77717f;
 
     font-size: 13px;
+}
+
+
+/* ==========================================
+   INLINE START BUTTON (upcoming matches)
+========================================== */
+
+.match-start-button {
+    padding: 6px 14px;
+
+    border: none;
+
+    border-radius: 999px;
+
+    background: linear-gradient(135deg, #c893e6, #a06ac4);
+
+    color: white;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: 0.2s ease;
+}
+
+.match-start-button:hover {
+    transform: translateY(-1px);
+
+    box-shadow: 0 4px 10px rgba(160, 106, 196, 0.35);
 }
 
 
