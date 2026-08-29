@@ -13,7 +13,7 @@ function LoginPage() {
         event.preventDefault();
         const name = email.split("@")[0] || "Coach";
         login(name, email);
-        navigate("/");
+        navigate("/dashboard");
     };
 
     return (
@@ -54,17 +54,15 @@ function LoginPage() {
                 />
             </div>
 
-            <div className="forgot-password">
-                Forgot Password?
-            </div>
-
             <button className="login-button" type="submit">
                 LOGIN
             </button>
 
             <div className="signup-text">
-                Dont have an account?
-                <span>SIGN UP</span>
+                <span>Don&apos;t have an account?</span>
+                <button type="button" className="signup-button" onClick={() => navigate("/signup")}>
+                    SIGN UP
+                </button>
             </div>
 
         </form>
