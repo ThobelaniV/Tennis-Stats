@@ -9,7 +9,9 @@
 
 .inline-form-top {
   display: flex;
-  align-items: flex-end;
+  /* flex-start so the labels ("Insert Picture"/"Name"/"Surname") line up on the
+     same row regardless of the photo circle vs. input having different heights. */
+  align-items: flex-start;
   gap: 16px;
   width: 100%;
 }
@@ -51,12 +53,27 @@
   font-size: 12px;
 }
 
+/* Wraps the photo-picker so it gets an "Insert Picture" label above it, matching
+   the label-above-control layout of the Name/Surname fields beside it. */
+.photo-picker-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.photo-picker-field > label:first-child {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
 /* Clickable circular preview + hidden file input for choosing a profile picture */
 .photo-picker {
   position: relative;
   flex-shrink: 0;
-  width: 46px;
-  height: 46px;
+  /* Matches the 44px height of the Name/Surname inputs beside it. */
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   overflow: hidden;
   cursor: pointer;
