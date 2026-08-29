@@ -51,15 +51,18 @@ export interface MatchStats {
   doubleFaults: number
 }
 
-// One serve+rally recorded during live scoring (see PointEntry). Always
-// recorded from the tracked roster player's (playerAId's) own serve --
-// serveOutcome is one of ACE/FIRST_SERVE/SECOND_SERVE/DOUBLE_FAULT,
-// rallyOutcome ('WON'/'LOST') and rallyLength are only set once a rally
-// actually happens (i.e. the serve wasn't an ace or double fault).
+// One serve+rally recorded during live scoring (see PointEntry). serveOutcome
+// is one of ACE/FIRST_SERVE/SECOND_SERVE/DOUBLE_FAULT, rallyOutcome
+// ('WON'/'LOST') and rallyLength are only set once a rally actually happens
+// (i.e. the serve wasn't an ace or double fault). rallyOutcome/rallyLength
+// are always relative to `server` (WON = the server won the rally).
 export interface PointData {
   serveOutcome: string
   rallyOutcome?: string
   rallyLength?: number
+  // Who served this point. Missing on points recorded before serve
+  // alternation existed -- treat as 'A' (the app's original assumption).
+  server?: Side
 }
 
 export interface Match {
@@ -91,6 +94,11 @@ export interface Match {
   // serve/rally analytics survive after the match ends and after navigation
   // (see LiveMatchPage and utils/pointStats).
   pointLog?: PointData[]
+  // Serve alternates every 2 points: currentServer is who serves the next
+  // point, serverPointsThisTurn is how many of their 2 points have already
+  // been decided (0 or 1). Missing on older matches -- treat as 'A' / 0.
+  currentServer?: Side
+  serverPointsThisTurn?: 0 | 1
 }
 
 // Fields collected on the Create Match form. id/createdAt/status/state are filled in by DataContext.

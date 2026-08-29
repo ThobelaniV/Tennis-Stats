@@ -34,6 +34,28 @@
   background: red;
 }
 
+.serving-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border-radius: 12px;
+  padding: 14px 20px;
+  margin-bottom: 24px;
+  font-weight: 600;
+}
+
+.serving-banner .serve-icon {
+  font-size: 18px;
+}
+
+.serving-banner .serve-turn {
+  margin-left: auto;
+  color: #667085;
+  font-weight: 400;
+  font-size: 14px;
+}
+
 .score-board {
   background: white;
   border-radius: 12px;
@@ -87,6 +109,10 @@
   gap: 14px;
 }
 
+.button-grid.three-columns {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .point-button {
   min-height: 72px;
   border: 2px solid #d0d5dd;
@@ -108,6 +134,18 @@
 
 .point-button.danger {
   border-color: #d92d20;
+}
+
+.point-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: white;
+}
+
+@media (max-width: 500px) {
+  .button-grid.three-columns {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .rally-length {
