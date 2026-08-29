@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import "./SignupPage.css";
 
 function SignupPage() {
+    const { login } = useAuth();
     const navigate = useNavigate();
     const [fullName, setFullName] = useState("");
     const [email, setEmail] = useState("");
@@ -17,7 +19,8 @@ function SignupPage() {
             return;
         }
 
-        console.log("Signup submitted", { fullName, email, password });
+        const name = fullName.trim() || "Coach";
+        login(name, email);
         navigate("/dashboard");
     };
 

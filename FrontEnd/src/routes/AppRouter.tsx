@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Sidebar } from '../Components/dashboard/Sidebar'
 import { ProtectedRoute } from './ProtectedRoute'
+import { useAuth } from '../context/AuthContext'
 import LoginPage from '../Pages/login/LoginPage'
 import SignupPage from '../Pages/signup/SignupPage'
 import { DashboardPage } from '../Pages/dashboard/DashboardPage'
@@ -22,9 +23,11 @@ function AppShell({ children }: { children: React.ReactNode }) {
 }
 
 export function AppRouter() {
+  const { user } = useAuth()
+
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/" element={user ? <Navigate to="/dashboard" replace /> : <Navigate to="/login" replace />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route
@@ -33,7 +36,8 @@ export function AppRouter() {
           <ProtectedRoute>
             <AppShell>
               <Routes>
-                <Route path="/" element={<DashboardPage />} />
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/" element={<Navigate to="/dashboard" replace />} />
                 <Route path="/players" element={<PlayerSetupPage />} />
                 <Route path="/players/:playerId" element={<PlayerAnalyticsPage />} />
                 <Route path="/matches" element={<MatchesPage />} />

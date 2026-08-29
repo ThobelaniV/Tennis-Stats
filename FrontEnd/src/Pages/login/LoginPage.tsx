@@ -13,7 +13,7 @@ function LoginPage() {
         event.preventDefault();
         const name = email.split("@")[0] || "Coach";
         login(name, email);
-        navigate("/");
+        navigate("/dashboard");
     };
 
     return (
