@@ -2,7 +2,10 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.repositories import player_repository
-from app.schemas.player import PlayerCreate
+from app.schemas.player import (
+    PlayerCreate,
+    PlayerUpdate,
+)
 
 
 def get_players(db: Session):
@@ -31,11 +34,7 @@ def create_player(
     db: Session,
     player: PlayerCreate
 ):
-    player_data = {
-        "first_name": player.first_name,
-        "last_name": player.last_name,
-        "age": player.age,
-    }
+    player_data = player.model_dump()
 
     return player_repository.create_player(
         db,
@@ -46,13 +45,11 @@ def create_player(
 def update_player(
     db: Session,
     player_id: int,
-    player: PlayerCreate
+    player: PlayerUpdate
 ):
-    player_data = {
-        "first_name": player.first_name,
-        "last_name": player.last_name,
-        "age": player.age,
-    }
+    player_data = player.model_dump(
+        exclude_unset=True
+    )
 
     updated_player = player_repository.update_player(
         db,
