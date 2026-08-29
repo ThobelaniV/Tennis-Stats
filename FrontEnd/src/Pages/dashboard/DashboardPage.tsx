@@ -17,15 +17,16 @@ export function DashboardPage() {
   const { user } = useAuth()
   const { players, matches, getPlayer } = useData()
 
-  // Split matches by status for the "in progress" / "recent results" cards below.
+  // Split matches by status for the dashboard tiles and the match lists below.
   const inProgress = matches.filter((m) => m.status === 'in_progress')
+  const upcoming = matches.filter((m) => m.status === 'upcoming')
   const completed = matches.filter((m) => m.status === 'completed')
 
   // Rank players by win rate and only show ones who've actually finished a match,
   // so new/winless players don't clutter the leaderboard.
   const topPerformers = rankByPerformance(computePlayerStats(players, matches))
     .filter((s) => s.completedMatches > 0)
-    .slice(0, 5)
+    .slice(0, 3)
 
   return (
     <div className="page">
@@ -43,7 +44,7 @@ export function DashboardPage() {
       <div className="dashboard-stat-grid">
         <StatTile label="Players" value={players.length} to="/players" icon={PlayersIcon} />
         <StatTile label="Matches in progress" value={inProgress.length} icon={PulseIcon} />
-        <StatTile label="Matches completed" value={completed.length} icon={MedalIcon} />
+        <StatTile label="Upcoming matches" value={upcoming.length} icon={MedalIcon} />
       </div>
 
       {/* Leaderboard: top 5 players by win rate, linking through to their profile */}
@@ -56,18 +57,43 @@ export function DashboardPage() {
           <p className="empty-state">Complete a match to see your top performing players here.</p>
         )}
         <ol className="performer-list">
-          {topPerformers.map((s, i) => (
-            <li key={s.player.id}>
-              <Link to={`/players/${s.player.id}`} className="performer-row">
-                <span className="performer-rank">#{i + 1}</span>
-                <span className="performer-name">{fullName(s.player)}</span>
-                <span className="performer-record">
-                  {s.wins}W – {s.losses}L
-                </span>
-                <span className="performer-winrate">{Math.round(s.winRate * 100)}% win rate</span>
-              </Link>
-            </li>
-          ))}
+          {topPerformers.map((s, i) => {
+            const nextMatch = matches.find(
+              (m) =>
+                m.status === 'upcoming' &&
+                (m.playerAId === s.player.id || (m.playerBId && m.playerBId === s.player.id)),
+            )
+
+            const nextOpponent = nextMatch
+              ? nextMatch.playerAId === s.player.id
+                ? teamBName(nextMatch, getPlayer)
+                : teamAName(nextMatch, getPlayer)
+              : 'No upcoming match'
+
+            const nextMatchDate = nextMatch?.playedAt ? new Date(nextMatch.playedAt).toLocaleDateString(undefined, {
+              month: 'short',
+              day: 'numeric',
+            }) : 'TBD'
+
+            return (
+              <li key={s.player.id}>
+                <Link to={`/players/${s.player.id}`} className="performer-row">
+                  <span className="performer-rank">#{i + 1}</span>
+                  <div className="performer-main">
+                    <span className="performer-name">{fullName(s.player)}</span>
+                    <div className="performer-metrics">
+                      <span>{s.wins}W</span>
+                      <span>{s.losses}L</span>
+                      <span>{Math.round(s.winRate * 100)}% win rate</span>
+                    </div>
+                    <div className="performer-next-match">
+                      Next match: {nextOpponent} {nextMatch ? `• ${nextMatchDate}` : ''}
+                    </div>
+                  </div>
+                </Link>
+              </li>
+            )
+          })}
         </ol>
       </Card>
 
@@ -79,16 +105,28 @@ export function DashboardPage() {
         </h3>
         {inProgress.length === 0 && <p className="empty-state">No live matches. Start one to see it here.</p>}
         <ul className="match-list">
-          {inProgress.map((m) => (
-            <li key={m.id}>
-              <Link to={`/match/${m.id}/live`}>
-                {/* teamAName/teamBName resolve the roster player (or guest name) plus
-                    their doubles partner, when the match is Doubles */}
-                {teamAName(m, getPlayer)} vs {teamBName(m, getPlayer)}
-              </Link>
-              <span className="tag tag-live">Live</span>
-            </li>
-          ))}
+          {inProgress.map((m) => {
+            const setsWonA = m.state.sets.filter((set) => set.a > set.b).length
+            const setsWonB = m.state.sets.filter((set) => set.b > set.a).length
+            const currentScore = m.state.sets.length > 0 ? formatMatchScore(m.state) : '0-0'
+
+            return (
+              <li key={m.id}>
+                <Link to={`/match/${m.id}/live`} className="match-item-main">
+                  {/* teamAName/teamBName resolve the roster player (or guest name) plus
+                      their doubles partner, when the match is Doubles */}
+                  {teamAName(m, getPlayer)} vs {teamBName(m, getPlayer)}
+                </Link>
+
+                <div className="match-item-meta">
+                  <span className="match-item-score">Score: {currentScore}</span>
+                  <span className="match-item-sets">Sets won: {setsWonA}-{setsWonB}</span>
+                </div>
+
+                <span className="tag tag-live">Live</span>
+              </li>
+            )
+          })}
         </ul>
       </Card>
 
@@ -99,25 +137,29 @@ export function DashboardPage() {
           Recent results
         </h3>
         {completed.length === 0 && <p className="empty-state">Completed matches will show up here.</p>}
-        <ul className="match-list">
+        <div className="recent-results-grid">
           {completed
             .slice()
             .reverse()
             .map((m) => {
               const winnerName = m.state.winner === 'A' ? teamAName(m, getPlayer) : teamBName(m, getPlayer)
               const loserName = m.state.winner === 'A' ? teamBName(m, getPlayer) : teamAName(m, getPlayer)
+              const didPlayerAWin = m.state.winner === 'A'
+              const resultLabel = didPlayerAWin ? 'Win' : 'Loss'
+              const resultClass = didPlayerAWin ? 'tag tag-win' : 'tag tag-loss'
+
               return (
-                <li key={m.id}>
+                <div key={m.id} className="recent-result-item">
                   {/* /matches/:id resolves to LiveMatchPage, which shows a completed-match
                       summary for finished matches -- there's no separate summary page. */}
                   <Link to={`/matches/${m.id}`}>
                     {winnerName} d. {loserName} · {formatMatchScore(m.state)}
                   </Link>
-                  <span className="tag">Final</span>
-                </li>
+                  <span className={resultClass}>{resultLabel}</span>
+                </div>
               )
             })}
-        </ul>
+        </div>
       </Card>
     </div>
   )
