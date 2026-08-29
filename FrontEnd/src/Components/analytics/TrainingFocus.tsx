@@ -1,37 +1,45 @@
-const TrainingFocus = () => {
-  const focusAreas = [
-    {
-      title: "Long Rally Performance",
-      description:
-        "Win percentage falls below 50% in rallies longer than 7 shots.",
-    },
-    {
-      title: "Second Serve",
-      description:
-        "Focus on improving second-serve consistency and reducing double faults.",
-    },
-    {
-      title: "First Serve",
-      description:
-        "Maintain the current first-serve percentage while improving points won.",
-    },
-  ];
+import { Link } from "react-router-dom";
+import type { Player } from "../../types";
+
+type TrainingFocusProps = {
+  player: Player | undefined;
+};
+
+// Reads the same coach-authored "Suggested training" note edited on the
+// player's own analytics page -- no separate fabricated focus areas here.
+const TrainingFocus = ({ player }: TrainingFocusProps) => {
+  const lines = (player?.suggestedTraining ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
 
   return (
     <section className="analytics-card training-focus">
       <h2>Training Focus</h2>
 
-      <div className="training-list">
-        {focusAreas.map((focus) => (
-          <div
-            className="training-item"
-            key={focus.title}
-          >
-            <h3>{focus.title}</h3>
-            <p>{focus.description}</p>
-          </div>
-        ))}
-      </div>
+      {lines.length === 0 ? (
+        <p className="empty-state">
+          {player ? (
+            <>
+              No suggested training added yet. Add some from{" "}
+              <Link to={`/players/${player.id}`}>this player's profile</Link>.
+            </>
+          ) : (
+            "Select a player to see their training focus."
+          )}
+        </p>
+      ) : (
+        <div className="training-list">
+          {lines.map((line, index) => (
+            <div
+              className="training-item"
+              key={index}
+            >
+              <p>{line}</p>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 };

@@ -1,23 +1,29 @@
-const ServeStats = () => {
-  const stats = [
-    { label: "First Serve %", value: "68%" },
-    { label: "First Serve Points Won", value: "72%" },
-    { label: "Second Serve Points Won", value: "54%" },
-    { label: "Aces", value: "14" },
-    { label: "Double Faults", value: "6" },
+import type { PointStats } from "../../utils/pointStats";
+
+type ServeStatsProps = {
+  stats: PointStats;
+};
+
+const ServeStats = ({ stats }: ServeStatsProps) => {
+  const rows = [
+    { label: "First Serve %", value: `${stats.firstServePercentage}%` },
+    { label: "First Serve Points Won", value: `${stats.firstServePointsWonPercentage}%` },
+    { label: "Second Serve Points Won", value: `${stats.secondServePointsWonPercentage}%` },
+    { label: "Aces", value: String(stats.aces) },
+    { label: "Double Faults", value: String(stats.doubleFaults) },
   ];
 
   return (
     <section className="analytics-card">
       <h2>Serve Performance</h2>
 
-      {stats.map((stat) => (
+      {rows.map((row) => (
         <div
           className="analytics-row"
-          key={stat.label}
+          key={row.label}
         >
-          <span>{stat.label}</span>
-          <strong>{stat.value}</strong>
+          <span>{row.label}</span>
+          <strong>{row.value}</strong>
         </div>
       ))}
     </section>
