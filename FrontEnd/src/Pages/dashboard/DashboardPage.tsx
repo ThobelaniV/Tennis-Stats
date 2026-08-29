@@ -88,8 +88,12 @@ export function DashboardPage() {
               <li key={s.player.id}>
                 <Link to={`/players/${s.player.id}`} className="performer-row">
                   <span className="performer-rank">#{i + 1}</span>
+
                   <div className="performer-main">
                     <span className="performer-name">{fullName(s.player)}</span>
+                  </div>
+
+                  <div className="performer-side">
                     <div className="performer-metrics">
                       <span>{s.wins}W</span>
                       <span>{s.losses}L</span>
