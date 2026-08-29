@@ -26,7 +26,7 @@ export function DashboardPage() {
   // so new/winless players don't clutter the leaderboard.
   const topPerformers = rankByPerformance(computePlayerStats(players, matches))
     .filter((s) => s.completedMatches > 0)
-    .slice(0, 5)
+    .slice(0, 3)
 
   return (
     <div className="page">
@@ -57,18 +57,43 @@ export function DashboardPage() {
           <p className="empty-state">Complete a match to see your top performing players here.</p>
         )}
         <ol className="performer-list">
-          {topPerformers.map((s, i) => (
-            <li key={s.player.id}>
-              <Link to={`/players/${s.player.id}`} className="performer-row">
-                <span className="performer-rank">#{i + 1}</span>
-                <span className="performer-name">{fullName(s.player)}</span>
-                <span className="performer-record">
-                  {s.wins}W – {s.losses}L
-                </span>
-                <span className="performer-winrate">{Math.round(s.winRate * 100)}% win rate</span>
-              </Link>
-            </li>
-          ))}
+          {topPerformers.map((s, i) => {
+            const nextMatch = matches.find(
+              (m) =>
+                m.status === 'upcoming' &&
+                (m.playerAId === s.player.id || (m.playerBId && m.playerBId === s.player.id)),
+            )
+
+            const nextOpponent = nextMatch
+              ? nextMatch.playerAId === s.player.id
+                ? teamBName(nextMatch, getPlayer)
+                : teamAName(nextMatch, getPlayer)
+              : 'No upcoming match'
+
+            const nextMatchDate = nextMatch?.playedAt ? new Date(nextMatch.playedAt).toLocaleDateString(undefined, {
+              month: 'short',
+              day: 'numeric',
+            }) : 'TBD'
+
+            return (
+              <li key={s.player.id}>
+                <Link to={`/players/${s.player.id}`} className="performer-row">
+                  <span className="performer-rank">#{i + 1}</span>
+                  <div className="performer-main">
+                    <span className="performer-name">{fullName(s.player)}</span>
+                    <div className="performer-metrics">
+                      <span>{s.wins}W</span>
+                      <span>{s.losses}L</span>
+                      <span>{Math.round(s.winRate * 100)}% win rate</span>
+                    </div>
+                    <div className="performer-next-match">
+                      Next match: {nextOpponent} {nextMatch ? `• ${nextMatchDate}` : ''}
+                    </div>
+                  </div>
+                </Link>
+              </li>
+            )
+          })}
         </ol>
       </Card>
 
