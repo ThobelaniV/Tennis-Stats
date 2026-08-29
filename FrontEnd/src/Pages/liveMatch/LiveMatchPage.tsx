@@ -5,8 +5,7 @@ import QuickStats from "../../Components/liveMatch/QuickStats";
 import PointEntry from "../../Components/liveMatch/PointEntry";
 import MatchControls from "../../Components/liveMatch/MatchControls";
 import { useData } from "../../context/DataContext";
-import { fullName } from "../../utils/playerName";
-import { playerBName } from "../../utils/matchDisplay";
+import { teamAName, teamBName } from "../../utils/matchDisplay";
 import { applyGameWin, formatMatchScore, isGameWon } from "../../utils/tennisScoring";
 import { computePointStats } from "../../utils/pointStats";
 import type { PointData, Side } from "../../types";
@@ -26,12 +25,16 @@ interface GamePoints {
 
 const zeroGame: GamePoints = { a: 0, b: 0 };
 
-// A point is always recorded from player A's (the tracked roster player's)
-// perspective: their own ace/rally win scores them the point, their own
-// double fault/rally loss scores the opponent.
+// Who won a recorded point. Ace/double-fault are relative to who served
+// (point.server, defaulting to 'A' for points recorded before serve
+// alternation existed). Rally Won/Lost stay relative to OUR tracked player
+// (A) regardless of who served -- the coach is only tracking A's own rally
+// performance, so "Rally Won" always means A won it, even on the opponent's serve.
 function pointWinner(point: PointData): Side {
-  if (point.serveOutcome === "ACE") return "A";
-  if (point.serveOutcome === "DOUBLE_FAULT") return "B";
+  const server = point.server ?? "A";
+  const returner: Side = server === "A" ? "B" : "A";
+  if (point.serveOutcome === "ACE") return server;
+  if (point.serveOutcome === "DOUBLE_FAULT") return returner;
   return point.rallyOutcome === "WON" ? "A" : "B";
 }
 
@@ -42,6 +45,9 @@ interface Snapshot {
   aces: number;
   doubleFaults: number;
   pointLog: PointData[];
+  currentServer: Side;
+  serverPointsThisTurn: 0 | 1;
+  serveAttempt: 1 | 2;
 }
 
 const LiveMatchPage = () => {
@@ -60,6 +66,16 @@ const LiveMatchPage = () => {
   // reasoning as seeding aces/doubleFaults from match.stats above.
   const [pointLog, setPointLog] = useState<PointData[]>(() => match?.pointLog ?? []);
   const [history, setHistory] = useState<Snapshot[]>([]);
+  // Serve alternates every 2 points: currentServer serves the point currently
+  // being recorded, serverPointsThisTurn is how many of their 2 points have
+  // already been decided (0 = about to serve their 1st, 1 = about to serve
+  // their 2nd and last before it switches).
+  const [currentServer, setCurrentServer] = useState<Side>(() => match?.currentServer ?? "A");
+  const [serverPointsThisTurn, setServerPointsThisTurn] = useState<0 | 1>(() => match?.serverPointsThisTurn ?? 0);
+  // Which attempt (First/Second Serve) the current point starts on. Toggles
+  // every time a point is fully decided -- independent of the server
+  // rotation above, since a mid-point fault-retry can also bump it.
+  const [serveAttempt, setServeAttempt] = useState<1 | 2>(() => match?.serveAttempt ?? 1);
 
   // Derive first-serve %, rally win %, and average rally length from the points
   // actually recorded, instead of showing fixed placeholder numbers.
@@ -70,28 +86,66 @@ const LiveMatchPage = () => {
     return <Navigate to="/matches" replace />;
   }
 
-  const playerAName = fullName(getPlayer(match.playerAId));
-  const opponentName = playerBName(match, getPlayer);
+  // Includes each side's doubles partner (e.g. "Elena Marsh / Carlos Alcaraz")
+  // when the match is Doubles, so the header/winner line names everyone who played.
+  const playerAName = teamAName(match, getPlayer);
+  const opponentName = teamBName(match, getPlayer);
   const isUpcoming = match.status === "upcoming";
   const isComplete = match.status === "completed";
   const currentSet = match.state.sets[match.state.sets.length - 1] ?? { a: 0, b: 0 };
+  const servingName = currentServer === "A" ? playerAName : opponentName;
 
   const handlePointRecorded = (point: PointData) => {
     if (isComplete) return;
 
-    setHistory((h) => [...h, { gamePoints, matchState: match.state, aces, doubleFaults, pointLog }]);
+    setHistory((h) => [
+      ...h,
+      {
+        gamePoints,
+        matchState: match.state,
+        aces,
+        doubleFaults,
+        pointLog,
+        currentServer,
+        serverPointsThisTurn,
+        serveAttempt,
+      },
+    ]);
     setLastPoint(point);
 
     // Computed synchronously (not via setState's functional form) so the same
     // up-to-date values can be written into the match record below, in the
     // same call -- setAces(n => n + 1) wouldn't be visible until next render.
-    const newAces = point.serveOutcome === "ACE" ? aces + 1 : aces;
-    const newDoubleFaults = point.serveOutcome === "DOUBLE_FAULT" ? doubleFaults + 1 : doubleFaults;
+    // Only counted when this player (A) was actually the one serving -- the
+    // opponent's own aces/double faults aren't "my player's" stats.
+    const servedByMe = (point.server ?? "A") === "A";
+    const newAces = servedByMe && point.serveOutcome === "ACE" ? aces + 1 : aces;
+    const newDoubleFaults = servedByMe && point.serveOutcome === "DOUBLE_FAULT" ? doubleFaults + 1 : doubleFaults;
     const newPointLog = [...pointLog, point];
     setAces(newAces);
     setDoubleFaults(newDoubleFaults);
     setPointLog(newPointLog);
     const stats = { aces: newAces, doubleFaults: newDoubleFaults };
+
+    // Serve rotation: this server has now had one more of their 2 points
+    // decided. After their 2nd, it switches to the other side.
+    const newServerPointsThisTurn: 0 | 1 = serverPointsThisTurn === 0 ? 1 : 0;
+    const newCurrentServer: Side = serverPointsThisTurn === 0 ? currentServer : currentServer === "A" ? "B" : "A";
+    setServerPointsThisTurn(newServerPointsThisTurn);
+    setCurrentServer(newCurrentServer);
+
+    // Every fully-decided point flips which attempt the NEXT point starts
+    // on: decided from the first attempt (no fault) -> next starts on
+    // Second Serve; decided from the second (a fault-retry, or already
+    // carried over from the previous point) -> next resets to First Serve.
+    const newServeAttempt: 1 | 2 = serveAttempt === 1 ? 2 : 1;
+    setServeAttempt(newServeAttempt);
+
+    const serverPatch = {
+      currentServer: newCurrentServer,
+      serverPointsThisTurn: newServerPointsThisTurn,
+      serveAttempt: newServeAttempt,
+    };
 
     const winner = pointWinner(point);
     const updated: GamePoints =
@@ -100,11 +154,7 @@ const LiveMatchPage = () => {
     const gameWinner = isGameWon(updated.a, updated.b);
     if (!gameWinner) {
       setGamePoints(updated);
-      updateMatch(match.id, {
-        stats,
-        pointLog: newPointLog,
-        analytics: computePointStats(newPointLog),
-      });
+      updateMatch(match.id, { stats, pointLog: newPointLog });
       return;
     }
 
@@ -114,9 +164,16 @@ const LiveMatchPage = () => {
       state,
       stats,
       pointLog: newPointLog,
-      analytics: computePointStats(newPointLog),
       ...(matchWinner ? { status: "completed", completedAt: new Date().toISOString() } : {}),
     });
+  };
+
+  // A fault on the first attempt -- doesn't end the point (an "extra chance"
+  // at the second serve), so it's not undo-tracked like a fully recorded point.
+  const handleFault = () => {
+    if (isComplete) return;
+    setServeAttempt(2);
+    updateMatch(match.id, { serveAttempt: 2 });
   };
 
   const handleUndo = () => {
@@ -128,6 +185,9 @@ const LiveMatchPage = () => {
     setAces(last.aces);
     setDoubleFaults(last.doubleFaults);
     setPointLog(last.pointLog);
+    setCurrentServer(last.currentServer);
+    setServerPointsThisTurn(last.serverPointsThisTurn);
+    setServeAttempt(last.serveAttempt);
     setLastPoint(last.pointLog[last.pointLog.length - 1] ?? null);
     // Always pass a full MatchState (not a partial patch) so a reverted `winner`
     // is actually cleared rather than left over from a shallow merge.
@@ -137,7 +197,6 @@ const LiveMatchPage = () => {
       completedAt: undefined,
       stats: { aces: last.aces, doubleFaults: last.doubleFaults },
       pointLog: last.pointLog,
-      analytics: computePointStats(last.pointLog),
     });
   };
 
@@ -162,7 +221,6 @@ const LiveMatchPage = () => {
       state: { ...match.state, winner: setsWon.A > setsWon.B ? "A" : "B" },
       stats: { aces, doubleFaults },
       pointLog,
-      analytics: computePointStats(pointLog),
     });
   };
 
@@ -244,7 +302,7 @@ const LiveMatchPage = () => {
         <div>
           <h1>{playerAName} vs {opponentName}</h1>
           <p>
-            {match.surface} Court · {match.tournamentName || "Practice Match"}
+            {match.surface} Court · {match.format ?? "Singles"} · Best of {match.bestOf ?? 3}
           </p>
         </div>
 
@@ -262,6 +320,12 @@ const LiveMatchPage = () => {
         opponentPoints={gamePoints.b}
       />
 
+      <div className="serving-banner">
+        <span className="serve-icon" aria-hidden="true">🎾</span>
+        <span>Now serving: {servingName}</span>
+        <span className="serve-turn">Point {serverPointsThisTurn + 1} of 2 this turn</span>
+      </div>
+
       <main className="match-content">
         <QuickStats
           aces={aces}
@@ -271,7 +335,16 @@ const LiveMatchPage = () => {
           averageRallyLength={derivedStats.averageRallyLength}
         />
 
-        <PointEntry onPointRecorded={handlePointRecorded} />
+        {/* key remounts PointEntry after every recorded point (or Undo), so its
+            local armed/rallyOutcome state always resets for the new point --
+            serveAttempt itself is owned here since it carries over between points. */}
+        <PointEntry
+          key={pointLog.length}
+          currentServer={currentServer}
+          serveAttempt={serveAttempt}
+          onFault={handleFault}
+          onPointRecorded={handlePointRecorded}
+        />
       </main>
 
       <section className="last-point">
@@ -279,6 +352,7 @@ const LiveMatchPage = () => {
 
         {lastPoint ? (
           <span>
+            {(lastPoint.server ?? "A") === "A" ? playerAName : opponentName} served ·{" "}
             {lastPoint.serveOutcome}
             {lastPoint.rallyOutcome &&
               ` → Rally ${lastPoint.rallyOutcome.toLowerCase()}`}

@@ -6,7 +6,7 @@ import { useData } from '../../context/DataContext'
 import { computePlayerStats } from '../../utils/playerStats'
 import { initials } from '../../utils/initials'
 import { fullName } from '../../utils/playerName'
-import { playerBName } from '../../utils/matchDisplay'
+import { teamAName, teamBName } from '../../utils/matchDisplay'
 import { formatMatchScore } from '../../utils/tennisScoring'
 import { MedalIcon, NotesIcon, PulseIcon, RacketIcon, TrophyIcon, type IconProps } from '../../Components/dashboard/icons'
 import './PlayerAnalyticsPage.css'
@@ -257,11 +257,21 @@ export function PlayerAnalyticsPage() {
           <ul className="recent-games-list">
             {playerMatches.map((m) => {
               const isPlayerA = m.playerAId === player.id
-              const opponentName = isPlayerA ? playerBName(m, getPlayer) : fullName(getPlayer(m.playerAId))
+              // teamAName/teamBName fold in each side's doubles partner (e.g.
+              // "Novak Djokovic / Daniil Medvedev") when the match is Doubles.
+              const opponentName = isPlayerA ? teamBName(m, getPlayer) : teamAName(m, getPlayer)
+              const myPartnerName = isPlayerA ? m.partnerName : m.opponentPartnerName
               const isCompleted = m.status === 'completed'
+              const isUpcoming = m.status === 'upcoming'
               const won = isCompleted && m.state.winner === (isPlayerA ? 'A' : 'B')
-              const resultLabel = isCompleted ? (won ? 'Win' : 'Loss') : 'Live'
-              const resultClass = isCompleted ? (won ? 'tag tag-win' : 'tag tag-loss') : 'tag tag-live'
+              const resultLabel = isCompleted ? (won ? 'Win' : 'Loss') : isUpcoming ? 'Upcoming' : 'Live'
+              const resultClass = isCompleted
+                ? won
+                  ? 'tag tag-win'
+                  : 'tag tag-loss'
+                : isUpcoming
+                  ? 'tag tag-upcoming'
+                  : 'tag tag-live'
 
               return (
                 <li key={m.id}>
@@ -274,6 +284,7 @@ export function PlayerAnalyticsPage() {
                       <span className="game-score">{formatMatchScore(m.state)}</span>
                     </div>
                     <div className="game-meta">
+                      {m.format === 'Doubles' && myPartnerName && <span>with {myPartnerName}</span>}
                       <span>{new Date(m.playedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>
                       <span>{m.location || 'Location not set'}</span>
                     </div>

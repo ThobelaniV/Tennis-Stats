@@ -5,7 +5,7 @@ import { useData } from '../../context/DataContext'
 import { useAuth } from '../../context/AuthContext'
 import { computePlayerStats, rankByPerformance } from '../../utils/playerStats'
 import { formatMatchScore } from '../../utils/tennisScoring'
-import { playerBName } from '../../utils/matchDisplay'
+import { teamAName, teamBName } from '../../utils/matchDisplay'
 // Player.name only holds the first name (surname is separate), so every player
 // display name below goes through fullName() rather than reading .name directly.
 import { fullName } from '../../utils/playerName'
@@ -82,8 +82,9 @@ export function DashboardPage() {
           {inProgress.map((m) => (
             <li key={m.id}>
               <Link to={`/match/${m.id}/live`}>
-                {/* playerBName resolves either a roster player or a typed-in guest opponent name */}
-                {fullName(getPlayer(m.playerAId))} vs {playerBName(m, getPlayer)}
+                {/* teamAName/teamBName resolve the roster player (or guest name) plus
+                    their doubles partner, when the match is Doubles */}
+                {teamAName(m, getPlayer)} vs {teamBName(m, getPlayer)}
               </Link>
               <span className="tag tag-live">Live</span>
             </li>
@@ -103,8 +104,8 @@ export function DashboardPage() {
             .slice()
             .reverse()
             .map((m) => {
-              const winnerName = m.state.winner === 'A' ? fullName(getPlayer(m.playerAId)) : playerBName(m, getPlayer)
-              const loserName = m.state.winner === 'A' ? playerBName(m, getPlayer) : fullName(getPlayer(m.playerAId))
+              const winnerName = m.state.winner === 'A' ? teamAName(m, getPlayer) : teamBName(m, getPlayer)
+              const loserName = m.state.winner === 'A' ? teamBName(m, getPlayer) : teamAName(m, getPlayer)
               return (
                 <li key={m.id}>
                   {/* /matches/:id resolves to LiveMatchPage, which shows a completed-match

@@ -143,75 +143,49 @@
 .filter-tabs {
     display: flex;
 
-    overflow: hidden;
+    flex-wrap: wrap;
 
-    border: 1px solid #d4cfdb;
-
-    border-radius: 9px;
-
-    background: white;
+    gap: 8px;
 }
 
 
-/* Individual filter */
+/* Individual filter -- modern pill buttons rather than a segmented control */
 
 .filter {
-    padding: 9px 16px;
+    padding: 9px 18px;
 
-    border: none;
+    border: 1px solid #e3dee9;
 
-    border-right: 1px solid #ddd8e1;
+    border-radius: 999px;
 
     background: white;
 
-    color: #17151d;
+    color: #4a4553;
 
-    font-size: 16px;
+    font-size: 15px;
+    font-weight: 500;
 
     cursor: pointer;
 
     transition: 0.2s ease;
 }
 
-.filter:last-child {
-    border-right: none;
-}
-
 .filter:hover {
-    background: #f4edf8;
+    border-color: #cdb3e0;
+
+    background: #f8f3fb;
+
+    color: #17151d;
 }
 
 .filter.active {
-    background: #d3afea;
-}
+    border-color: transparent;
 
+    background: linear-gradient(135deg, #c893e6, #a06ac4);
 
-/* ==========================================
-   PLAYER FILTER
-========================================== */
+    color: white;
 
-.player-filter {
-    padding: 9px 15px;
-
-    min-width: 190px;
-
-    border: 1px solid #d4cfdb;
-
-    border-radius: 9px;
-
-    background: white;
-
-    color: #17151d;
-
-    font-size: 16px;
-
-    cursor: pointer;
-
-    outline: none;
-}
-
-.player-filter:focus {
-    border-color: #a06ac4;
+    box-shadow: 0 4px 12px rgba(160, 106, 196, 0.35);
 }
 
 
@@ -258,6 +232,8 @@
     box-shadow:
         0 4px 10px rgba(0, 0, 0, 0.08);
 
+    cursor: pointer;
+
     transition:
         transform 0.2s ease,
         box-shadow 0.2s ease;
@@ -270,62 +246,89 @@
         0 7px 16px rgba(0, 0, 0, 0.12);
 }
 
+.match-card:focus-visible {
+    outline: 2px solid #a06ac4;
 
-/* ==========================================
-   MATCH MAIN CONTENT
-========================================== */
-
-.match-main {
-    min-height: 84px;
-
-    display: grid;
-
-    grid-template-columns:
-        minmax(0, 1fr)
-        40px
-        minmax(0, 1fr);
-
-    align-items: center;
-
-    padding: 15px;
+    outline-offset: 2px;
 }
 
 
 /* ==========================================
-   PLAYERS
+   MATCH CARD BODY
 ========================================== */
 
-.players {
+.match-body {
     display: flex;
 
     flex-direction: column;
 
-    gap: 8px;
+    align-items: center;
 
-    min-width: 0;
+    gap: 10px;
 
-    font-size: 17px;
-}
+    padding: 24px 18px 20px;
 
-.players div {
-    overflow: hidden;
-
-    white-space: nowrap;
-
-    text-overflow: ellipsis;
+    text-align: center;
 }
 
 
 /* ==========================================
-   VS
+   PLAYER VS OPPONENT
 ========================================== */
 
-.versus {
-    text-align: center;
+.match-matchup {
+    display: flex;
 
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 4px;
+
+    max-width: 100%;
+}
+
+.match-side {
+    overflow: hidden;
+
+    max-width: 100%;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.match-player {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.match-opponent {
     color: #55505c;
 
     font-size: 15px;
+    font-weight: 500;
+}
+
+.match-vs {
+    color: #948d9c;
+
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+
+/* ==========================================
+   GAME / MATCH FORMAT
+========================================== */
+
+.match-format-line {
+    color: #77717f;
+
+    font-size: 13px;
 }
 
 
@@ -333,32 +336,9 @@
    SCORE
 ========================================== */
 
-.score {
-    text-align: right;
-
-    min-width: 0;
-}
-
-.score-top {
-    display: flex;
-
-    align-items: center;
-
-    justify-content: flex-end;
-
-    gap: 8px;
-}
-
-.score-top strong {
-    font-size: 18px;
-}
-
-.set-score {
-    margin-top: 8px;
-
-    font-size: 14px;
-
-    white-space: nowrap;
+.match-score {
+    font-size: 24px;
+    font-weight: 700;
 }
 
 
@@ -372,9 +352,11 @@
     align-items: center;
     justify-content: center;
 
-    padding: 5px 8px;
+    margin-top: 2px;
 
-    border-radius: 6px;
+    padding: 6px 14px;
+
+    border-radius: 20px;
 
     font-size: 13px;
 
@@ -416,48 +398,17 @@
 
     align-items: center;
 
-    justify-content: space-between;
+    justify-content: center;
 
     padding: 10px 15px;
 
     border-top: 1px solid #e5e2e8;
-
-    font-size: 14px;
 }
 
+.match-date {
+    color: #77717f;
 
-/* ==========================================
-   VIEW MORE
-========================================== */
-
-.match-footer button {
-    display: flex;
-
-    align-items: center;
-
-    gap: 3px;
-
-    padding: 0;
-
-    border: none;
-
-    background: transparent;
-
-    color: #11101b;
-
-    font-size: 14px;
-
-    cursor: pointer;
-}
-
-.match-footer button:hover {
-    color: #a06ac4;
-}
-
-.more-icon {
-    font-size: 18px;
-
-    line-height: 1;
+    font-size: 13px;
 }
 
 
@@ -581,20 +532,10 @@
         align-items: stretch;
     }
 
-    .filter-tabs {
-        width: 100%;
-    }
-
     .filter {
-        flex: 1;
-
-        padding: 9px 8px;
+        padding: 9px 14px;
 
         font-size: 14px;
-    }
-
-    .player-filter {
-        width: 100%;
     }
 
     .matches-grid {

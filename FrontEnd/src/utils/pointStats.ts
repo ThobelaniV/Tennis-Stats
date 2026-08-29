@@ -24,8 +24,12 @@ const zeroStats: PointStats = {
 
 // Derives every serve/rally stat shown in QuickStats (live) and the Analytics
 // page from the raw point log, so there's one formula instead of the same
-// math duplicated in both places.
-export function computePointStats(points: PointData[]): PointStats {
+// math duplicated in both places. Only counts points this player actually
+// served (server 'A', or missing -- points recorded before serve alternation
+// existed were always the tracked player's own serve) -- otherwise the
+// opponent's service points would inflate "my" serve stats.
+export function computePointStats(rawPoints: PointData[]): PointStats {
+  const points = rawPoints.filter((p) => (p.server ?? 'A') === 'A')
   if (points.length === 0) return zeroStats
 
   const aces = points.filter((p) => p.serveOutcome === 'ACE').length
@@ -73,8 +77,9 @@ export interface RallyBucket {
 // Buckets rally length against win %. Bounded to what PointEntry can actually
 // record (rally length 1-4, or "5+") rather than the longer 7-9/10+ ranges a
 // full point-by-point tracker might support -- these buckets can actually be
-// populated by real data.
-export function rallyLengthBuckets(points: PointData[]): RallyBucket[] {
+// populated by real data. Same server-'A'-only filter as computePointStats.
+export function rallyLengthBuckets(rawPoints: PointData[]): RallyBucket[] {
+  const points = rawPoints.filter((p) => (p.server ?? 'A') === 'A')
   // Only points with a rallyOutcome are true rallies -- aces/double faults
   // never reach this stage, even though an ace is stamped with rallyLength: 1.
   const rallyPoints = points.filter((p) => p.rallyOutcome && typeof p.rallyLength === 'number')

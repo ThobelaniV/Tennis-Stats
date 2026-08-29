@@ -46,6 +46,8 @@ export function AppRouter() {
                 {/* "View More" on the Matches list navigates here */}
                 <Route path="/matches/:matchId" element={<LiveMatchPage />} />
                 <Route path="/analytics" element={<AnalyticsPage />} />
+                {/* Clicking a match card navigates here to show that one match's analytics */}
+                <Route path="/analytics/:matchId" element={<AnalyticsPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </AppShell>

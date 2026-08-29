@@ -21,8 +21,6 @@ interface MatchFormData {
     startTime: string;
     surface: "Hard" | "Clay" | "Grass";
     location: string;
-    tournamentName: string;
-    tournamentType: string;
     format: "Singles" | "Doubles";
     gameFormat: "Best of 3" | "Best of 5";
 }
@@ -36,8 +34,6 @@ const emptyFormData: MatchFormData = {
     startTime: "",
     surface: "Hard",
     location: "",
-    tournamentName: "",
-    tournamentType: "",
     format: "Singles",
     gameFormat: "Best of 3",
 };
@@ -90,8 +86,6 @@ function CreateMatchPage() {
                 ? new Date(`${formData.date}T${formData.startTime || "00:00"}`).toISOString()
                 : new Date().toISOString(),
             startTime: formData.startTime || undefined,
-            tournamentName: formData.tournamentName.trim() || undefined,
-            tournamentType: formData.tournamentType || undefined,
             format: formData.format,
             bestOf: formData.gameFormat === "Best of 5" ? 5 : 3,
         });
@@ -486,77 +480,6 @@ function CreateMatchPage() {
                             </div>
 
 
-                            {/* Tournament */}
-
-                            <div className="form-field">
-
-                                <label>
-                                    Tournament Name
-                                </label>
-
-                                <input
-                                    type="text"
-                                    value={
-                                        formData.tournamentName
-                                    }
-                                    onChange={
-                                        event =>
-                                            handleChange(
-                                                "tournamentName",
-                                                event.target.value
-                                            )
-                                    }
-                                />
-
-                            </div>
-
-
-                            {/* Tournament Type */}
-
-                            <div className="form-field">
-
-                                <label>
-                                    Tournament Type
-                                </label>
-
-                                <select
-                                    value={
-                                        formData.tournamentType
-                                    }
-                                    onChange={
-                                        event =>
-                                            handleChange(
-                                                "tournamentType",
-                                                event.target.value
-                                            )
-                                    }
-                                >
-
-                                    <option value="">
-                                        Select type
-                                    </option>
-
-                                    <option value="Open">
-                                        Open
-                                    </option>
-
-                                    <option value="Club">
-                                        Club
-                                    </option>
-
-                                    <option value="School">
-                                        School
-                                    </option>
-
-                                    <option value="University">
-                                        University
-                                    </option>
-
-                                </select>
-
-                            </div>
-
-
                             {/* Game Format */}
 
                             <div className="form-field full-width">
@@ -676,18 +599,6 @@ function CreateMatchPage() {
 
                             <strong>
                                 {formData.location ||
-                                    "—"}
-                            </strong>
-                        </div>
-
-
-                        <div>
-                            <span>
-                                Tournament:
-                            </span>
-
-                            <strong>
-                                {formData.tournamentName ||
                                     "—"}
                             </strong>
                         </div>

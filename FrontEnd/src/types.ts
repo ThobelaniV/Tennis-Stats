@@ -51,6 +51,7 @@ export interface MatchStats {
   doubleFaults: number
 }
 
+<<<<<<< HEAD
 export interface MatchAnalytics {
   totalPoints: number
   aces: number
@@ -67,10 +68,20 @@ export interface MatchAnalytics {
 // serveOutcome is one of ACE/FIRST_SERVE/SECOND_SERVE/DOUBLE_FAULT,
 // rallyOutcome ('WON'/'LOST') and rallyLength are only set once a rally
 // actually happens (i.e. the serve wasn't an ace or double fault).
+=======
+// One serve+rally recorded during live scoring (see PointEntry). serveOutcome
+// is one of ACE/FIRST_SERVE/SECOND_SERVE/DOUBLE_FAULT, rallyOutcome
+// ('WON'/'LOST') and rallyLength are only set once a rally actually happens
+// (i.e. the serve wasn't an ace or double fault). rallyOutcome/rallyLength
+// are always relative to `server` (WON = the server won the rally).
+>>>>>>> d32fbab794edaba4127945d988c489415973f530
 export interface PointData {
   serveOutcome: string
   rallyOutcome?: string
   rallyLength?: number
+  // Who served this point. Missing on points recorded before serve
+  // alternation existed -- treat as 'A' (the app's original assumption).
+  server?: Side
 }
 
 export interface Match {
@@ -92,8 +103,6 @@ export interface Match {
   completedAt?: string
   // Optional context collected on the Create Match form.
   startTime?: string
-  tournamentName?: string
-  tournamentType?: string
   format?: 'Singles' | 'Doubles'
   // Sets needed to win the match. Missing on older matches -- treat as 3 (applyGameWin's default).
   bestOf?: 3 | 5
@@ -105,6 +114,18 @@ export interface Match {
   // serve/rally analytics survive after the match ends and after navigation
   // (see LiveMatchPage and utils/pointStats).
   pointLog?: PointData[]
+  // Serve alternates every 2 points: currentServer is who serves the next
+  // point, serverPointsThisTurn is how many of their 2 points have already
+  // been decided (0 or 1). Missing on older matches -- treat as 'A' / 0.
+  currentServer?: Side
+  serverPointsThisTurn?: 0 | 1
+  // Which serve attempt (First/Second) the NEXT point starts on. Toggles
+  // every time a point is fully decided (1<->2), independent of the 2-point
+  // server rotation above -- a point decided from the first attempt (no
+  // fault) makes the next point start on Second Serve; one decided from the
+  // second attempt (whether via a fault-retry or already starting there)
+  // resets the next point back to First Serve. Missing on older matches -- treat as 1.
+  serveAttempt?: 1 | 2
 }
 
 // Fields collected on the Create Match form. id/createdAt/status/state are filled in by DataContext.
@@ -118,8 +139,6 @@ export interface NewMatchInput {
   location?: string
   playedAt: string
   startTime?: string
-  tournamentName?: string
-  tournamentType?: string
   format?: 'Singles' | 'Doubles'
   bestOf?: 3 | 5
 }

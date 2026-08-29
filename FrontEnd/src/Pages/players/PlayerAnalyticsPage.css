@@ -104,6 +104,13 @@
   color: var(--color-danger);
 }
 
+/* Matches .result.upcoming's colour scheme on the Matches page, for a
+   scheduled match that hasn't started yet. */
+.tag-upcoming {
+  background: #e3c9f2;
+  color: #5f3c7e;
+}
+
 @media (max-width: 500px) {
   .game-main {
     flex-wrap: wrap;

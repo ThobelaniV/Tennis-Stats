@@ -1,127 +1,119 @@
 import { useState } from "react";
 import type { PointData } from "../../Pages/liveMatch/LiveMatchPage";
+import type { Side } from "../../types";
 
 type PointEntryProps = {
+  // Who is serving the point currently being recorded -- drives the
+  // Ace/Aced label and gets stamped onto the point PointEntry emits.
+  currentServer: Side;
+  // Which serve attempt this point starts on -- owned by the parent (not
+  // local state) because it has to carry over across points, not just reset
+  // every time: a fault-free point advances it to 2 for the NEXT point too.
+  serveAttempt: 1 | 2;
+  // A fault on the first attempt -- doesn't end the point, just moves it to
+  // the second attempt. The parent bumps serveAttempt to 2; no point is recorded.
+  onFault: () => void;
   onPointRecorded: (point: PointData) => void;
 };
 
-const PointEntry = ({ onPointRecorded }: PointEntryProps) => {
-  const [serveOutcome, setServeOutcome] = useState<string | null>(null);
-  const [rallyOutcome, setRallyOutcome] = useState<string | null>(null);
+// Records one point at a time: arm the serve (labelled by serveAttempt), then
+// record what happened to it. The parent remounts this component (via a
+// changing `key`) after every fully-recorded point or an Undo, which is what
+// resets armed/rallyOutcome back to their defaults -- no manual reset needed here.
+const PointEntry = ({ currentServer, serveAttempt, onFault, onPointRecorded }: PointEntryProps) => {
+  const [armed, setArmed] = useState(false);
+  const [rallyOutcome, setRallyOutcome] = useState<"WON" | "LOST" | null>(null);
 
-  const resetPoint = () => {
-    setServeOutcome(null);
-    setRallyOutcome(null);
+  const armServe = () => {
+    setArmed(true);
   };
 
   const recordAce = () => {
-    onPointRecorded({
-      serveOutcome: "ACE",
-      rallyLength: 1,
-    });
-
-    resetPoint();
+    if (!armed) return;
+    onPointRecorded({ serveOutcome: "ACE", rallyLength: 1, server: currentServer });
   };
 
-  const recordDoubleFault = () => {
-    onPointRecorded({
-      serveOutcome: "DOUBLE_FAULT",
-    });
-
-    resetPoint();
-  };
-
-  const chooseServe = (serve: string) => {
-    setServeOutcome(serve);
-  };
-
-  const chooseRallyOutcome = (outcome: string) => {
-    if (!serveOutcome) {
+  const recordFault = () => {
+    if (!armed) return;
+    if (serveAttempt === 1) {
+      // First serve missed -- an extra chance on the second serve, not a
+      // lost point yet.
+      onFault();
+      setArmed(false);
       return;
     }
+    // Second serve also missed -- a real double fault, the point is over.
+    onPointRecorded({ serveOutcome: "DOUBLE_FAULT", server: currentServer });
+  };
 
+  const chooseRallyOutcome = (outcome: "WON" | "LOST") => {
+    if (!armed) return;
     setRallyOutcome(outcome);
   };
 
   const chooseRallyLength = (length: number) => {
-    if (!serveOutcome || !rallyOutcome) {
-      return;
-    }
-
+    if (!armed || !rallyOutcome) return;
     onPointRecorded({
-      serveOutcome,
+      serveOutcome: serveAttempt === 1 ? "FIRST_SERVE" : "SECOND_SERVE",
       rallyOutcome,
       rallyLength: length,
+      server: currentServer,
     });
-
-    resetPoint();
   };
+
+  const serveLabel = serveAttempt === 1 ? "First Serve" : "Second Serve";
+  const aceLabel = currentServer === "A" ? "Ace" : "Aced";
+  const faultLabel = serveAttempt === 1 ? "Fault" : "Double Fault";
 
   return (
     <section className="point-entry">
       <h2>Record Point</h2>
 
-      <p className="step-label">Serve outcome</p>
+      <p className="step-label">
+        {armed ? `Awaiting outcome of the ${serveLabel.toLowerCase()}` : "Arm the serve to begin"}
+      </p>
 
-      <div className="button-grid">
+      <div className="button-grid three-columns">
+        <button
+          className="point-button"
+          onClick={armServe}
+          disabled={armed}
+        >
+          {serveLabel}
+        </button>
+
         <button
           className="point-button"
           onClick={recordAce}
+          disabled={!armed}
         >
-          ACE
-        </button>
-
-        <button
-          className={`point-button ${
-            serveOutcome === "FIRST_SERVE" ? "selected" : ""
-          }`}
-          onClick={() => chooseServe("FIRST_SERVE")}
-        >
-          FIRST SERVE
-        </button>
-
-        <button
-          className={`point-button ${
-            serveOutcome === "SECOND_SERVE" ? "selected" : ""
-          }`}
-          onClick={() => chooseServe("SECOND_SERVE")}
-        >
-          SECOND SERVE
+          {aceLabel}
         </button>
 
         <button
           className="point-button danger"
-          onClick={recordDoubleFault}
+          onClick={recordFault}
+          disabled={!armed}
         >
-          DOUBLE FAULT
+          {faultLabel}
+        </button>
+
+        <button
+          className={`point-button ${rallyOutcome === "WON" ? "selected" : ""}`}
+          onClick={() => chooseRallyOutcome("WON")}
+          disabled={!armed}
+        >
+          RALLY WON
+        </button>
+
+        <button
+          className={`point-button ${rallyOutcome === "LOST" ? "selected" : ""}`}
+          onClick={() => chooseRallyOutcome("LOST")}
+          disabled={!armed}
+        >
+          RALLY LOST
         </button>
       </div>
-
-      {serveOutcome && (
-        <>
-          <p className="step-label">Rally outcome</p>
-
-          <div className="button-grid two-columns">
-            <button
-              className={`point-button ${
-                rallyOutcome === "WON" ? "selected" : ""
-              }`}
-              onClick={() => chooseRallyOutcome("WON")}
-            >
-              RALLY WON
-            </button>
-
-            <button
-              className={`point-button ${
-                rallyOutcome === "LOST" ? "selected" : ""
-              }`}
-              onClick={() => chooseRallyOutcome("LOST")}
-            >
-              RALLY LOST
-            </button>
-          </div>
-        </>
-      )}
 
       {rallyOutcome && (
         <>
