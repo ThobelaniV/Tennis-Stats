@@ -155,6 +155,12 @@ const AnalyticsPage = () => {
     return <Navigate to="/matches" replace />;
   }
 
+  // A match that hasn't been started yet has no points/games recorded, so
+  // there's nothing to chart -- send the coach to start it instead.
+  if (singleMatch && singleMatch.status === "upcoming") {
+    return <Navigate to={`/match/${singleMatch.id}/live`} replace />;
+  }
+
   return (
     <div className="analytics-page">
       <header className="analytics-header">
