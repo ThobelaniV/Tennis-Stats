@@ -1,10 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import type { Match } from "../../types";
-import { useData } from "../../context/DataContext";
-import { teamAName, teamBName } from "../../utils/matchDisplay";
-import { formatMatchScore } from "../../utils/tennisScoring";
+import {
+    getMatches,
+    type Match
+} from "../../services/matchService";
+
+import {
+    getPlayers,
+    type Player
+} from "../../services/playerService";
 
 import "./MatchPage.css";
 
@@ -13,71 +18,128 @@ function MatchesPage() {
 
     const navigate = useNavigate();
 
-    // Reads from the same central store the Create Match and Players pages write
-    // to, so a match created there shows up here immediately -- no separate service.
-    const { matches, players, getPlayer } = useData();
+    const [matches, setMatches] = useState<Match[]>([]);
+    const [players, setPlayers] = useState<Player[]>([]);
+    const [selectedFilter, setSelectedFilter] = useState("Live");
 
-    const [selectedFilter, setSelectedFilter] =
-        useState("Live");
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+
+    useEffect(() => {
+
+        async function loadData() {
+
+            try {
+
+                const [matchData, playerData] =
+                    await Promise.all([
+                        getMatches(),
+                        getPlayers()
+                    ]);
+
+                setMatches(matchData);
+                setPlayers(playerData);
+
+            } catch (err) {
+
+                console.error(err);
+                setError("Could not load matches.");
+
+            } finally {
+
+                setLoading(false);
+
+            }
+        }
+
+        loadData();
+
+    }, []);
+
+
+    function getPlayerName(playerId: number) {
+
+        const player = players.find(
+            player => player.id === playerId
+        );
+
+        if (!player) {
+            return "Unknown Player";
+        }
+
+        return `${player.first_name} ${player.last_name}`;
+    }
+
 
     function getFilteredMatches(): Match[] {
 
-        let filtered = [...matches];
-
         if (selectedFilter === "Live") {
-            filtered = filtered.filter(match => match.status === "in_progress");
+
+            return matches.filter(
+                match => match.status === "IN_PROGRESS"
+            );
+
         }
 
         if (selectedFilter === "Fixtures") {
-            filtered = filtered.filter(match => match.status === "upcoming");
+
+            return matches.filter(
+                match => match.status === "SCHEDULED"
+            );
+
         }
 
         if (selectedFilter === "Results") {
-            filtered = filtered.filter(match => match.status === "completed");
-            filtered = filtered
-                .slice()
-                .sort((a, b) => (a.playedAt < b.playedAt ? 1 : -1));
-        }
 
-        // A match's playerAId is always the roster player being tracked, so a
-        // "win" here means player A won.
-        if (selectedFilter === "Wins") {
-
-            filtered = filtered.filter(
-                match =>
-                    match.status === "completed" &&
-                    match.state.winner === "A"
+            return matches.filter(
+                match => match.status === "COMPLETED"
             );
+
         }
 
-        if (selectedFilter === "Losses") {
-
-            filtered = filtered.filter(
-                match =>
-                    match.status === "completed" &&
-                    match.state.winner === "B"
-            );
+        /*
+         * The backend currently does not store the match winner.
+         * We'll connect Wins/Losses once scoring/results are persisted.
+         */
+        if (
+            selectedFilter === "Wins" ||
+            selectedFilter === "Losses"
+        ) {
+            return [];
         }
 
-        return filtered;
+        return matches;
     }
 
-    // Clicking anywhere on a match card jumps straight to that match's analytics.
-    function viewMatchAnalytics(matchId: string) {
 
-        navigate(
-            `/analytics/${matchId}`
-        );
+    function viewMatchAnalytics(matchId: number) {
+
+        navigate(`/analytics/${matchId}`);
+
     }
+
 
     function createMatch() {
 
         navigate("/create-match");
+
     }
 
 
-    const filteredMatches =
-        getFilteredMatches();
+    const filteredMatches = getFilteredMatches();
+
+
+    if (loading) {
+
+        return (
+            <div className="matches-page">
+                <p>Loading matches...</p>
+            </div>
+        );
+
+    }
+
 
     return (
 
@@ -108,6 +170,7 @@ function MatchesPage() {
 
             </div>
 
+
             <div className="filters">
 
                 <div className="filter-tabs">
@@ -128,9 +191,7 @@ function MatchesPage() {
                                     : "filter"
                             }
                             onClick={() =>
-                                setSelectedFilter(
-                                    filter
-                                )
+                                setSelectedFilter(filter)
                             }
                         >
                             {filter}
@@ -142,11 +203,22 @@ function MatchesPage() {
 
             </div>
 
+
             <h2 className="section-title">
                 Match List
             </h2>
 
-            {players.length === 0 && (
+
+            {error && (
+
+                <p className="empty-state">
+                    {error}
+                </p>
+
+            )}
+
+
+            {players.length === 0 && !error && (
 
                 <p className="empty-state">
                     Add players on the Players page before creating a match.
@@ -154,28 +226,28 @@ function MatchesPage() {
 
             )}
 
+
             <div className="matches-grid">
 
-                {filteredMatches.map(
-                    match => (
+                {filteredMatches.map(match => (
 
-                        <MatchCard
-                            key={match.id}
-                            match={match}
-                            playerAName={teamAName(match, getPlayer)}
-                            playerBName={teamBName(match, getPlayer)}
-                            onOpenAnalytics={
-                                viewMatchAnalytics
-                            }
-                        />
+                    <MatchCard
+                        key={match.id}
+                        match={match}
+                        playerName={
+                            getPlayerName(match.player_id)
+                        }
+                        onOpenAnalytics={
+                            viewMatchAnalytics
+                        }
+                    />
 
-                    )
-                )}
+                ))}
 
             </div>
 
 
-            {filteredMatches.length === 0 && (
+            {filteredMatches.length === 0 && !error && (
 
                 <p>
                     No matches found.
@@ -184,6 +256,7 @@ function MatchesPage() {
             )}
 
         </div>
+
     );
 }
 
@@ -191,24 +264,27 @@ function MatchesPage() {
 interface MatchCardProps {
 
     match: Match;
-    playerAName: string;
-    playerBName: string;
+
+    playerName: string;
 
     onOpenAnalytics:
-        (matchId: string) => void;
+        (matchId: number) => void;
+
 }
 
 
 function MatchCard({
     match,
-    playerAName,
-    playerBName,
+    playerName,
     onOpenAnalytics
 }: MatchCardProps) {
 
-    const isCompleted = match.status === "completed";
-    const isUpcoming = match.status === "upcoming";
-    const won = isCompleted && match.state.winner === "A";
+    const isCompleted =
+        match.status === "COMPLETED";
+
+    const isUpcoming =
+        match.status === "SCHEDULED";
+
 
     return (
 
@@ -216,12 +292,24 @@ function MatchCard({
             className="match-card"
             role="button"
             tabIndex={0}
-            onClick={() => onOpenAnalytics(match.id)}
+
+            onClick={() =>
+                onOpenAnalytics(match.id)
+            }
+
             onKeyDown={event => {
-                if (event.key === "Enter" || event.key === " ") {
+
+                if (
+                    event.key === "Enter" ||
+                    event.key === " "
+                ) {
+
                     event.preventDefault();
+
                     onOpenAnalytics(match.id);
+
                 }
+
             }}
         >
 
@@ -230,7 +318,7 @@ function MatchCard({
                 <div className="match-matchup">
 
                     <span className="match-side match-player">
-                        {playerAName}
+                        {playerName}
                     </span>
 
                     <span className="match-vs">
@@ -238,31 +326,39 @@ function MatchCard({
                     </span>
 
                     <span className="match-side match-opponent">
-                        {playerBName}
+                        {match.opponent_name}
                     </span>
 
                 </div>
 
+
                 <div className="match-format-line">
-                    {match.format ?? "Singles"} · Best of {match.bestOf ?? 3}
+
+                    {match.match_type}
+                    {" · "}
+                    {match.court_surface}
+
                 </div>
 
-                <div className="match-score">
-                    {formatMatchScore(match.state)}
-                </div>
 
                 <span
                     className={
                         isUpcoming
                             ? "result upcoming"
-                            : !isCompleted
-                                ? "result live"
-                                : won
-                                    ? "result win"
-                                    : "result loss"
+                            : isCompleted
+                                ? "result win"
+                                : "result live"
                     }
                 >
-                    {isUpcoming ? "UPCOMING" : isCompleted ? (won ? "WIN" : "LOSS") : "LIVE"}
+
+                    {
+                        isUpcoming
+                            ? "UPCOMING"
+                            : isCompleted
+                                ? "COMPLETED"
+                                : "LIVE"
+                    }
+
                 </span>
 
             </div>
@@ -271,13 +367,23 @@ function MatchCard({
             <div className="match-footer">
 
                 <span className="match-date">
-                    {new Date(match.playedAt).toLocaleDateString()}
+
+                    {
+                        match.match_date
+                            ? new Date(
+                                match.match_date
+                            ).toLocaleDateString()
+                            : "No date"
+                    }
+
                 </span>
 
             </div>
 
         </div>
+
     );
+
 }
 
 
