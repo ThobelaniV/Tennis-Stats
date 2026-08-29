@@ -7,6 +7,7 @@ const USER_KEY = 'matchpoint_auth_user'
 interface AuthContextValue {
   user: AuthUser | null
   login: (name: string, email?: string) => void
+  updateProfile: (updates: Partial<AuthUser>) => void
   logout: () => void
 }
 
@@ -27,9 +28,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
   }
 
+  const updateProfile = (updates: Partial<AuthUser>) => {
+    setUser((current) => {
+      if (!current) return current
+      return { ...current, ...updates }
+    })
+  }
+
   const logout = () => setUser(null)
 
-  return <AuthContext.Provider value={{ user, login, logout }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ user, login, updateProfile, logout }}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {
