@@ -17,8 +17,9 @@ export function DashboardPage() {
   const { user } = useAuth()
   const { players, matches, getPlayer } = useData()
 
-  // Split matches by status for the "in progress" / "recent results" cards below.
+  // Split matches by status for the dashboard tiles and the match lists below.
   const inProgress = matches.filter((m) => m.status === 'in_progress')
+  const upcoming = matches.filter((m) => m.status === 'upcoming')
   const completed = matches.filter((m) => m.status === 'completed')
 
   // Rank players by win rate and only show ones who've actually finished a match,
@@ -43,7 +44,7 @@ export function DashboardPage() {
       <div className="dashboard-stat-grid">
         <StatTile label="Players" value={players.length} to="/players" icon={PlayersIcon} />
         <StatTile label="Matches in progress" value={inProgress.length} icon={PulseIcon} />
-        <StatTile label="Matches completed" value={completed.length} icon={MedalIcon} />
+        <StatTile label="Upcoming matches" value={upcoming.length} icon={MedalIcon} />
       </div>
 
       {/* Leaderboard: top 5 players by win rate, linking through to their profile */}
@@ -79,16 +80,28 @@ export function DashboardPage() {
         </h3>
         {inProgress.length === 0 && <p className="empty-state">No live matches. Start one to see it here.</p>}
         <ul className="match-list">
-          {inProgress.map((m) => (
-            <li key={m.id}>
-              <Link to={`/match/${m.id}/live`}>
-                {/* teamAName/teamBName resolve the roster player (or guest name) plus
-                    their doubles partner, when the match is Doubles */}
-                {teamAName(m, getPlayer)} vs {teamBName(m, getPlayer)}
-              </Link>
-              <span className="tag tag-live">Live</span>
-            </li>
-          ))}
+          {inProgress.map((m) => {
+            const setsWonA = m.state.sets.filter((set) => set.a > set.b).length
+            const setsWonB = m.state.sets.filter((set) => set.b > set.a).length
+            const currentScore = m.state.sets.length > 0 ? formatMatchScore(m.state) : '0-0'
+
+            return (
+              <li key={m.id}>
+                <Link to={`/match/${m.id}/live`} className="match-item-main">
+                  {/* teamAName/teamBName resolve the roster player (or guest name) plus
+                      their doubles partner, when the match is Doubles */}
+                  {teamAName(m, getPlayer)} vs {teamBName(m, getPlayer)}
+                </Link>
+
+                <div className="match-item-meta">
+                  <span className="match-item-score">Score: {currentScore}</span>
+                  <span className="match-item-sets">Sets won: {setsWonA}-{setsWonB}</span>
+                </div>
+
+                <span className="tag tag-live">Live</span>
+              </li>
+            )
+          })}
         </ul>
       </Card>
 
