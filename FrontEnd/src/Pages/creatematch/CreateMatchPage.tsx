@@ -12,6 +12,11 @@ import "./CreateMatchPage.css";
 interface MatchFormData {
     playerId: string;
     opponentName: string;
+    // Doubles-only: the roster player's partner, and the opponent's partner.
+    // Both are free-text, same as opponentName -- doubles partners aren't
+    // required to already be on the roster.
+    partnerName: string;
+    opponentPartnerName: string;
     date: string;
     startTime: string;
     surface: "Hard" | "Clay" | "Grass";
@@ -25,6 +30,8 @@ interface MatchFormData {
 const emptyFormData: MatchFormData = {
     playerId: "",
     opponentName: "",
+    partnerName: "",
+    opponentPartnerName: "",
     date: "",
     startTime: "",
     surface: "Hard",
@@ -68,9 +75,13 @@ function CreateMatchPage() {
             return;
         }
 
+        const isDoubles = formData.format === "Doubles";
+
         createMatch({
             playerAId: formData.playerId,
             playerBName: opponentName,
+            partnerName: isDoubles ? formData.partnerName.trim() || undefined : undefined,
+            opponentPartnerName: isDoubles ? formData.opponentPartnerName.trim() || undefined : undefined,
             surface: formData.surface,
             location: formData.location.trim() || undefined,
             // Falls back to "now" if no date was picked, so the match always has a
@@ -157,6 +168,52 @@ function CreateMatchPage() {
 
                         <div className="form-grid">
 
+                            {/* Match Format -- Doubles expands the fields below from
+                                2 players to 4, so both teams' partners can be named. */}
+
+                            <div className="form-field full-width">
+
+                                <label>
+                                    Match Format
+                                </label>
+
+                                <div className="option-group">
+
+                                    {[
+                                        "Singles",
+                                        "Doubles"
+                                    ].map(
+                                        format => (
+
+                                            <button
+                                                key={
+                                                    format
+                                                }
+                                                type="button"
+                                                className={
+                                                    formData.format ===
+                                                    format
+                                                        ? "option selected"
+                                                        : "option"
+                                                }
+                                                onClick={() =>
+                                                    handleChange(
+                                                        "format",
+                                                        format
+                                                    )
+                                                }
+                                            >
+                                                {format}
+                                            </button>
+
+                                        )
+                                    )}
+
+                                </div>
+
+                            </div>
+
+
                             {/* Player -- pulled from the roster (Players page), not hardcoded */}
 
                             <div className="form-field">
@@ -204,12 +261,42 @@ function CreateMatchPage() {
                             </div>
 
 
+                            {/* Partner -- a free-text teammate, only shown for Doubles */}
+
+                            {formData.format === "Doubles" && (
+
+                                <div className="form-field">
+
+                                    <label>
+                                        Partner Name
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        placeholder="Partner name"
+                                        value={
+                                            formData.partnerName
+                                        }
+                                        onChange={
+                                            event =>
+                                                handleChange(
+                                                    "partnerName",
+                                                    event.target.value
+                                                )
+                                        }
+                                    />
+
+                                </div>
+
+                            )}
+
+
                             {/* Opponent -- a free-text guest, not added to the roster */}
 
                             <div className="form-field">
 
                                 <label>
-                                    Enter Opponent Name
+                                    {formData.format === "Doubles" ? "Opponent 1 Name" : "Enter Opponent Name"}
                                 </label>
 
                                 <input
@@ -228,6 +315,36 @@ function CreateMatchPage() {
                                 />
 
                             </div>
+
+
+                            {/* Opponent's partner -- a free-text guest, only shown for Doubles */}
+
+                            {formData.format === "Doubles" && (
+
+                                <div className="form-field">
+
+                                    <label>
+                                        Opponent 2 Name
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        placeholder="Second opponent name"
+                                        value={
+                                            formData.opponentPartnerName
+                                        }
+                                        onChange={
+                                            event =>
+                                                handleChange(
+                                                    "opponentPartnerName",
+                                                    event.target.value
+                                                )
+                                        }
+                                    />
+
+                                </div>
+
+                            )}
 
                         </div>
 
@@ -440,51 +557,6 @@ function CreateMatchPage() {
                             </div>
 
 
-                            {/* Format */}
-
-                            <div className="form-field full-width">
-
-                                <label>
-                                    Match Format
-                                </label>
-
-                                <div className="option-group">
-
-                                    {[
-                                        "Singles",
-                                        "Doubles"
-                                    ].map(
-                                        format => (
-
-                                            <button
-                                                key={
-                                                    format
-                                                }
-                                                type="button"
-                                                className={
-                                                    formData.format ===
-                                                    format
-                                                        ? "option selected"
-                                                        : "option"
-                                                }
-                                                onClick={() =>
-                                                    handleChange(
-                                                        "format",
-                                                        format
-                                                    )
-                                                }
-                                            >
-                                                {format}
-                                            </button>
-
-                                        )
-                                    )}
-
-                                </div>
-
-                            </div>
-
-
                             {/* Game Format */}
 
                             <div className="form-field full-width">
@@ -557,6 +629,8 @@ function CreateMatchPage() {
 
                         <strong>
                             {selectedPlayer ? fullName(selectedPlayer) : "Select player"}
+                            {formData.format === "Doubles" && formData.partnerName &&
+                                ` / ${formData.partnerName}`}
                         </strong>
 
 
@@ -572,6 +646,8 @@ function CreateMatchPage() {
                         <strong>
                             {formData.opponentName ||
                                 "Opponent"}
+                            {formData.format === "Doubles" && formData.opponentPartnerName &&
+                                ` / ${formData.opponentPartnerName}`}
                         </strong>
 
                     </div>

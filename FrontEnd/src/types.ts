@@ -57,6 +57,10 @@ export interface Match {
   // A guest opponent (not in the roster) has no id, just a typed-in name.
   playerBId?: string
   playerBName: string
+  // Doubles partners -- typed-in names, same as playerBName, collected only
+  // when format is 'Doubles'.
+  partnerName?: string
+  opponentPartnerName?: string
   status: MatchStatus
   state: MatchState
   surface: 'Hard' | 'Clay' | 'Grass' | 'Carpet'
@@ -79,6 +83,8 @@ export interface NewMatchInput {
   playerAId: string
   playerBId?: string
   playerBName: string
+  partnerName?: string
+  opponentPartnerName?: string
   surface: 'Hard' | 'Clay' | 'Grass' | 'Carpet'
   location?: string
   playedAt: string
