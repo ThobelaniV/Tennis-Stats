@@ -5,8 +5,7 @@ import QuickStats from "../../Components/liveMatch/QuickStats";
 import PointEntry from "../../Components/liveMatch/PointEntry";
 import MatchControls from "../../Components/liveMatch/MatchControls";
 import { useData } from "../../context/DataContext";
-import { fullName } from "../../utils/playerName";
-import { playerBName } from "../../utils/matchDisplay";
+import { teamAName, teamBName } from "../../utils/matchDisplay";
 import { applyGameWin, formatMatchScore, isGameWon } from "../../utils/tennisScoring";
 import { computePointStats } from "../../utils/pointStats";
 import type { PointData, Side } from "../../types";
@@ -70,8 +69,10 @@ const LiveMatchPage = () => {
     return <Navigate to="/matches" replace />;
   }
 
-  const playerAName = fullName(getPlayer(match.playerAId));
-  const opponentName = playerBName(match, getPlayer);
+  // Includes each side's doubles partner (e.g. "Elena Marsh / Carlos Alcaraz")
+  // when the match is Doubles, so the header/winner line names everyone who played.
+  const playerAName = teamAName(match, getPlayer);
+  const opponentName = teamBName(match, getPlayer);
   const isUpcoming = match.status === "upcoming";
   const isComplete = match.status === "completed";
   const currentSet = match.state.sets[match.state.sets.length - 1] ?? { a: 0, b: 0 };

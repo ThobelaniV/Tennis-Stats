@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import type { Match } from "../../types";
 import { useData } from "../../context/DataContext";
 import { fullName } from "../../utils/playerName";
-import { playerBName } from "../../utils/matchDisplay";
+import { teamAName, teamBName } from "../../utils/matchDisplay";
 import { formatMatchScore } from "../../utils/tennisScoring";
 
 import "./MatchPage.css";
@@ -207,8 +207,8 @@ function MatchesPage() {
                         <MatchCard
                             key={match.id}
                             match={match}
-                            playerAName={fullName(getPlayer(match.playerAId))}
-                            playerBName={playerBName(match, getPlayer)}
+                            playerAName={teamAName(match, getPlayer)}
+                            playerBName={teamBName(match, getPlayer)}
                             onView={
                                 viewMatch
                             }
