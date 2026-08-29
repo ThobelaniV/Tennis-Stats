@@ -27,6 +27,9 @@ function SignupPage() {
     return (
         <div className="signup-page">
             <div className="signup-brand">
+                <div className="brand-mark">
+                    <img src="/tennis-brand.svg" alt="MatchPoint logo" />
+                </div>
                 <h1>
                     <span>Match</span>Stats
                 </h1>

@@ -1,0 +1,57 @@
+<svg width="800" height="800" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="purpleGlow" x1="140" y1="110" x2="620" y2="640" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C8A6F0"/>
+      <stop offset="1" stop-color="#8D67C4"/>
+    </linearGradient>
+    <linearGradient id="greenGlow" x1="500" y1="400" x2="770" y2="690" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#BFE57C"/>
+      <stop offset="1" stop-color="#8CCB5B"/>
+    </linearGradient>
+    <filter id="softBlur" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="2.5"/>
+    </filter>
+  </defs>
+
+  <circle cx="350" cy="420" r="360" fill="#CDB2EF" opacity="0.72"/>
+  <circle cx="590" cy="550" r="285" fill="#B5DF7A" opacity="0.72"/>
+
+  <path d="M70 150C180 130 300 210 420 360C475 425 560 470 712 503" stroke="white" stroke-width="24" stroke-linecap="round" opacity="0.9"/>
+  <path d="M160 720C285 640 402 610 552 540" stroke="white" stroke-width="18" stroke-linecap="round" opacity="0.75"/>
+  <path d="M375 178C450 208 566 320 618 464" stroke="white" stroke-width="18" stroke-linecap="round" opacity="0.8"/>
+
+  <g transform="translate(76 110) rotate(26 320 320)">
+    <rect x="112" y="280" width="440" height="96" rx="40" fill="#F8F7FD"/>
+    <rect x="118" y="296" width="428" height="64" rx="28" fill="#F5F0FF"/>
+    <rect x="72" y="290" width="120" height="56" rx="24" fill="#F5F0FF"/>
+    <rect x="502" y="295" width="40" height="48" rx="18" fill="#F5F0FF"/>
+
+    <rect x="98" y="150" width="420" height="276" rx="66" fill="url(#purpleGlow)" stroke="#A670D3" stroke-width="6"/>
+    <rect x="140" y="184" width="336" height="210" rx="44" fill="rgba(255,255,255,0.12)"/>
+
+    <g stroke="rgba(255,255,255,0.7)" stroke-width="2.5">
+      <path d="M150 244H454"/>
+      <path d="M150 290H454"/>
+      <path d="M150 336H454"/>
+      <path d="M200 188V380"/>
+      <path d="M250 188V380"/>
+      <path d="M300 188V380"/>
+      <path d="M350 188V380"/>
+      <path d="M400 188V380"/>
+    </g>
+
+    <rect x="160" y="100" width="90" height="120" rx="30" fill="#F2EAFB" opacity="0.9"/>
+    <rect x="342" y="108" width="72" height="96" rx="28" fill="#F2EAFB" opacity="0.9"/>
+    <rect x="130" y="100" width="46" height="128" rx="20" fill="#F2EAFB" opacity="0.85"/>
+    <rect x="410" y="110" width="36" height="116" rx="18" fill="#F2EAFB" opacity="0.85"/>
+  </g>
+
+  <g transform="translate(430 430) rotate(18 110 110)">
+    <circle cx="112" cy="112" r="110" fill="url(#greenGlow)"/>
+    <circle cx="112" cy="112" r="82" fill="#DCEFA7" opacity="0.45"/>
+    <path d="M42 102C74 58 136 56 174 96C148 144 110 150 82 158C65 130 52 118 42 102Z" fill="#F3F8D6" opacity="0.72"/>
+    <path d="M118 166C94 140 54 110 60 76C79 61 116 58 154 84C151 112 142 136 118 166Z" fill="#E7F3B2" opacity="0.8"/>
+    <path d="M155 160C101 119 77 90 78 52C111 72 151 96 170 135C166 145 162 152 155 160Z" fill="#D7E78A" opacity="0.7"/>
+    <path d="M200 208C152 186 120 160 83 125C109 112 137 106 169 110C196 116 207 136 200 208Z" fill="#F5F9D7" opacity="0.6"/>
+  </g>
+</svg>

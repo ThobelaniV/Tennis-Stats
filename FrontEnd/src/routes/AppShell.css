@@ -1,12 +1,15 @@
 .app-shell {
   display: flex;
   min-height: 100vh;
+  background: transparent;
 }
 
 .app-content {
   flex: 1;
   padding: 32px;
   max-width: 1100px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(4px);
 }
 
 @media (max-width: 900px) {

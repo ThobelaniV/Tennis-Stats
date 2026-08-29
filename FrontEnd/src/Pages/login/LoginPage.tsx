@@ -19,6 +19,9 @@ function LoginPage() {
     return (
         <div className="login-page">
             <div className="login-brand">
+                <div className="brand-mark">
+                    <img src="/tennis-brand.svg" alt="MatchPoint logo" />
+                </div>
                 <h1>
                     <span>Match</span>Stats
                 </h1>

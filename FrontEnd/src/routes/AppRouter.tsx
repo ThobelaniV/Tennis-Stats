@@ -23,11 +23,9 @@ function AppShell({ children }: { children: React.ReactNode }) {
 }
 
 export function AppRouter() {
-  const { user } = useAuth()
-
   return (
     <Routes>
-      <Route path="/" element={user ? <Navigate to="/dashboard" replace /> : <Navigate to="/login" replace />} />
+      <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route
