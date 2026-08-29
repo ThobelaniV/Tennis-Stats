@@ -25,15 +25,17 @@ interface GamePoints {
 
 const zeroGame: GamePoints = { a: 0, b: 0 };
 
-// Who won a recorded point, from who served it (point.server, defaulting to
-// 'A' for points recorded before serve alternation existed): an ace or a won
-// rally is scored to the server, a double fault or a lost rally to the returner.
+// Who won a recorded point. Ace/double-fault are relative to who served
+// (point.server, defaulting to 'A' for points recorded before serve
+// alternation existed). Rally Won/Lost stay relative to OUR tracked player
+// (A) regardless of who served -- the coach is only tracking A's own rally
+// performance, so "Rally Won" always means A won it, even on the opponent's serve.
 function pointWinner(point: PointData): Side {
   const server = point.server ?? "A";
   const returner: Side = server === "A" ? "B" : "A";
   if (point.serveOutcome === "ACE") return server;
   if (point.serveOutcome === "DOUBLE_FAULT") return returner;
-  return point.rallyOutcome === "WON" ? server : returner;
+  return point.rallyOutcome === "WON" ? "A" : "B";
 }
 
 // Snapshot of everything Undo needs to restore, taken right before a point is applied.
