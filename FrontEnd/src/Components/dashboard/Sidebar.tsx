@@ -21,8 +21,9 @@ export function Sidebar() {
   const [isEditing, setIsEditing] = useState(false)
   const [draftName, setDraftName] = useState(user?.name ?? '')
   const [draftEmail, setDraftEmail] = useState(user?.email ?? '')
-  const [draftRole, setDraftRole] = useState(user?.role ?? 'Coach')
+  const [draftRole, setDraftRole] = useState(user?.role ?? 'Court strategist')
   const [draftAvatar, setDraftAvatar] = useState(user?.avatar ?? '')
+  const [isEditingQuickNotes, setIsEditingQuickNotes] = useState(false)
 
   // Keep the editable profile fields in sync when the authenticated user changes.
   useEffect(() => {
@@ -32,6 +33,7 @@ export function Sidebar() {
       setDraftRole(user.role)
       setDraftAvatar(user.avatar ?? '')
     }
+    setIsEditingQuickNotes(false)
   }, [user])
 
   // Read the chosen image and store it as a data URL so it can be previewed immediately.
@@ -79,8 +81,10 @@ export function Sidebar() {
             </div>
             <div className="profile-card-details">
               <div className="profile-card-name">{user.name}</div>
-              <div className="profile-card-role">{user.role}</div>
-              <div className="profile-card-email">{user.email}</div>
+              <div className="profile-card-role">Coach</div>
+              <button type="button" className="profile-card-edit-link" onClick={() => setIsEditing(true)}>
+                Edit profile
+              </button>
             </div>
           </div>
         )}
@@ -134,10 +138,25 @@ export function Sidebar() {
                 Email
                 <input type="email" value={draftEmail} onChange={(event) => setDraftEmail(event.target.value)} />
               </label>
-              <label>
-                Role
-                <input value={draftRole} onChange={(event) => setDraftRole(event.target.value)} />
-              </label>
+
+              <div className="quick-notes-field">
+                <span>Quick Notes</span>
+                <button type="button" className="btn-ghost" onClick={() => setIsEditingQuickNotes((value) => !value)}>
+                  {isEditingQuickNotes ? 'Close editor' : 'Edit quick notes'}
+                </button>
+              </div>
+
+              {isEditingQuickNotes && (
+                <label>
+                  Live match notes
+                  <textarea
+                    value={draftRole}
+                    onChange={(event) => setDraftRole(event.target.value)}
+                    rows={4}
+                    placeholder="Add key reminders for live matches..."
+                  />
+                </label>
+              )}
             </div>
 
             <div className="profile-modal-actions">

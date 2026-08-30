@@ -1,7 +1,7 @@
 .create-match-page {
   min-height: 100vh;
-  padding: 40px 7.5%;
-  background: var(--color-bg-alt);
+  padding: 0 7.5% 40px;
+  background: transparent;
   color: var(--color-text);
 }
 

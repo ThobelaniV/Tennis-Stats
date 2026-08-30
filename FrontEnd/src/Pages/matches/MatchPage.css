@@ -5,13 +5,9 @@
 .matches-page {
     min-height: 100vh;
     box-sizing: border-box;
-
-    padding: 40px 7.5%;
-
-    background: #faf9fd;
-
+    padding: 0 7.5% 40px;
+    background: transparent;
     color: #11101b;
-
     font-family:
         Arial,
         Helvetica,

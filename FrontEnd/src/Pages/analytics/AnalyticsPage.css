@@ -1,12 +1,14 @@
 .analytics-page {
   min-height: 100vh;
-  background: #f4f6f8;
-  padding: 28px;
+  background: transparent;
+  padding: 0 28px 28px;
   font-family: Arial, sans-serif;
 }
 
 .analytics-header {
-  margin-bottom: 24px;
+  background: transparent;
+  margin: 0 0 24px;
+  padding: 0;
 }
 
 .analytics-header h1 {
