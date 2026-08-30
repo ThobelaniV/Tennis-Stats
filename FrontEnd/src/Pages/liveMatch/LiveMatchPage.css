@@ -111,16 +111,30 @@
 
 .button-grid.three-columns {
   grid-template-columns: repeat(3, 1fr);
+  max-width: 560px;
 }
 
 .point-button {
-  min-height: 72px;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px;
   border: 2px solid #d0d5dd;
-  border-radius: 10px;
+  border-radius: 12px;
   background: white;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
   cursor: pointer;
+}
+
+.point-button svg {
+  flex-shrink: 0;
+  color: #475467;
 }
 
 .point-button:hover {
@@ -132,8 +146,16 @@
   background: #e8eaed;
 }
 
+.point-button.selected svg {
+  color: #222;
+}
+
 .point-button.danger {
   border-color: #d92d20;
+}
+
+.point-button.danger svg {
+  color: #d92d20;
 }
 
 .point-button:disabled {

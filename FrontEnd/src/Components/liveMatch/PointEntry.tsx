@@ -1,6 +1,13 @@
 import { useState } from "react";
 import type { PointData } from "../../Pages/liveMatch/LiveMatchPage";
 import type { Side } from "../../types";
+import {
+  AceIcon,
+  DoubleFaultIcon,
+  TennisBallIcon,
+  TrophyIcon,
+  UnforcedErrorIcon,
+} from "../dashboard/icons";
 
 type PointEntryProps = {
   // Who is serving the point currently being recorded -- drives the
@@ -79,7 +86,8 @@ const PointEntry = ({ currentServer, serveAttempt, onFault, onPointRecorded }: P
           onClick={armServe}
           disabled={armed}
         >
-          {serveLabel}
+          <TennisBallIcon size={26} />
+          <span>{serveLabel}</span>
         </button>
 
         <button
@@ -87,7 +95,8 @@ const PointEntry = ({ currentServer, serveAttempt, onFault, onPointRecorded }: P
           onClick={recordAce}
           disabled={!armed}
         >
-          {aceLabel}
+          <AceIcon size={26} />
+          <span>{aceLabel}</span>
         </button>
 
         <button
@@ -95,7 +104,8 @@ const PointEntry = ({ currentServer, serveAttempt, onFault, onPointRecorded }: P
           onClick={recordFault}
           disabled={!armed}
         >
-          {faultLabel}
+          <DoubleFaultIcon size={26} />
+          <span>{faultLabel}</span>
         </button>
 
         <button
@@ -103,7 +113,8 @@ const PointEntry = ({ currentServer, serveAttempt, onFault, onPointRecorded }: P
           onClick={() => chooseRallyOutcome("WON")}
           disabled={!armed}
         >
-          RALLY WON
+          <TrophyIcon size={26} />
+          <span>Rally Won</span>
         </button>
 
         <button
@@ -111,7 +122,8 @@ const PointEntry = ({ currentServer, serveAttempt, onFault, onPointRecorded }: P
           onClick={() => chooseRallyOutcome("LOST")}
           disabled={!armed}
         >
-          RALLY LOST
+          <UnforcedErrorIcon size={26} />
+          <span>Rally Lost</span>
         </button>
       </div>
 
