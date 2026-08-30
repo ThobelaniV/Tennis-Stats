@@ -20,6 +20,12 @@
   margin-top: 6px;
 }
 
+/* Live view: no title, just the LIVE badge -- keep it tight to the top. */
+.live-match-header-bar {
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
 .live-indicator {
   font-weight: 700;
   display: flex;
@@ -34,22 +40,67 @@
   background: red;
 }
 
+/* Match details card (left) beside the scoreboard (right). */
+.match-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.match-details-card {
+  flex: 1 1 280px;
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.match-details-card h3 {
+  margin: 0 0 12px;
+}
+
+.detail-list {
+  margin: 0;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+}
+
+.detail-row dt {
+  color: #667085;
+}
+
+.detail-row dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
 /* Broadcast-style scoreboard in the app's primary purple, with a green
    arrow marking the server. Kept compact so it stays on screen while
    points are being recorded below it. */
 .score-board {
+  flex: 1 1 340px;
   background: linear-gradient(135deg, var(--color-accent), #7a4aa6);
   color: #fff;
   border-radius: 12px;
-  padding: 14px 18px;
-  margin-bottom: 20px;
+  padding: 18px;
 }
 
 .sb-grid {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-width: 460px;
 }
 
 .sb-head,

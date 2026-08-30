@@ -1340,43 +1340,7 @@ const LiveMatchPage = () => {
 
     <div className="live-match-page">
 
-      <header className="live-match-header">
-
-        <div>
-
-          <h1>
-
-            {playerAName}
-
-            {" vs "}
-
-            {opponentName}
-
-          </h1>
-
-
-          <p>
-
-            {match.surface}
-
-            {" Court · "}
-
-            {
-              match.format ??
-              "Singles"
-            }
-
-            {" · Best of "}
-
-            {
-              match.bestOf ??
-              3
-            }
-
-          </p>
-
-        </div>
-
+      <header className="live-match-header live-match-header-bar">
 
         <div className="live-indicator">
 
@@ -1391,52 +1355,115 @@ const LiveMatchPage = () => {
       </header>
 
 
-      <ScoreBoard
+      <div className="match-top">
 
-        setNumber={
-          Math.max(
-            1,
-            match.state.sets.length
-          )
-        }
+        <section className="match-details-card">
 
-        playerName={
-          playerAName
-        }
+          <h3>
+            Match details
+          </h3>
 
-        opponentName={
-          opponentName
-        }
+          <dl className="detail-list">
 
-        playerSets={
-          setsWonA
-        }
+            <div className="detail-row">
+              <dt>Players</dt>
+              <dd>
+                {playerAName}
+                {" vs "}
+                {opponentName}
+              </dd>
+            </div>
 
-        opponentSets={
-          setsWonB
-        }
+            <div className="detail-row">
+              <dt>Format</dt>
+              <dd>{match.format ?? "Singles"}</dd>
+            </div>
 
-        playerGames={
-          currentSet.a
-        }
+            <div className="detail-row">
+              <dt>Surface</dt>
+              <dd>{match.surface} Court</dd>
+            </div>
 
-        opponentGames={
-          currentSet.b
-        }
+            <div className="detail-row">
+              <dt>Match length</dt>
+              <dd>Best of {match.bestOf ?? 3}</dd>
+            </div>
 
-        playerPoints={
-          gamePoints.a
-        }
+            {match.location && (
+              <div className="detail-row">
+                <dt>Location</dt>
+                <dd>{match.location}</dd>
+              </div>
+            )}
 
-        opponentPoints={
-          gamePoints.b
-        }
+            {match.playedAt && (
+              <div className="detail-row">
+                <dt>Date</dt>
+                <dd>
+                  {new Date(match.playedAt).toLocaleString(
+                    [],
+                    {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    }
+                  )}
+                </dd>
+              </div>
+            )}
 
-        server={
-          currentServer
-        }
+          </dl>
 
-      />
+        </section>
+
+
+        <ScoreBoard
+
+          setNumber={
+            Math.max(
+              1,
+              match.state.sets.length
+            )
+          }
+
+          playerName={
+            playerAName
+          }
+
+          opponentName={
+            opponentName
+          }
+
+          playerSets={
+            setsWonA
+          }
+
+          opponentSets={
+            setsWonB
+          }
+
+          playerGames={
+            currentSet.a
+          }
+
+          opponentGames={
+            currentSet.b
+          }
+
+          playerPoints={
+            gamePoints.a
+          }
+
+          opponentPoints={
+            gamePoints.b
+          }
+
+          server={
+            currentServer
+          }
+
+        />
+
+      </div>
 
 
       <main className="match-content">
