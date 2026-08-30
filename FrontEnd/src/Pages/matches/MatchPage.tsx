@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import {
     getMatches,
+    updateMatch,
     type Match
 } from "../../services/matchService";
 
@@ -20,10 +21,11 @@ function MatchesPage() {
 
     const [matches, setMatches] = useState<Match[]>([]);
     const [players, setPlayers] = useState<Player[]>([]);
-    const [selectedFilter, setSelectedFilter] = useState("Live");
+    const [selectedFilter, setSelectedFilter] = useState("All Matches");
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [startingId, setStartingId] = useState<number | null>(null);
 
 
     useEffect(() => {
@@ -74,20 +76,7 @@ function MatchesPage() {
 
     function getFilteredMatches(): Match[] {
 
-        if (selectedFilter === "Live") {
-
-            return matches.filter(
-                match => match.status === "LIVE" || match.status === "IN_PROGRESS"
-            );
-
-        }
-
-        if (selectedFilter === "Fixtures") {
-=======
         if (selectedFilter === "Upcoming") {
->>>>>>> 26b0101b04a9ccc22116c873195d7c169bc379fb
-=======
->>>>>>> 26a0590fbbdc3a183a21a2fff515040cde5424fc
 
             return matches.filter(
                 match => match.status === "SCHEDULED"
@@ -95,11 +84,15 @@ function MatchesPage() {
 
         }
 
-        if (selectedFilter === "Results") {
+        if (selectedFilter === "Recent") {
 
-            return matches.filter(
-                match => match.status === "COMPLETED"
-            );
+            return matches
+                .slice()
+                .sort((a, b) => {
+                    if (!a.match_date) return 1;
+                    if (!b.match_date) return -1;
+                    return a.match_date < b.match_date ? 1 : -1;
+                });
 
         }
 
@@ -126,6 +119,38 @@ function MatchesPage() {
     function createMatch() {
 
         navigate("/create-match");
+
+    }
+
+
+    // Starts an upcoming match straight from its card, instead of clicking
+    // through to a separate "Start match" screen.
+    async function startMatch(match: Match) {
+
+        try {
+
+            setStartingId(match.id);
+
+            const updated = await updateMatch(match.id, {
+                status: "LIVE",
+            });
+
+            setMatches(current =>
+                current.map(m =>
+                    m.id === updated.id ? updated : m
+                )
+            );
+
+        } catch (err) {
+
+            console.error(err);
+            setError("Could not start match.");
+
+        } finally {
+
+            setStartingId(null);
+
+        }
 
     }
 
@@ -178,9 +203,9 @@ function MatchesPage() {
                 <div className="filter-tabs">
 
                     {[
-                        "Live",
-                        "Fixtures",
-                        "Results",
+                        "All Matches",
+                        "Recent",
+                        "Upcoming",
                         "Wins",
                         "Losses"
                     ].map(filter => (
@@ -207,7 +232,7 @@ function MatchesPage() {
 
 
             <h2 className="section-title">
-                Match List
+                Recent Match List
             </h2>
 
 
@@ -242,6 +267,12 @@ function MatchesPage() {
                         onOpenAnalytics={
                             viewMatchAnalytics
                         }
+                        onStart={
+                            startMatch
+                        }
+                        starting={
+                            startingId === match.id
+                        }
                     />
 
                 ))}
@@ -272,13 +303,20 @@ interface MatchCardProps {
     onOpenAnalytics:
         (matchId: number) => void;
 
+    onStart:
+        (match: Match) => void;
+
+    starting: boolean;
+
 }
 
 
 function MatchCard({
     match,
     playerName,
-    onOpenAnalytics
+    onOpenAnalytics,
+    onStart,
+    starting
 }: MatchCardProps) {
 
     const isCompleted =
@@ -304,28 +342,38 @@ function MatchCard({
     return (
 
         <div
-            className="match-card"
-            role="button"
-            tabIndex={0}
+            className={
+                isUpcoming
+                    ? "match-card match-card-static"
+                    : "match-card"
+            }
+            role={isUpcoming ? undefined : "button"}
+            tabIndex={isUpcoming ? undefined : 0}
 
-            onClick={() =>
-                onOpenAnalytics(match.id)
+            onClick={
+                isUpcoming
+                    ? undefined
+                    : () => onOpenAnalytics(match.id)
             }
 
-            onKeyDown={event => {
+            onKeyDown={
+                isUpcoming
+                    ? undefined
+                    : event => {
 
-                if (
-                    event.key === "Enter" ||
-                    event.key === " "
-                ) {
+                        if (
+                            event.key === "Enter" ||
+                            event.key === " "
+                        ) {
 
-                    event.preventDefault();
+                            event.preventDefault();
 
-                    onOpenAnalytics(match.id);
+                            onOpenAnalytics(match.id);
 
-                }
+                        }
 
-            }}
+                    }
+            }
         >
 
             <div className="match-body">
@@ -397,7 +445,13 @@ function MatchCard({
             </div>
 
 
-            <div className="match-footer">
+            <div
+                className={
+                    isUpcoming
+                        ? "match-footer match-footer-upcoming"
+                        : "match-footer"
+                }
+            >
 
                 <span className="match-date">
 
@@ -417,6 +471,21 @@ function MatchCard({
                     )}
 
                 </span>
+
+                {isUpcoming && (
+
+                    <button
+                        className="match-start-button"
+                        disabled={starting}
+                        onClick={event => {
+                            event.stopPropagation();
+                            onStart(match);
+                        }}
+                    >
+                        {starting ? "Starting..." : "▶ Start"}
+                    </button>
+
+                )}
 
             </div>
 

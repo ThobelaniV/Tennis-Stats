@@ -39,6 +39,8 @@ export interface CreateMatchData {
   status?: string;
 }
 
+// Matches the backend's MatchUpdate schema -- every field optional, and
+// omitted fields are left untouched rather than cleared.
 export interface UpdateMatchData {
   player_id?: number;
   opponent_name?: string;
@@ -108,6 +110,12 @@ export async function createMatch(
   }
 
   return response.json();
+}
+
+
+// The backend's MatchUpdate schema is a true partial update (only fields
+// you send are changed), so callers only need to pass what's actually
+// changing.
 export async function updateMatch(
   matchId: number,
   match: UpdateMatchData
@@ -131,34 +139,4 @@ export async function updateMatch(
   }
 
   return response.json();
-}
-
-// The backend's PUT /matches/{id} replaces the whole record (there's no
-// partial-update schema), so callers must pass every field, not just the
-// one(s) changing.
-export async function updateMatch(
-  matchId: number,
-  match: CreateMatchData
-): Promise<Match> {
-  const response = await fetch(`${API_URL}/matches/${matchId}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(match),
-  });
-
-  if (!response.ok) {
-<<<<<<< HEAD
->>>>>>> 26b0101b04a9ccc22116c873195d7c169bc379fb
-=======
->>>>>>> 26b0101b04a9ccc22116c873195d7c169bc379fb
-    throw new Error("Failed to update match");
-  }
-
-  return response.json();
-=======
->>>>>>> 26b0101b04a9ccc22116c873195d7c169bc379fb
-=======
->>>>>>> 26a0590fbbdc3a183a21a2fff515040cde5424fc
 }
