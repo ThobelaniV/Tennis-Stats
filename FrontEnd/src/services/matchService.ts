@@ -140,3 +140,24 @@ export async function updateMatch(
 
   return response.json();
 }
+
+
+// A 404 means the match is already gone, which is fine for our callers
+// (cleaning up after a player delete).
+export async function deleteMatch(
+  matchId: number
+): Promise<void> {
+  const response = await fetch(
+    `${API_URL}/matches/${matchId}`,
+    {
+      method: "DELETE",
+    }
+  );
+
+  if (!response.ok && response.status !== 404) {
+    const error = await response.text();
+
+    console.error("Match deletion failed:", error);
+    throw new Error("Failed to delete match");
+  }
+}

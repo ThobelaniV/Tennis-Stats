@@ -44,6 +44,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const removePlayer = (id: string) => {
     setPlayers((prev) => prev.filter((p) => p.id !== id))
+    // Drop their matches too -- an orphaned match with no player just shows
+    // "Unknown player" everywhere it's listed.
+    setMatches((prev) => prev.filter((m) => m.playerAId !== id && m.playerBId !== id))
   }
 
   const getPlayer = (id: string) => players.find((p) => p.id === id)

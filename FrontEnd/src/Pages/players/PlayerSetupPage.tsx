@@ -17,7 +17,18 @@ import {
   type Player,
 } from '../../services/playerService'
 
+import {
+  getMatches,
+  deleteMatch,
+} from '../../services/matchService'
+
+import {
+  getMatchPoints,
+  deletePoint,
+} from '../../services/pointService'
+
 import { fileToResizedDataUrl } from '../../utils/imageResize'
+import { useData } from '../../context/DataContext'
 
 import './PlayerSetupPage.css'
 
@@ -34,6 +45,10 @@ const emptyForm = {
 
 
 export function PlayerSetupPage() {
+  // The roster talks to the backend; DataContext is the separate local store
+  // that the analytics/dashboard pages read. Keep it in sync on delete.
+  const { removePlayer } = useData()
+
   const [players, setPlayers] = useState<Player[]>([])
   const [form, setForm] = useState(emptyForm)
 
@@ -165,7 +180,7 @@ export function PlayerSetupPage() {
     playerId: number
   ) => {
     const confirmed = window.confirm(
-      'Are you sure you want to delete this player?'
+      'Delete this player? All of their matches and recorded stats will be permanently deleted too.'
     )
 
     if (!confirmed) {
@@ -176,6 +191,29 @@ export function PlayerSetupPage() {
       setDeletingId(playerId)
       setError('')
 
+      // Delete every match this player owns first (points, then the match),
+      // then the player. Missing rows (404) are ignored -- the goal is that
+      // nothing of theirs is left behind.
+      const theirMatches = (await getMatches()).filter(
+        (match) => match.player_id === playerId
+      )
+
+      for (const match of theirMatches) {
+        const points = await getMatchPoints(match.id)
+
+        await Promise.all(
+          points.map(async (point) => {
+            try {
+              await deletePoint(point.id)
+            } catch (pointError) {
+              console.error(pointError)
+            }
+          })
+        )
+
+        await deleteMatch(match.id)
+      }
+
       await deletePlayer(playerId)
 
       setPlayers((currentPlayers) =>
@@ -183,10 +221,14 @@ export function PlayerSetupPage() {
           (player) => player.id !== playerId
         )
       )
+
+      // Also purge the local DataContext copy (and their matches) so the
+      // player stops appearing on the analytics/dashboard pages.
+      removePlayer(String(playerId))
     } catch (err) {
       console.error(err)
 
-      setError('Could not delete player.')
+      setError('Could not fully delete the player. Some of their data may remain -- please try again.')
     } finally {
       setDeletingId(null)
     }
