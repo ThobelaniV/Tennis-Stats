@@ -127,27 +127,8 @@ function MatchesPage() {
     // through to a separate "Start match" screen.
     async function startMatch(match: Match) {
 
-        // Only one match can be live at a time -- refuse to start another
-        // while one is still in progress.
-        const alreadyLive = matches.find(
-            other =>
-                other.status === "LIVE" &&
-                other.id !== match.id
-        );
-
-        if (alreadyLive) {
-
-            setError(
-                "Another match is already live. End it before starting a new one."
-            );
-
-            return;
-
-        }
-
         try {
 
-            setError("");
             setStartingId(match.id);
 
             const updated = await updateMatch(match.id, {
@@ -175,11 +156,6 @@ function MatchesPage() {
 
 
     const filteredMatches = getFilteredMatches();
-
-    // Used to disable every other "Start" button once one match is live.
-    const hasLiveMatch = matches.some(
-        match => match.status === "LIVE"
-    );
 
 
     if (loading) {
@@ -297,9 +273,6 @@ function MatchesPage() {
                         starting={
                             startingId === match.id
                         }
-                        blocked={
-                            hasLiveMatch
-                        }
                     />
 
                 ))}
@@ -335,10 +308,6 @@ interface MatchCardProps {
 
     starting: boolean;
 
-    // True when some other match is already live, so this card's
-    // Start button should be disabled.
-    blocked: boolean;
-
 }
 
 
@@ -347,8 +316,7 @@ function MatchCard({
     playerName,
     onOpenAnalytics,
     onStart,
-    starting,
-    blocked
+    starting
 }: MatchCardProps) {
 
     const isCompleted =
@@ -508,12 +476,7 @@ function MatchCard({
 
                     <button
                         className="match-start-button"
-                        disabled={starting || blocked}
-                        title={
-                            blocked
-                                ? "Another match is already live"
-                                : undefined
-                        }
+                        disabled={starting}
                         onClick={event => {
                             event.stopPropagation();
                             onStart(match);

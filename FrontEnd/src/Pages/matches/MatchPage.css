@@ -459,20 +459,6 @@
     box-shadow: 0 4px 10px rgba(160, 106, 196, 0.35);
 }
 
-.match-start-button:disabled {
-    background: #d9d4e0;
-
-    color: #8b8593;
-
-    cursor: not-allowed;
-}
-
-.match-start-button:disabled:hover {
-    transform: none;
-
-    box-shadow: none;
-}
-
 
 /* ==========================================
    LOADING
