@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../context/AuthContext";
+
 import {
     getPlayers,
     type Player
 } from "../../services/playerService";
+
 import {
     createMatch
 } from "../../services/matchService";
@@ -68,7 +70,10 @@ function CreateMatchPage() {
             } catch (err) {
 
                 console.error(err);
-                setError("Could not load players.");
+
+                setError(
+                    "Could not load players."
+                );
 
             }
 
@@ -103,15 +108,50 @@ function CreateMatchPage() {
         const opponentName =
             formData.opponentName.trim();
 
+        const partnerName =
+            formData.partnerName.trim();
+
+        const opponentPartnerName =
+            formData.opponentPartnerName.trim();
+
+        const location =
+            formData.location.trim();
+
+
         if (
             !formData.playerId ||
             !opponentName
         ) {
+
             setError(
                 "Please select a player and enter an opponent."
             );
+
             return;
+
         }
+
+
+        const isDoubles =
+            formData.format === "Doubles";
+
+
+        const bestOf =
+            formData.gameFormat === "Best of 5"
+                ? 5
+                : 3;
+
+
+        const playedAt =
+            formData.date && formData.startTime
+                ? `${formData.date}T${formData.startTime}:00`
+                : null;
+
+
+        const startTime =
+            formData.startTime
+                ? `${formData.startTime}:00`
+                : null;
 
 
         try {
@@ -128,14 +168,36 @@ function CreateMatchPage() {
                 opponent_name:
                     opponentName,
 
+                partner_name:
+                    isDoubles && partnerName
+                        ? partnerName
+                        : null,
+
+                opponent_partner_name:
+                    isDoubles && opponentPartnerName
+                        ? opponentPartnerName
+                        : null,
+
                 match_type:
                     formData.format,
 
                 court_surface:
                     formData.surface,
 
+                location:
+                    location || null,
+
                 match_date:
                     formData.date || null,
+
+                played_at:
+                    playedAt,
+
+                start_time:
+                    startTime,
+
+                best_of:
+                    bestOf,
 
                 status:
                     "SCHEDULED"
@@ -603,7 +665,9 @@ function CreateMatchPage() {
 
                         <div>
                             <span>Surface:</span>
-                            <strong>{formData.surface}</strong>
+                            <strong>
+                                {formData.surface}
+                            </strong>
                         </div>
 
                         <div>
@@ -615,7 +679,9 @@ function CreateMatchPage() {
 
                         <div>
                             <span>Format:</span>
-                            <strong>{formData.format}</strong>
+                            <strong>
+                                {formData.format}
+                            </strong>
                         </div>
 
                         <div>
@@ -629,6 +695,13 @@ function CreateMatchPage() {
                             <span>Date:</span>
                             <strong>
                                 {formData.date || "—"}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Start Time:</span>
+                            <strong>
+                                {formData.startTime || "—"}
                             </strong>
                         </div>
 

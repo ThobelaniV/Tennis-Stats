@@ -1,127 +1,84 @@
-from fastapi import HTTPException
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
-from app.repositories import (
-    match_repository,
-    player_repository,
-)
+from app.config.database import get_db
 from app.schemas.match import (
     MatchCreate,
     MatchUpdate,
+    MatchResponse,
+)
+from app.services import match_service
+
+
+router = APIRouter(
+    prefix="/matches",
+    tags=["Matches"]
 )
 
 
-def get_matches(db: Session):
-    return match_repository.get_all_matches(
-        db
-    )
-
-
-def get_match(
-    db: Session,
-    match_id: int
+@router.get(
+    "",
+    response_model=list[MatchResponse]
+)
+def get_matches(
+    db: Session = Depends(get_db)
 ):
-    match = match_repository.get_match_by_id(
-        db,
-        match_id
-    )
-
-    if match is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Match not found"
-        )
-
-    return match
+    return match_service.get_matches(db)
 
 
+@router.post(
+    "",
+    response_model=MatchResponse,
+    status_code=status.HTTP_201_CREATED
+)
 def create_match(
-    db: Session,
-    match: MatchCreate
+    match: MatchCreate,
+    db: Session = Depends(get_db)
 ):
-    player = player_repository.get_player_by_id(
+    return match_service.create_match(
         db,
-        match.player_id
-    )
-
-    if player is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Player not found"
-        )
-
-    match_data = match.model_dump()
-
-    match_data["status"] = match.status.value
-
-    return match_repository.create_match(
-        db,
-        match_data
+        match
     )
 
 
-def update_match(
-    db: Session,
+@router.get(
+    "/{match_id}",
+    response_model=MatchResponse
+)
+def get_match(
     match_id: int,
-    match: MatchUpdate
+    db: Session = Depends(get_db)
 ):
-    existing_match = match_repository.get_match_by_id(
+    return match_service.get_match(
         db,
         match_id
     )
 
-    if existing_match is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Match not found"
-        )
 
-    match_data = match.model_dump(
-        exclude_unset=True
-    )
-
-    if "player_id" in match_data:
-        player = player_repository.get_player_by_id(
-            db,
-            match_data["player_id"]
-        )
-
-        if player is None:
-            raise HTTPException(
-                status_code=404,
-                detail="Player not found"
-            )
-
-    if (
-        "status" in match_data
-        and match_data["status"] is not None
-    ):
-        match_data["status"] = match_data["status"].value
-
-    updated_match = match_repository.update_match(
+@router.put(
+    "/{match_id}",
+    response_model=MatchResponse
+)
+def update_match(
+    match_id: int,
+    match: MatchUpdate,
+    db: Session = Depends(get_db)
+):
+    return match_service.update_match(
         db,
         match_id,
-        match_data
+        match
     )
 
-    return updated_match
 
-
+@router.delete(
+    "/{match_id}"
+)
 def delete_match(
-    db: Session,
-    match_id: int
+    match_id: int,
+    db: Session = Depends(get_db)
 ):
-    deleted = match_repository.delete_match(
+    return match_service.delete_match(
         db,
         match_id
     )
-
-    if not deleted:
-        raise HTTPException(
-            status_code=404,
-            detail="Match not found"
-        )
-
-    return {
-        "message": "Match deleted successfully"
-    }

@@ -110,6 +110,7 @@ export async function createMatch(
   return response.json();
 }
 
+<<<<<<< HEAD
 
 export async function updateMatch(
   matchId: number,
@@ -134,10 +135,29 @@ export async function updateMatch(
       error
     );
 
+=======
+// The backend's PUT /matches/{id} replaces the whole record (there's no
+// partial-update schema), so callers must pass every field, not just the
+// one(s) changing.
+export async function updateMatch(
+  matchId: number,
+  match: CreateMatchData
+): Promise<Match> {
+  const response = await fetch(`${API_URL}/matches/${matchId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(match),
+  });
+
+  if (!response.ok) {
+>>>>>>> 26b0101b04a9ccc22116c873195d7c169bc379fb
     throw new Error("Failed to update match");
   }
 
   return response.json();
+<<<<<<< HEAD
 }
 
 
@@ -154,4 +174,6 @@ export async function deleteMatch(
   if (!response.ok) {
     throw new Error("Failed to delete match");
   }
+=======
+>>>>>>> 26b0101b04a9ccc22116c873195d7c169bc379fb
 }
