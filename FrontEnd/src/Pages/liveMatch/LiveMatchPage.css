@@ -40,17 +40,24 @@
   background: red;
 }
 
-/* Match details card (left) beside the scoreboard (right). */
-.match-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+/* Two columns: match details + quick stats on the left, scoreboard with
+   the Record Point panel directly beneath it on the right. */
+.match-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
   gap: 24px;
+  align-items: start;
   margin-bottom: 24px;
 }
 
+.match-col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
 .match-details-card {
-  flex: 1 1 280px;
   background: white;
   border-radius: 12px;
   padding: 24px;
@@ -90,7 +97,6 @@
    arrow marking the server. Kept compact so it stays on screen while
    points are being recorded below it. */
 .score-board {
-  flex: 1 1 340px;
   background: linear-gradient(135deg, var(--color-accent), #7a4aa6);
   color: #fff;
   border-radius: 12px;
@@ -221,12 +227,6 @@
     flex-direction: column;
     gap: 16px;
   }
-}
-
-.match-content {
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 24px;
 }
 
 .quick-stats,
@@ -373,7 +373,7 @@
 }
 
 @media (max-width: 800px) {
-  .match-content {
+  .match-layout {
     grid-template-columns: 1fr;
   }
 }

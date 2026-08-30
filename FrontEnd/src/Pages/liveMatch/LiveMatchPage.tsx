@@ -1355,7 +1355,9 @@ const LiveMatchPage = () => {
       </header>
 
 
-      <div className="match-top">
+      <div className="match-layout">
+
+       <div className="match-col match-col-left">
 
         <section className="match-details-card">
 
@@ -1416,6 +1418,38 @@ const LiveMatchPage = () => {
         </section>
 
 
+        <QuickStats
+
+          aces={
+            aces
+          }
+
+          doubleFaults={
+            doubleFaults
+          }
+
+          firstServePercentage={
+            derivedStats
+              .firstServePercentage
+          }
+
+          rallyWinPercentage={
+            derivedStats
+              .rallyWinPercentage
+          }
+
+          averageRallyLength={
+            derivedStats
+              .averageRallyLength
+          }
+
+        />
+
+       </div>
+
+
+       <div className="match-col match-col-right">
+
         <ScoreBoard
 
           setNumber={
@@ -1463,38 +1497,6 @@ const LiveMatchPage = () => {
 
         />
 
-      </div>
-
-
-      <main className="match-content">
-
-        <QuickStats
-
-          aces={
-            aces
-          }
-
-          doubleFaults={
-            doubleFaults
-          }
-
-          firstServePercentage={
-            derivedStats
-              .firstServePercentage
-          }
-
-          rallyWinPercentage={
-            derivedStats
-              .rallyWinPercentage
-          }
-
-          averageRallyLength={
-            derivedStats
-              .averageRallyLength
-          }
-
-        />
-
 
         <PointEntry
 
@@ -1520,7 +1522,9 @@ const LiveMatchPage = () => {
 
         />
 
-      </main>
+       </div>
+
+      </div>
 
 
       <section className="last-point">
