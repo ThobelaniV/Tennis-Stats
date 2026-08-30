@@ -85,3 +85,34 @@ def create_point(
         match_id,
         point_data
     )
+
+
+def delete_point(
+    db: Session,
+    point_id: int
+):
+    point = point_repository.get_point_by_id(
+        db,
+        point_id
+    )
+
+    if point is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Point not found"
+        )
+
+    deleted = point_repository.delete_point(
+        db,
+        point_id
+    )
+
+    if not deleted:
+        raise HTTPException(
+            status_code=500,
+            detail="Could not delete point"
+        )
+
+    return {
+        "message": "Point deleted successfully"
+    }
