@@ -46,25 +46,3 @@ export async function createMatch(
 
   return response.json();
 }
-
-// The backend's PUT /matches/{id} replaces the whole record (there's no
-// partial-update schema), so callers must pass every field, not just the
-// one(s) changing.
-export async function updateMatch(
-  matchId: number,
-  match: CreateMatchData
-): Promise<Match> {
-  const response = await fetch(`${API_URL}/matches/${matchId}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(match),
-  });
-
-  if (!response.ok) {
-    throw new Error("Failed to update match");
-  }
-
-  return response.json();
-}
