@@ -1,5 +1,6 @@
 import { API_URL } from "./api";
 
+
 export interface Point {
     id: number;
     match_id: number;
@@ -8,6 +9,7 @@ export interface Point {
     rally_outcome: string | null;
     rally_length: number | null;
 }
+
 
 export interface CreatePointData {
     serve_number: number;
@@ -26,7 +28,9 @@ export async function getMatchPoints(
     );
 
     if (!response.ok) {
-        throw new Error("Failed to fetch match points");
+        throw new Error(
+            "Failed to fetch match points"
+        );
     }
 
     return response.json();
@@ -53,7 +57,8 @@ export async function createPoint(
 
     if (!response.ok) {
 
-        const error = await response.text();
+        const error =
+            await response.text();
 
         console.error(
             "Point creation failed:",
@@ -66,4 +71,32 @@ export async function createPoint(
     }
 
     return response.json();
+}
+
+
+export async function deletePoint(
+    pointId: number
+): Promise<void> {
+
+    const response = await fetch(
+        `${API_URL}/points/${pointId}`,
+        {
+            method: "DELETE",
+        }
+    );
+
+    if (!response.ok) {
+
+        const error =
+            await response.text();
+
+        console.error(
+            "Point deletion failed:",
+            error
+        );
+
+        throw new Error(
+            "Failed to delete point"
+        );
+    }
 }
