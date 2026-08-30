@@ -17,6 +17,8 @@ import {
   type Player,
 } from '../../services/playerService'
 
+import { fileToResizedDataUrl } from '../../utils/imageResize'
+
 import './PlayerSetupPage.css'
 
 
@@ -75,6 +77,29 @@ export function PlayerSetupPage() {
         [field]: e.target.value,
       }))
     }
+
+
+  // Picked images are downscaled to a data URL so they can be stored as a
+  // string and actually load later (a raw file path never would).
+  const handlePhotoChange = async (
+    e: ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0]
+
+    if (!file) {
+      return
+    }
+
+    try {
+      const dataUrl = await fileToResizedDataUrl(file)
+
+      setForm((prev) => ({ ...prev, photo: dataUrl }))
+    } catch (err) {
+      console.error(err)
+
+      setError('Could not read that image.')
+    }
+  }
 
 
   const handleSubmit = async (e: FormEvent) => {
@@ -189,6 +214,34 @@ export function PlayerSetupPage() {
         >
 
           <div className="inline-form-top">
+
+            <div className="photo-picker-field">
+              <label htmlFor="player-photo">
+                Picture
+              </label>
+
+              <label className="photo-picker">
+                {form.photo ? (
+                  <img
+                    className="photo-picker-preview"
+                    src={form.photo}
+                    alt="Player preview"
+                  />
+                ) : (
+                  <span className="photo-picker-placeholder">
+                    +
+                  </span>
+                )}
+
+                <input
+                  id="player-photo"
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoChange}
+                />
+              </label>
+            </div>
+
 
             <div
               className="form-field"
@@ -313,20 +366,6 @@ export function PlayerSetupPage() {
             </div>
 
 
-            <div className="form-field">
-              <label htmlFor="player-photo">
-                Photo URL
-              </label>
-
-              <input
-                id="player-photo"
-                type="url"
-                value={form.photo}
-                onChange={updateField('photo')}
-                placeholder="https://..."
-              />
-            </div>
-
           </div>
 
 
@@ -385,18 +424,7 @@ export function PlayerSetupPage() {
                 to={`/players/${player.id}`}
               >
 
-                {player.photo ? (
-                  <img
-                    className="avatar avatar-sm"
-                    src={player.photo}
-                    alt={`${player.first_name} ${player.last_name}`}
-                  />
-                ) : (
-                  <span className="avatar avatar-sm">
-                    {player.first_name.charAt(0)}
-                    {player.last_name.charAt(0)}
-                  </span>
-                )}
+                <RosterAvatar player={player} />
 
 
                 <div>
@@ -451,5 +479,32 @@ export function PlayerSetupPage() {
       </Card>
 
     </div>
+  )
+}
+
+
+// Roster thumbnail that quietly falls back to initials if the stored photo
+// can't be loaded (e.g. an old file path rather than a real image).
+function RosterAvatar({ player }: { player: Player }) {
+  const [broken, setBroken] = useState(false)
+
+  const fallbackInitials =
+    player.first_name.charAt(0) + player.last_name.charAt(0)
+
+  if (!player.photo || broken) {
+    return (
+      <span className="avatar avatar-sm">
+        {fallbackInitials}
+      </span>
+    )
+  }
+
+  return (
+    <img
+      className="avatar avatar-sm"
+      src={player.photo}
+      alt={`${player.first_name} ${player.last_name}`}
+      onError={() => setBroken(true)}
+    />
   )
 }

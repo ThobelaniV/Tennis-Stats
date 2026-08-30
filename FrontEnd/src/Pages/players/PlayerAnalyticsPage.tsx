@@ -27,6 +27,12 @@ export function PlayerAnalyticsPage() {
   const hydratedFor = useRef<string | null>(null)
   const [hydrationFailed, setHydrationFailed] = useState(false)
 
+  // Falls back to initials if the stored photo can't be loaded.
+  const [photoBroken, setPhotoBroken] = useState(false)
+  useEffect(() => {
+    setPhotoBroken(false)
+  }, [player?.photo])
+
   useEffect(() => {
     if (!playerId || player) return
     if (hydratedFor.current === playerId) return
@@ -119,8 +125,13 @@ export function PlayerAnalyticsPage() {
       {/* Profile + form sit side by side, above the stat tiles */}
       <div className="player-hero">
         <Card className="player-profile-card">
-          {player.photo ? (
-            <img className="player-photo" src={player.photo} alt={fullName(player)} />
+          {player.photo && !photoBroken ? (
+            <img
+              className="player-photo"
+              src={player.photo}
+              alt={fullName(player)}
+              onError={() => setPhotoBroken(true)}
+            />
           ) : (
             <div className="player-photo player-photo--fallback">{initials(fullName(player))}</div>
           )}
