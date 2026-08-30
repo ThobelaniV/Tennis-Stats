@@ -1,3 +1,31 @@
+/* The Performance Shape radar (shared with the match analytics page) renders
+   as a plain .analytics-card -- give it the same surface as the other cards
+   on this page. */
+.page .analytics-card {
+  box-shadow: var(--shadow-card);
+  margin-bottom: 20px;
+}
+
+/* Performance shape + recent games side by side */
+.player-analytics-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 20px;
+}
+
+.player-analytics-row > .card,
+.player-analytics-row > .analytics-card {
+  margin-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .player-analytics-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Profile + Form Guide sit side by side, above the stat tiles */
 .player-hero {
   display: grid;

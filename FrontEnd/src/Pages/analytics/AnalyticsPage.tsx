@@ -715,10 +715,6 @@ const AnalyticsPage = () => {
             </Link>
 
             <h1>
-              Match analytics
-            </h1>
-
-            <p>
               {
                 teamAName(
                   singleMatch,
@@ -734,6 +730,10 @@ const AnalyticsPage = () => {
                   getPlayer
                 )
               }
+            </h1>
+
+            <p>
+              Match analytics
 
               {" · "}
 

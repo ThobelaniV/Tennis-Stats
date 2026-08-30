@@ -3,9 +3,11 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { Card } from '../../Components/dashboard/Card'
 import { StatTile } from '../../Components/dashboard/StatTile'
 import { EditableNote } from '../../Components/common/EditableNote'
+import PerformanceRadar from '../../Components/analytics/PerformanceRadar'
 import { useData } from '../../context/DataContext'
 import { computePlayerStats } from '../../utils/playerStats'
 import { computePlayerForm } from '../../utils/playerForm'
+import { computePointStats } from '../../utils/pointStats'
 import { initials } from '../../utils/initials'
 import { fullName } from '../../utils/playerName'
 import { teamAName, teamBName } from '../../utils/matchDisplay'
@@ -103,6 +105,20 @@ export function PlayerAnalyticsPage() {
   const perGame = (total: number) => (onCourtTotals.games > 0 ? (total / onCourtTotals.games).toFixed(1) : '—')
   const perMatch = (total: number) => (playerMatches.length > 0 ? (total / playerMatches.length).toFixed(1) : '—')
 
+  // Serve/rally percentages across every recorded point, plotted as one shape
+  // so a coach can see at a glance which parts of the game are strong.
+  const pointStats = computePointStats(playerMatches.flatMap((m) => m.pointLog ?? []))
+  const gamesWon = playerMatches.reduce((sum, m) => sum + m.state.sets.reduce((s, set) => s + set.a, 0), 0)
+  const gamesWonPercentage = onCourtTotals.games > 0 ? Math.round((gamesWon / onCourtTotals.games) * 100) : 0
+
+  const radarMetrics = [
+    { label: '1st Serve %', value: pointStats.firstServePercentage },
+    { label: '1st Serve Won %', value: pointStats.firstServePointsWonPercentage },
+    { label: '2nd Serve Won %', value: pointStats.secondServePointsWonPercentage },
+    { label: 'Rally Win %', value: pointStats.rallyWinPercentage },
+    { label: 'Games Won %', value: gamesWonPercentage },
+  ]
+
   const attributes = [
     player.age ? { label: 'Age', value: String(player.age) } : null,
     player.height ? { label: 'Height', value: `${player.height} cm` } : null,
@@ -195,51 +211,10 @@ export function PlayerAnalyticsPage() {
         />
       </div>
 
-      {/* On the court: averages derived from aces/double faults recorded during live
-          scoring across all of this player's matches. More can be added here as more
-          per-point detail gets tracked (e.g. rally win %) -- everything here is a
-          real computed average, not a placeholder number. */}
-      <Card>
-        <h3 className="heading-icon">
-          <RacketIcon size={18} />
-          On the court
-        </h3>
-        <dl className="profile-details">
-          <div>
-            <dt>Aces / game</dt>
-            <dd>{perGame(onCourtTotals.aces)}</dd>
-          </div>
-          <div>
-            <dt>Aces / match</dt>
-            <dd>{perMatch(onCourtTotals.aces)}</dd>
-          </div>
-          <div>
-            <dt>Double faults / game</dt>
-            <dd>{perGame(onCourtTotals.doubleFaults)}</dd>
-          </div>
-          <div>
-            <dt>Double faults / match</dt>
-            <dd>{perMatch(onCourtTotals.doubleFaults)}</dd>
-          </div>
-        </dl>
-      </Card>
+      {/* Performance shape and recent games sit side by side */}
+      <div className="player-analytics-row">
 
-      <EditableNote
-        title="Suggested training"
-        icon={RacketIcon}
-        value={player.suggestedTraining ?? ''}
-        placeholder="No training notes yet. Click Edit to add some."
-        bulleted
-        onSave={(value) => updatePlayer(player.id, { suggestedTraining: value || undefined })}
-      />
-
-      <EditableNote
-        title="Coach note"
-        icon={NotesIcon}
-        value={player.coachNote ?? ''}
-        placeholder="No notes yet. Click Edit to add one."
-        onSave={(value) => updatePlayer(player.id, { coachNote: value || undefined })}
-      />
+      <PerformanceRadar metrics={radarMetrics} />
 
       {/* Recent games: opponent, result, score, plus when/where it was played */}
       <Card>
@@ -291,6 +266,53 @@ export function PlayerAnalyticsPage() {
           </ul>
         )}
       </Card>
+
+      </div>
+
+      {/* On the court: averages derived from aces/double faults recorded during live
+          scoring across all of this player's matches -- real computed averages,
+          not placeholder numbers. */}
+      <Card>
+        <h3 className="heading-icon">
+          <RacketIcon size={18} />
+          On the court
+        </h3>
+        <dl className="profile-details">
+          <div>
+            <dt>Aces / game</dt>
+            <dd>{perGame(onCourtTotals.aces)}</dd>
+          </div>
+          <div>
+            <dt>Aces / match</dt>
+            <dd>{perMatch(onCourtTotals.aces)}</dd>
+          </div>
+          <div>
+            <dt>Double faults / game</dt>
+            <dd>{perGame(onCourtTotals.doubleFaults)}</dd>
+          </div>
+          <div>
+            <dt>Double faults / match</dt>
+            <dd>{perMatch(onCourtTotals.doubleFaults)}</dd>
+          </div>
+        </dl>
+      </Card>
+
+      <EditableNote
+        title="Suggested training"
+        icon={RacketIcon}
+        value={player.suggestedTraining ?? ''}
+        placeholder="No training notes yet. Click Edit to add some."
+        bulleted
+        onSave={(value) => updatePlayer(player.id, { suggestedTraining: value || undefined })}
+      />
+
+      <EditableNote
+        title="Coach note"
+        icon={NotesIcon}
+        value={player.coachNote ?? ''}
+        placeholder="No notes yet. Click Edit to add one."
+        onSave={(value) => updatePlayer(player.id, { coachNote: value || undefined })}
+      />
     </div>
   )
 }
