@@ -38,6 +38,12 @@ import {
 } from "../../services/analyticsService";
 
 import {
+  getMatchPoints,
+  computeServePointsWon,
+  type ServePointsWon,
+} from "../../services/pointService";
+
+import {
   getMatchNotes,
   createNote,
   updateNote,
@@ -99,6 +105,16 @@ const AnalyticsPage = () => {
   ] = useState<MatchAnalytics | null>(null);
 
 
+  /*
+   * Serve-points-won, derived from the raw point rows because the backend's
+   * /analytics response leaves those two figures out.
+   */
+  const [
+    servePointsWon,
+    setServePointsWon,
+  ] = useState<ServePointsWon | null>(null);
+
+
   const [
     analyticsLoading,
     setAnalyticsLoading,
@@ -148,6 +164,7 @@ const AnalyticsPage = () => {
   useEffect(() => {
     if (!matchId) {
       setBackendAnalytics(null);
+      setServePointsWon(null);
       return;
     }
 
@@ -156,12 +173,20 @@ const AnalyticsPage = () => {
         setAnalyticsLoading(true);
         setAnalyticsError("");
 
-        const analytics =
-          await getMatchAnalytics(
-            Number(matchId)
-          );
+        const [analytics, points] =
+          await Promise.all([
+            getMatchAnalytics(
+              Number(matchId)
+            ),
+            getMatchPoints(
+              Number(matchId)
+            ),
+          ]);
 
         setBackendAnalytics(analytics);
+        setServePointsWon(
+          computeServePointsWon(points)
+        );
 
       } catch (error) {
         console.error(
@@ -338,12 +363,16 @@ const AnalyticsPage = () => {
               .first_serve_percentage,
 
           firstServePointsWonPercentage:
-            backendAnalytics
-              .first_serve_points_won_percentage,
+            servePointsWon
+              ? servePointsWon.firstPercentage
+              : localPointStats
+                  .firstServePointsWonPercentage,
 
           secondServePointsWonPercentage:
-            backendAnalytics
-              .second_serve_points_won_percentage,
+            servePointsWon
+              ? servePointsWon.secondPercentage
+              : localPointStats
+                  .secondServePointsWonPercentage,
 
           aces:
             backendAnalytics.aces,

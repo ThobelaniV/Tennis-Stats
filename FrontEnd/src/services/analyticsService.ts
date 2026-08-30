@@ -1,13 +1,14 @@
 import { API_URL } from "./api";
 
 
+// Mirrors the backend's /matches/:id/analytics response. Note it does NOT
+// include serve-points-won -- derive that from the raw points via
+// computeServePointsWon in pointService.
 export interface MatchAnalytics {
     total_points: number;
     aces: number;
     double_faults: number;
     first_serve_percentage: number;
-    first_serve_points_won_percentage: number;
-    second_serve_points_won_percentage: number;
     rally_win_percentage: number;
     average_rally_length: number;
 }

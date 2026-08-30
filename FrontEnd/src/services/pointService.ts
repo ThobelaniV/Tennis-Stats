@@ -70,6 +70,53 @@ export async function getMatchPoints(
 }
 
 
+export interface ServePointsWon {
+    // Percentage of first-serve points (serve_number 1) won, 0-100.
+    firstPercentage: number;
+    // Percentage of second-serve points (serve_number 2, includes double
+    // faults) won, 0-100.
+    secondPercentage: number;
+}
+
+
+// The backend's /analytics response doesn't include serve-points-won, so
+// derive it from the raw point rows. "Won" = an ace, or a serve that landed
+// in and the rally went the tracked player's way. Match-level (server isn't
+// stored), consistent with how the backend computes its other percentages.
+export function computeServePointsWon(
+    points: Point[]
+): ServePointsWon {
+
+    const wonOnServe = (point: Point) =>
+        point.serve_result === "ACE" ||
+        (point.serve_result === "IN" &&
+            point.rally_outcome === "WON");
+
+    const first = points.filter(
+        (point) => point.serve_number === 1
+    );
+
+    const second = points.filter(
+        (point) => point.serve_number === 2
+    );
+
+    const pct = (won: number, total: number) =>
+        total > 0 ? Math.round((won / total) * 100) : 0;
+
+    return {
+        firstPercentage: pct(
+            first.filter(wonOnServe).length,
+            first.length
+        ),
+
+        secondPercentage: pct(
+            second.filter(wonOnServe).length,
+            second.length
+        ),
+    };
+}
+
+
 export async function createPoint(
     matchId: number,
     point: CreatePointData
