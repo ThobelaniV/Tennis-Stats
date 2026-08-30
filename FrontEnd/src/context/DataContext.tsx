@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Match, NewMatchInput, NewPlayerInput, Player } from '../types'
 import { loadJSON, saveJSON } from '../utils/storage'
 import { generateId } from '../utils/id'
@@ -22,6 +22,11 @@ interface DataContextValue {
   // Shallow-merges a patch into an existing match — used by live scoring to
   // record games/sets and mark the match completed.
   updateMatch: (id: string, patch: Partial<Match>) => void
+  // Insert-or-replace by id. Used to hydrate this store from a match/player
+  // that lives in the backend (e.g. when opening live scoring straight from
+  // the Matches page) so the rest of the app can render it too.
+  upsertMatch: (match: Match) => void
+  upsertPlayer: (player: Player) => void
 }
 
 const DataContext = createContext<DataContextValue | undefined>(undefined)
@@ -65,9 +70,33 @@ export function DataProvider({ children }: { children: ReactNode }) {
     setMatches((prev) => prev.map((m) => (m.id === id ? { ...m, ...patch } : m)))
   }
 
+  const upsertMatch = useCallback((match: Match) => {
+    setMatches((prev) =>
+      prev.some((m) => m.id === match.id) ? prev.map((m) => (m.id === match.id ? match : m)) : [...prev, match],
+    )
+  }, [])
+
+  const upsertPlayer = useCallback((player: Player) => {
+    setPlayers((prev) =>
+      prev.some((p) => p.id === player.id) ? prev.map((p) => (p.id === player.id ? player : p)) : [...prev, player],
+    )
+  }, [])
+
   return (
     <DataContext.Provider
-      value={{ players, matches, addPlayer, removePlayer, getPlayer, updatePlayer, createMatch, getMatch, updateMatch }}
+      value={{
+        players,
+        matches,
+        addPlayer,
+        removePlayer,
+        getPlayer,
+        updatePlayer,
+        createMatch,
+        getMatch,
+        updateMatch,
+        upsertMatch,
+        upsertPlayer,
+      }}
     >
       {children}
     </DataContext.Provider>

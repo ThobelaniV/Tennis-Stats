@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   Link,
@@ -35,8 +35,18 @@ import {
 } from "../../services/pointService";
 
 import {
+  getMatch as getMatchApi,
   updateMatch as updateMatchApi
 } from "../../services/matchService";
+
+import {
+  getPlayer as getPlayerApi
+} from "../../services/playerService";
+
+import {
+  adaptBackendMatch,
+  adaptBackendPlayer
+} from "../../utils/backendMatch";
 
 import type {
   PointData,
@@ -100,7 +110,9 @@ const LiveMatchPage = () => {
   const {
     getMatch,
     getPlayer,
-    updateMatch
+    updateMatch,
+    upsertMatch,
+    upsertPlayer
   } = useData();
 
 
@@ -108,6 +120,86 @@ const LiveMatchPage = () => {
     matchId
       ? getMatch(matchId)
       : undefined;
+
+
+  /*
+   * The Matches page starts a match on the FastAPI backend and then sends
+   * the coach straight here. That match isn't in the local DataContext
+   * store yet, so pull it (and its player) from the backend once and seed
+   * the store so the rest of live scoring can run unchanged.
+   */
+  const hydratedFor =
+    useRef<string | null>(null);
+
+
+  const [
+    hydrationFailed,
+    setHydrationFailed
+  ] =
+    useState(false);
+
+
+  useEffect(() => {
+
+    if (!matchId || match) {
+      return;
+    }
+
+    // Fetch once per match id. Seeding the store is idempotent, so there's
+    // no unmount guard -- a mid-flight navigation just leaves the store
+    // warm for next time.
+    if (hydratedFor.current === matchId) {
+      return;
+    }
+
+    hydratedFor.current = matchId;
+
+    (async () => {
+
+      try {
+
+        const backendMatch =
+          await getMatchApi(
+            Number(matchId)
+          );
+
+        const backendPlayer =
+          await getPlayerApi(
+            backendMatch.player_id
+          );
+
+        upsertPlayer(
+          adaptBackendPlayer(
+            backendPlayer
+          )
+        );
+
+        upsertMatch(
+          adaptBackendMatch(
+            backendMatch
+          )
+        );
+
+      } catch (error) {
+
+        console.error(
+          "Failed to load match for live scoring:",
+          error
+        );
+
+        hydratedFor.current = null;
+        setHydrationFailed(true);
+
+      }
+
+    })();
+
+  }, [
+    matchId,
+    match,
+    upsertMatch,
+    upsertPlayer
+  ]);
 
 
   const [
@@ -230,12 +322,28 @@ const LiveMatchPage = () => {
 
   if (!match) {
 
+    if (hydrationFailed || !matchId) {
+
+      return (
+
+        <Navigate
+          to="/matches"
+          replace
+        />
+
+      );
+
+    }
+
     return (
 
-      <Navigate
-        to="/matches"
-        replace
-      />
+      <div className="live-match-page">
+
+        <p>
+          Loading match...
+        </p>
+
+      </div>
 
     );
 
@@ -265,11 +373,6 @@ const LiveMatchPage = () => {
    * LIVE
    * COMPLETED
    */
-  const isUpcoming =
-    match.status ===
-    "upcoming";
-
-
   const isComplete =
     match.status ===
     "completed";
@@ -953,177 +1056,6 @@ const LiveMatchPage = () => {
       );
 
     };
-
-
-  /*
-   * Upcoming / scheduled match.
-   */
-  if (isUpcoming) {
-
-    return (
-
-      <div className="live-match-page">
-
-        <header className="live-match-header">
-
-          <div>
-
-            <h1>
-
-              {playerAName}
-
-              {" vs "}
-
-              {opponentName}
-
-            </h1>
-
-
-            <p>
-              Upcoming match
-            </p>
-
-          </div>
-
-        </header>
-
-
-        <section className="score-board">
-
-          <div>
-
-            <p>
-              SCHEDULED
-            </p>
-
-
-            <h2>
-
-              {
-                new Date(
-                  match.playedAt
-                ).toLocaleString(
-                  [],
-                  {
-
-                    dateStyle:
-                      "medium",
-
-                    timeStyle:
-                      "short"
-
-                  }
-                )
-              }
-
-            </h2>
-
-          </div>
-
-
-          <div>
-
-            <p>
-              FORMAT
-            </p>
-
-
-            <h2>
-
-              {
-                match.format ??
-                "Singles"
-              }
-
-            </h2>
-
-          </div>
-
-        </section>
-
-
-        <div
-          style={{
-            display:
-              "flex",
-
-            gap:
-              "12px",
-
-            flexWrap:
-              "wrap"
-          }}
-        >
-
-          <button
-            className="btn-primary"
-
-            onClick={
-              async () => {
-
-                try {
-
-                  /*
-                   * Save LIVE status
-                   * in AWS RDS.
-                   */
-                  await updateMatchApi(
-                    Number(
-                      match.id
-                    ),
-                    {
-                      status:
-                        "LIVE"
-                    }
-                  );
-
-
-                  /*
-                   * Keep existing
-                   * DataContext format.
-                   */
-                  updateMatch(
-                    match.id,
-                    {
-                      status:
-                        "in_progress"
-                    }
-                  );
-
-                } catch (error) {
-
-                  console.error(
-                    "Failed to start match:",
-                    error
-                  );
-
-                  alert(
-                    "Could not start the match. Please try again."
-                  );
-
-                }
-
-              }
-            }
-          >
-            Start match
-          </button>
-
-
-          <Link
-            className="btn-ghost"
-            to="/matches"
-          >
-            Back to matches
-          </Link>
-
-        </div>
-
-      </div>
-
-    );
-
-  }
 
 
   /*

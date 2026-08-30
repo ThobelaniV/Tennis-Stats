@@ -116,6 +116,13 @@ function MatchesPage() {
     }
 
 
+    function openLiveMatch(matchId: number) {
+
+        navigate(`/match/${matchId}/live`);
+
+    }
+
+
     function createMatch() {
 
         navigate("/create-match");
@@ -123,12 +130,30 @@ function MatchesPage() {
     }
 
 
-    // Starts an upcoming match straight from its card, instead of clicking
-    // through to a separate "Start match" screen.
+    // Starts an upcoming match straight from its card and drops the coach
+    // into live scoring -- no separate "Start match" screen in between.
     async function startMatch(match: Match) {
+
+        // Only one match can be live at a time.
+        const alreadyLive = matches.find(
+            other =>
+                other.status === "LIVE" &&
+                other.id !== match.id
+        );
+
+        if (alreadyLive) {
+
+            setError(
+                "Another match is already live. End it before starting a new one."
+            );
+
+            return;
+
+        }
 
         try {
 
+            setError("");
             setStartingId(match.id);
 
             const updated = await updateMatch(match.id, {
@@ -140,6 +165,8 @@ function MatchesPage() {
                     m.id === updated.id ? updated : m
                 )
             );
+
+            navigate(`/match/${updated.id}/live`);
 
         } catch (err) {
 
@@ -156,6 +183,11 @@ function MatchesPage() {
 
 
     const filteredMatches = getFilteredMatches();
+
+    // Once a match is live, every other "Start" button is disabled.
+    const hasLiveMatch = matches.some(
+        match => match.status === "LIVE"
+    );
 
 
     if (loading) {
@@ -267,11 +299,17 @@ function MatchesPage() {
                         onOpenAnalytics={
                             viewMatchAnalytics
                         }
+                        onOpenLive={
+                            openLiveMatch
+                        }
                         onStart={
                             startMatch
                         }
                         starting={
                             startingId === match.id
+                        }
+                        blocked={
+                            hasLiveMatch
                         }
                     />
 
@@ -303,10 +341,17 @@ interface MatchCardProps {
     onOpenAnalytics:
         (matchId: number) => void;
 
+    onOpenLive:
+        (matchId: number) => void;
+
     onStart:
         (match: Match) => void;
 
     starting: boolean;
+
+    // True when another match is already live, disabling this card's
+    // Start button.
+    blocked: boolean;
 
 }
 
@@ -315,8 +360,10 @@ function MatchCard({
     match,
     playerName,
     onOpenAnalytics,
+    onOpenLive,
     onStart,
-    starting
+    starting,
+    blocked
 }: MatchCardProps) {
 
     const isCompleted =
@@ -327,6 +374,15 @@ function MatchCard({
 
     const isLive =
         match.status === "LIVE";
+
+
+    // A live match card resumes live scoring; a finished one opens its
+    // analytics. Upcoming cards aren't clickable (only their Start button is).
+    const openCard = isUpcoming
+        ? undefined
+        : isLive
+            ? () => onOpenLive(match.id)
+            : () => onOpenAnalytics(match.id);
 
 
     const playerSide = match.partner_name
@@ -347,19 +403,14 @@ function MatchCard({
                     ? "match-card match-card-static"
                     : "match-card"
             }
-            role={isUpcoming ? undefined : "button"}
-            tabIndex={isUpcoming ? undefined : 0}
+            role={openCard ? "button" : undefined}
+            tabIndex={openCard ? 0 : undefined}
 
-            onClick={
-                isUpcoming
-                    ? undefined
-                    : () => onOpenAnalytics(match.id)
-            }
+            onClick={openCard}
 
             onKeyDown={
-                isUpcoming
-                    ? undefined
-                    : event => {
+                openCard
+                    ? event => {
 
                         if (
                             event.key === "Enter" ||
@@ -368,11 +419,12 @@ function MatchCard({
 
                             event.preventDefault();
 
-                            onOpenAnalytics(match.id);
+                            openCard();
 
                         }
 
                     }
+                    : undefined
             }
         >
 
@@ -476,7 +528,12 @@ function MatchCard({
 
                     <button
                         className="match-start-button"
-                        disabled={starting}
+                        disabled={starting || blocked}
+                        title={
+                            blocked
+                                ? "Another match is already live"
+                                : undefined
+                        }
                         onClick={event => {
                             event.stopPropagation();
                             onStart(match);
