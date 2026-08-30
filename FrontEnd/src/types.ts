@@ -114,12 +114,10 @@ export interface Match {
   // been decided (0 or 1). Missing on older matches -- treat as 'A' / 0.
   currentServer?: Side
   serverPointsThisTurn?: 0 | 1
-  // Which serve attempt (First/Second) the NEXT point starts on. Toggles
-  // every time a point is fully decided (1<->2), independent of the 2-point
-  // server rotation above -- a point decided from the first attempt (no
-  // fault) makes the next point start on Second Serve; one decided from the
-  // second attempt (whether via a fault-retry or already starting there)
-  // resets the next point back to First Serve. Missing on older matches -- treat as 1.
+  // Which serve attempt the current point is on. Every point starts on the
+  // first serve (1); a fault on the first serve advances it to the second
+  // serve (2), and a fault there ends the point (double fault). It always
+  // resets to 1 for the next point. Missing on older matches -- treat as 1.
   serveAttempt?: 1 | 2
 }
 

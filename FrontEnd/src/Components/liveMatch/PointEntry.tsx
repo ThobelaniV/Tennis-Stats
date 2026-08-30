@@ -13,12 +13,11 @@ type PointEntryProps = {
   // Who is serving the point currently being recorded -- drives the
   // Ace/Aced label and gets stamped onto the point PointEntry emits.
   currentServer: Side;
-  // Which serve attempt this point starts on -- owned by the parent (not
-  // local state) because it has to carry over across points, not just reset
-  // every time: a fault-free point advances it to 2 for the NEXT point too.
+  // Which serve attempt the current point is on (1 or 2) -- owned by the
+  // parent. Starts at 1 for every point; a first-serve fault moves it to 2.
   serveAttempt: 1 | 2;
-  // A fault on the first attempt -- doesn't end the point, just moves it to
-  // the second attempt. The parent bumps serveAttempt to 2; no point is recorded.
+  // A fault on the first serve -- doesn't end the point, just moves it to the
+  // second serve. The parent bumps serveAttempt to 2; no point is recorded.
   onFault: () => void;
   onPointRecorded: (point: PointData) => void;
   // The most recently recorded point (for the summary line at the bottom
@@ -116,7 +115,11 @@ const PointEntry = ({
       <h2>Record Point</h2>
 
       <p className="step-label">
-        {armed ? `Awaiting outcome of the ${serveLabel.toLowerCase()}` : "Arm the serve to begin"}
+        {armed
+          ? `Awaiting outcome of the ${serveLabel.toLowerCase()}`
+          : serveAttempt === 2
+            ? "First-serve fault — arm the second serve"
+            : "Arm the serve to begin"}
       </p>
 
       <div className="button-grid three-columns">

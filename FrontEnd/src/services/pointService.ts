@@ -1,4 +1,5 @@
 import { API_URL } from "./api";
+import type { PointData } from "../types";
 
 
 export interface Point {
@@ -16,6 +17,38 @@ export interface CreatePointData {
     serve_result: string;
     rally_outcome?: string | null;
     rally_length?: number | null;
+}
+
+
+// The scoring UI records a serve outcome as ACE / DOUBLE_FAULT / FIRST_SERVE /
+// SECOND_SERVE and keeps that detail locally for analytics. The backend's
+// serve_result enum, though, is only IN / ACE / DOUBLE_FAULT: first vs second
+// serve is carried by serve_number, and it rejects any rally data on an ace or
+// double fault. This maps a locally-recorded point onto that payload shape.
+export function toCreatePointData(
+    point: PointData,
+    serveNumber: number
+): CreatePointData {
+
+    const serveEndedPoint =
+        point.serveOutcome === "ACE" ||
+        point.serveOutcome === "DOUBLE_FAULT";
+
+    return {
+        serve_number: serveNumber,
+
+        serve_result: serveEndedPoint
+            ? point.serveOutcome
+            : "IN",
+
+        rally_outcome: serveEndedPoint
+            ? null
+            : point.rallyOutcome ?? null,
+
+        rally_length: serveEndedPoint
+            ? null
+            : point.rallyLength ?? null,
+    };
 }
 
 

@@ -32,7 +32,8 @@ import {
 } from "../../utils/pointStats";
 
 import {
-  createPoint
+  createPoint,
+  toCreatePointData
 } from "../../services/pointService";
 
 import {
@@ -423,26 +424,10 @@ const LiveMatchPage = () => {
           Number(
             match.id
           ),
-          {
-
-            serve_number:
-              serveAttempt,
-
-            serve_result:
-              point
-                .serveOutcome,
-
-            rally_outcome:
-              point
-                .rallyOutcome ??
-              null,
-
-            rally_length:
-              point
-                .rallyLength ??
-              null
-
-          }
+          toCreatePointData(
+            point,
+            serveAttempt
+          )
         );
 
       } catch (error) {
@@ -583,13 +568,13 @@ const LiveMatchPage = () => {
       );
 
 
+      /*
+       * A point is over, so the next one starts fresh on the first
+       * serve. Only a fault inside a point moves it to the second
+       * serve (see handleFault).
+       */
       const newServeAttempt:
-        1 | 2 =
-          serveAttempt ===
-          1
-
-            ? 2
-            : 1;
+        1 | 2 = 1;
 
 
       setServeAttempt(
