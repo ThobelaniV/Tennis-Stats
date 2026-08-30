@@ -86,7 +86,7 @@ const PointEntry = ({ currentServer, serveAttempt, onFault, onPointRecorded }: P
           onClick={armServe}
           disabled={armed}
         >
-          <TennisBallIcon size={26} />
+          <TennisBallIcon size={20} />
           <span>{serveLabel}</span>
         </button>
 
@@ -95,7 +95,7 @@ const PointEntry = ({ currentServer, serveAttempt, onFault, onPointRecorded }: P
           onClick={recordAce}
           disabled={!armed}
         >
-          <AceIcon size={26} />
+          <AceIcon size={20} />
           <span>{aceLabel}</span>
         </button>
 
@@ -104,7 +104,7 @@ const PointEntry = ({ currentServer, serveAttempt, onFault, onPointRecorded }: P
           onClick={recordFault}
           disabled={!armed}
         >
-          <DoubleFaultIcon size={26} />
+          <DoubleFaultIcon size={20} />
           <span>{faultLabel}</span>
         </button>
 
@@ -113,7 +113,7 @@ const PointEntry = ({ currentServer, serveAttempt, onFault, onPointRecorded }: P
           onClick={() => chooseRallyOutcome("WON")}
           disabled={!armed}
         >
-          <TrophyIcon size={26} />
+          <TrophyIcon size={20} />
           <span>Rally Won</span>
         </button>
 
@@ -122,7 +122,7 @@ const PointEntry = ({ currentServer, serveAttempt, onFault, onPointRecorded }: P
           onClick={() => chooseRallyOutcome("LOST")}
           disabled={!armed}
         >
-          <UnforcedErrorIcon size={26} />
+          <UnforcedErrorIcon size={20} />
           <span>Rally Lost</span>
         </button>
       </div>

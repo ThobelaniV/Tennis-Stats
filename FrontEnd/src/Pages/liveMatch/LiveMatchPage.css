@@ -111,23 +111,24 @@
 
 .button-grid.three-columns {
   grid-template-columns: repeat(3, 1fr);
-  max-width: 560px;
+  max-width: 380px;
 }
 
 .point-button {
   aspect-ratio: 1 / 1;
+  max-width: 116px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 10px;
+  gap: 6px;
+  padding: 8px;
   border: 2px solid #d0d5dd;
   border-radius: 12px;
   background: white;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
   text-align: center;
   cursor: pointer;
 }
