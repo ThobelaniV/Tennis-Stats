@@ -67,3 +67,16 @@ def create_point(
         match_id,
         point
     )
+
+
+@router.delete(
+    "/points/{point_id}"
+)
+def delete_point(
+    point_id: int,
+    db: Session = Depends(get_db)
+):
+    return point_service.delete_point(
+        db,
+        point_id
+    )
