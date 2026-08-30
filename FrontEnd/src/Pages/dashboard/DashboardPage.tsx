@@ -9,7 +9,7 @@ import { teamAName, teamBName } from '../../utils/matchDisplay'
 // Player.name only holds the first name (surname is separate), so every player
 // display name below goes through fullName() rather than reading .name directly.
 import { fullName } from '../../utils/playerName'
-import { CalendarIcon, MedalIcon, PlayersIcon, PulseIcon, TrophyIcon } from '../../Components/dashboard/icons'
+import { CalendarIcon, MedalIcon, PlayersIcon, TrophyIcon } from '../../Components/dashboard/icons'
 import './DashboardPage.css'
 
 export function DashboardPage() {
@@ -18,7 +18,6 @@ export function DashboardPage() {
   const { players, matches, getPlayer } = useData()
 
   // Split matches by status for the dashboard tiles and the match lists below.
-  const inProgress = matches.filter((m) => m.status === 'in_progress')
   const upcoming = matches.filter((m) => m.status === 'upcoming')
   const completed = matches.filter((m) => m.status === 'completed')
 
@@ -108,39 +107,6 @@ export function DashboardPage() {
             )
           })}
         </ol>
-      </Card>
-
-      {/* Matches still being scored live, linking to the live scoring page */}
-      <Card>
-        <h3 className="heading-icon">
-          <PulseIcon size={18} />
-          In progress
-        </h3>
-        {inProgress.length === 0 && <p className="empty-state">No live matches. Start one to see it here.</p>}
-        <ul className="match-list">
-          {inProgress.map((m) => {
-            const setsWonA = m.state.sets.filter((set) => set.a > set.b).length
-            const setsWonB = m.state.sets.filter((set) => set.b > set.a).length
-            const currentScore = m.state.sets.length > 0 ? formatMatchScore(m.state) : '0-0'
-
-            return (
-              <li key={m.id}>
-                <Link to={`/match/${m.id}/live`} className="match-item-main">
-                  {/* teamAName/teamBName resolve the roster player (or guest name) plus
-                      their doubles partner, when the match is Doubles */}
-                  {teamAName(m, getPlayer)} vs {teamBName(m, getPlayer)}
-                </Link>
-
-                <div className="match-item-meta">
-                  <span className="match-item-score">Score: {currentScore}</span>
-                  <span className="match-item-sets">Sets won: {setsWonA}-{setsWonB}</span>
-                </div>
-
-                <span className="tag tag-live">Live</span>
-              </li>
-            )
-          })}
-        </ul>
       </Card>
 
       {/* Finished matches, most recent first, as small square result cards */}
