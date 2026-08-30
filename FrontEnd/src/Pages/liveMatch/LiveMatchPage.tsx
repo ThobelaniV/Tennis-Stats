@@ -1520,6 +1520,26 @@ const LiveMatchPage = () => {
             handlePointRecorded
           }
 
+          lastPoint={
+            lastPoint
+          }
+
+          playerName={
+            playerAName
+          }
+
+          opponentName={
+            opponentName
+          }
+
+          onUndo={
+            handleUndo
+          }
+
+          canUndo={
+            history.length > 0
+          }
+
         />
 
        </div>
@@ -1527,75 +1547,7 @@ const LiveMatchPage = () => {
       </div>
 
 
-      <section className="last-point">
-
-        <strong>
-          Last Point:
-        </strong>
-
-
-        {
-          lastPoint
-            ? (
-
-              <span>
-
-                {
-                  (
-                    lastPoint.server ??
-                    "A"
-                  ) === "A"
-
-                    ? playerAName
-                    : opponentName
-                }
-
-                {" served · "}
-
-                {
-                  lastPoint
-                    .serveOutcome
-                }
-
-                {
-                  lastPoint
-                    .rallyOutcome &&
-                  ` → Rally ${
-                    lastPoint
-                      .rallyOutcome
-                      .toLowerCase()
-                  }`
-                }
-
-                {
-                  lastPoint
-                    .rallyLength &&
-                  ` → ${
-                    lastPoint
-                      .rallyLength
-                  } shots`
-                }
-
-              </span>
-
-            )
-            : (
-
-              <span>
-                No point recorded yet
-              </span>
-
-            )
-        }
-
-      </section>
-
-
       <MatchControls
-
-        onUndo={
-          handleUndo
-        }
 
         onEndMatch={
           handleEndMatch

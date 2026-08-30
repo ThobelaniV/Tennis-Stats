@@ -337,39 +337,56 @@
   cursor: pointer;
 }
 
-.last-point {
-  margin-top: 24px;
-  background: white;
-  border-radius: 12px;
-  padding: 18px;
-
+/* "Last point" summary + Undo, pinned to the bottom of the Record Point card */
+.point-entry-last {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.pel-text {
+  min-width: 0;
+  font-size: 14px;
+  color: #667085;
+}
+
+.pel-text strong {
+  color: var(--color-text);
 }
 
 .match-controls {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   margin-top: 20px;
 }
 
-.undo-button,
+.undo-button {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #aaa;
+  background: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.undo-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .end-match-button {
   padding: 14px 22px;
   border-radius: 8px;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.undo-button {
-  background: white;
-  border: 1px solid #aaa;
-}
-
-.end-match-button {
+  border: none;
   background: #222;
   color: white;
-  border: none;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 @media (max-width: 800px) {

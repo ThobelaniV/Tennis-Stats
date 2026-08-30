@@ -21,13 +21,52 @@ type PointEntryProps = {
   // the second attempt. The parent bumps serveAttempt to 2; no point is recorded.
   onFault: () => void;
   onPointRecorded: (point: PointData) => void;
+  // The most recently recorded point (for the summary line at the bottom
+  // of the card) plus the names to resolve its server.
+  lastPoint: PointData | null;
+  playerName: string;
+  opponentName: string;
+  // Undo the last recorded point -- lives here so it sits next to the
+  // "Last point" line it undoes.
+  onUndo: () => void;
+  canUndo: boolean;
+};
+
+const describeLastPoint = (
+  point: PointData,
+  playerName: string,
+  opponentName: string,
+) => {
+  const server = (point.server ?? "A") === "A" ? playerName : opponentName;
+
+  let text = `${server} served · ${point.serveOutcome}`;
+
+  if (point.rallyOutcome) {
+    text += ` → Rally ${point.rallyOutcome.toLowerCase()}`;
+  }
+
+  if (point.rallyLength) {
+    text += ` → ${point.rallyLength} shots`;
+  }
+
+  return text;
 };
 
 // Records one point at a time: arm the serve (labelled by serveAttempt), then
 // record what happened to it. The parent remounts this component (via a
 // changing `key`) after every fully-recorded point or an Undo, which is what
 // resets armed/rallyOutcome back to their defaults -- no manual reset needed here.
-const PointEntry = ({ currentServer, serveAttempt, onFault, onPointRecorded }: PointEntryProps) => {
+const PointEntry = ({
+  currentServer,
+  serveAttempt,
+  onFault,
+  onPointRecorded,
+  lastPoint,
+  playerName,
+  opponentName,
+  onUndo,
+  canUndo,
+}: PointEntryProps) => {
   const [armed, setArmed] = useState(false);
   const [rallyOutcome, setRallyOutcome] = useState<"WON" | "LOST" | null>(null);
 
@@ -143,6 +182,26 @@ const PointEntry = ({ currentServer, serveAttempt, onFault, onPointRecorded }: P
           </div>
         </>
       )}
+
+      <div className="point-entry-last">
+        <div className="pel-text">
+          <strong>Last point:</strong>{" "}
+          <span>
+            {lastPoint
+              ? describeLastPoint(lastPoint, playerName, opponentName)
+              : "No point recorded yet"}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          className="undo-button"
+          onClick={onUndo}
+          disabled={!canUndo}
+        >
+          ↶ Undo
+        </button>
+      </div>
     </section>
   );
 };
