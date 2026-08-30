@@ -44,3 +44,21 @@ def create_point(
     db.refresh(point)
 
     return point
+
+
+def delete_point(
+    db: Session,
+    point_id: int
+):
+    point = get_point_by_id(
+        db,
+        point_id
+    )
+
+    if point is None:
+        return False
+
+    db.delete(point)
+    db.commit()
+
+    return True
