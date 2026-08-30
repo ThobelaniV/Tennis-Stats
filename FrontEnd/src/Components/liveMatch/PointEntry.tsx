@@ -8,6 +8,7 @@ import {
   TrophyIcon,
   UnforcedErrorIcon,
 } from "../dashboard/icons";
+import { HelpButton } from "../common/HelpButton";
 
 type PointEntryProps = {
   // Who is serving the point currently being recorded -- drives the
@@ -112,7 +113,30 @@ const PointEntry = ({
 
   return (
     <section className="point-entry">
-      <h2>Record Point</h2>
+      <div className="help-head">
+        <h2>Record Point</h2>
+        <HelpButton title="the point capture system">
+          <p>
+            Capture one point at a time, in two steps.
+          </p>
+          <p>
+            <strong>1. Arm the serve</strong> — tap “{serveLabel}”. Every point
+            starts on the first serve.
+          </p>
+          <p>
+            <strong>2. Record what happened:</strong> “Ace” wins the point on the
+            serve. “Fault” on the first serve moves you to the second serve; a
+            fault on the second serve is a double fault and loses the point.
+            Otherwise tap “Rally Won” or “Rally Lost” and then the rally length
+            (number of shots).
+          </p>
+          <p>
+            The serve passes to the other player every two points, and the
+            scoreboard arrow shows who is serving. “Undo” reverts the last
+            recorded point.
+          </p>
+        </HelpButton>
+      </div>
 
       <p className="step-label">
         {armed
