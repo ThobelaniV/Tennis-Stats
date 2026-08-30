@@ -29,8 +29,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px;
+  gap: 12px;
+  padding: 8px 12px;
   border-radius: var(--radius-sm);
+  transition: background 0.15s ease;
 }
 
 .roster-list li:hover {
@@ -38,12 +40,49 @@
 }
 
 .roster-row {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 6px 0;
   color: var(--color-text);
   text-decoration: none;
   font-weight: 500;
+}
+
+.roster-row:hover strong {
+  color: var(--color-accent);
+}
+
+/* Modern, low-key delete control: pill outline that only turns red on hover. */
+.player-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.player-delete-btn:hover:not(:disabled),
+.player-delete-btn:focus-visible:not(:disabled) {
+  border-color: var(--color-danger);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  outline: none;
+}
+
+.player-delete-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 /* Small circular photo/initials badge used in the roster list */

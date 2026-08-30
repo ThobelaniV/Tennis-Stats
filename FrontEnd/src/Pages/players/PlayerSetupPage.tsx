@@ -5,8 +5,10 @@ import {
   type FormEvent,
 } from 'react'
 
+import { Link } from 'react-router-dom'
+
 import { Card } from '../../Components/dashboard/Card'
-import { PlayersIcon } from '../../Components/dashboard/icons'
+import { PlayersIcon, TrashIcon } from '../../Components/dashboard/icons'
 
 import {
   createPlayer,
@@ -378,7 +380,10 @@ export function PlayerSetupPage() {
 
             <li key={player.id}>
 
-              <div className="roster-row">
+              <Link
+                className="roster-row"
+                to={`/players/${player.id}`}
+              >
 
                 {player.photo ? (
                   <img
@@ -419,21 +424,23 @@ export function PlayerSetupPage() {
                   </div>
                 </div>
 
+              </Link>
 
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  disabled={deletingId === player.id}
-                  onClick={() =>
-                    handleDelete(player.id)
-                  }
-                >
-                  {deletingId === player.id
-                    ? 'Deleting...'
-                    : 'Delete'}
-                </button>
 
-              </div>
+              <button
+                type="button"
+                className="player-delete-btn"
+                disabled={deletingId === player.id}
+                aria-label={`Delete ${player.first_name} ${player.last_name}`}
+                onClick={() =>
+                  handleDelete(player.id)
+                }
+              >
+                <TrashIcon size={15} />
+                {deletingId === player.id
+                  ? 'Deleting...'
+                  : 'Delete'}
+              </button>
 
             </li>
 

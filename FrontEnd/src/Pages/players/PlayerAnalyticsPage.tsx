@@ -1,24 +1,67 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { Card } from '../../Components/dashboard/Card'
 import { StatTile } from '../../Components/dashboard/StatTile'
 import { EditableNote } from '../../Components/common/EditableNote'
 import { useData } from '../../context/DataContext'
 import { computePlayerStats } from '../../utils/playerStats'
+import { computePlayerForm } from '../../utils/playerForm'
 import { initials } from '../../utils/initials'
 import { fullName } from '../../utils/playerName'
 import { teamAName, teamBName } from '../../utils/matchDisplay'
 import { formatMatchScore } from '../../utils/tennisScoring'
+import { adaptBackendMatch, adaptBackendPlayer } from '../../utils/backendMatch'
+import { getPlayer as getPlayerApi } from '../../services/playerService'
+import { getMatches as getMatchesApi } from '../../services/matchService'
 import { MedalIcon, NotesIcon, PulseIcon, RacketIcon, TrophyIcon } from '../../Components/dashboard/icons'
 import './PlayerAnalyticsPage.css'
 
 export function PlayerAnalyticsPage() {
   const { playerId } = useParams<{ playerId: string }>()
-  const { players, matches, getPlayer, updatePlayer } = useData()
+  const { players, matches, getPlayer, updatePlayer, upsertPlayer, upsertMatch } = useData()
   const player = playerId ? getPlayer(playerId) : undefined
 
-  // Bad/stale link (e.g. a removed player) — bounce back to the roster instead of crashing.
+  // The roster page talks to the FastAPI backend, so a player opened from there
+  // isn't in the local DataContext store yet. Pull the player (and their
+  // matches) across once so the rest of this page can render unchanged.
+  const hydratedFor = useRef<string | null>(null)
+  const [hydrationFailed, setHydrationFailed] = useState(false)
+
+  useEffect(() => {
+    if (!playerId || player) return
+    if (hydratedFor.current === playerId) return
+    hydratedFor.current = playerId
+
+    ;(async () => {
+      try {
+        const [backendPlayer, backendMatches] = await Promise.all([
+          getPlayerApi(Number(playerId)),
+          getMatchesApi(),
+        ])
+
+        upsertPlayer(adaptBackendPlayer(backendPlayer))
+
+        backendMatches
+          .filter((m) => m.player_id === Number(playerId))
+          .forEach((m) => upsertMatch(adaptBackendMatch(m)))
+      } catch (err) {
+        console.error('Failed to load player analytics:', err)
+        hydratedFor.current = null
+        setHydrationFailed(true)
+      }
+    })()
+  }, [playerId, player, upsertPlayer, upsertMatch])
+
   if (!player) {
-    return <Navigate to="/players" replace />
+    if (hydrationFailed || !playerId) {
+      return <Navigate to="/players" replace />
+    }
+
+    return (
+      <div className="page">
+        <p className="empty-state">Loading player...</p>
+      </div>
+    )
   }
 
   // Reuse the same win/loss computation the Dashboard leaderboard uses, then pick
@@ -28,6 +71,8 @@ export function PlayerAnalyticsPage() {
   const losses = stats?.losses ?? 0
   const completedMatches = stats?.completedMatches ?? 0
   const winRate = stats?.winRate ?? 0
+
+  const form = computePlayerForm(player.id, matches)
 
   // Every match this player is part of, most recent first. Create Match always
   // assigns the roster pick to side A and the opponent as a free-text guest, so
@@ -52,56 +97,80 @@ export function PlayerAnalyticsPage() {
   const perGame = (total: number) => (onCourtTotals.games > 0 ? (total / onCourtTotals.games).toFixed(1) : '—')
   const perMatch = (total: number) => (playerMatches.length > 0 ? (total / playerMatches.length).toFixed(1) : '—')
 
+  const attributes = [
+    player.age ? { label: 'Age', value: String(player.age) } : null,
+    player.height ? { label: 'Height', value: `${player.height} cm` } : null,
+    player.handedness ? { label: 'Handedness', value: player.handedness } : null,
+    player.sex ? { label: 'Sex', value: player.sex } : null,
+  ].filter((a): a is { label: string; value: string } => a !== null)
+
   return (
     <div className="page">
       <header className="page-header">
-        <div className="player-header">
-          {/* Profile picture set on the Players page; falls back to initials if none was uploaded */}
-          <span className="avatar avatar-lg">
-            {player.photo ? <img src={player.photo} alt="" /> : <span>{initials(fullName(player))}</span>}
-          </span>
-          <div>
-            <h1>{fullName(player)}</h1>
-            <p className="page-subtitle">Player analytics</p>
-          </div>
+        <div>
+          <h1>{fullName(player)}</h1>
+          <p className="page-subtitle">Player analytics</p>
         </div>
         <Link className="btn-ghost" to="/players">
           Back to roster
         </Link>
       </header>
 
-      {/* Profile details captured on the Players page; only rendered when at least one is set */}
-      {(player.age || player.height || player.handedness || player.sex) && (
-        <Card>
-          <h3 className="heading-icon">Profile</h3>
-          <dl className="profile-details">
-            {player.age && (
-              <div>
-                <dt>Age</dt>
-                <dd>{player.age}</dd>
-              </div>
+      {/* Profile + form sit side by side, above the stat tiles */}
+      <div className="player-hero">
+        <Card className="player-profile-card">
+          {player.photo ? (
+            <img className="player-photo" src={player.photo} alt={fullName(player)} />
+          ) : (
+            <div className="player-photo player-photo--fallback">{initials(fullName(player))}</div>
+          )}
+
+          <div className="player-profile-info">
+            <h2>{fullName(player)}</h2>
+            <p className="player-profile-sub">On your roster</p>
+
+            {attributes.length > 0 ? (
+              <dl className="player-attrs">
+                {attributes.map((attr) => (
+                  <div key={attr.label}>
+                    <dt>{attr.label}</dt>
+                    <dd>{attr.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="empty-state">No profile details captured yet.</p>
             )}
-            {player.height && (
-              <div>
-                <dt>Height</dt>
-                <dd>{player.height} cm</dd>
-              </div>
-            )}
-            {player.handedness && (
-              <div>
-                <dt>Handedness</dt>
-                <dd>{player.handedness}</dd>
-              </div>
-            )}
-            {player.sex && (
-              <div>
-                <dt>Sex</dt>
-                <dd>{player.sex}</dd>
-              </div>
-            )}
-          </dl>
+          </div>
         </Card>
-      )}
+
+        <Card className="player-form-card">
+          <h3 className="heading-icon">
+            <PulseIcon size={18} />
+            Form Guide
+          </h3>
+
+          <p className="player-form-label" data-tone={form.tone}>
+            {form.label}
+          </p>
+          <p className="player-form-desc">{form.description}</p>
+
+          {form.results.length > 0 ? (
+            <div className="player-form-strip" aria-label="Recent results, oldest to most recent">
+              {form.results.map((won, i) => (
+                <span
+                  key={i}
+                  className={`player-form-pill ${won ? 'player-form-pill--w' : 'player-form-pill--l'}`}
+                >
+                  {won ? 'W' : 'L'}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p className="empty-state">No completed matches in the record yet.</p>
+          )}
+        </Card>
+      </div>
 
       {/* Win rate sits in the same row as the match counts rather than its own card */}
       <div className="dashboard-stat-grid player-stat-grid">

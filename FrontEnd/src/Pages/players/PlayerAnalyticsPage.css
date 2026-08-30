@@ -1,14 +1,162 @@
-.player-header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+/* Profile + Form Guide sit side by side, above the stat tiles */
+.player-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: stretch;
+  margin-bottom: 20px;
 }
 
-/* Larger avatar for the profile header, reusing the .avatar base styles from Sidebar.css */
-.avatar-lg {
-  width: 64px;
-  height: 64px;
+.player-hero > .card {
+  margin-bottom: 0;
+}
+
+/* --- Profile card: rectangular portrait photo on the left, details on the right --- */
+.player-profile-card {
+  display: flex;
+  gap: 20px;
+}
+
+.player-photo {
+  flex-shrink: 0;
+  width: 132px;
+  height: 176px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  background: var(--color-bg-alt);
+}
+
+.player-photo--fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent-strong);
+  color: #fff;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.player-profile-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.player-profile-info h2 {
+  margin: 0 0 2px;
   font-size: 22px;
+}
+
+.player-profile-sub {
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.player-attrs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  margin: 0;
+}
+
+.player-attrs dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.player-attrs dd {
+  margin: 3px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* --- Form Guide card --- */
+.player-form-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.player-form-label {
+  margin: 4px 0 0;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.player-form-label[data-tone='hot'] {
+  color: var(--color-success);
+}
+
+.player-form-label[data-tone='good'] {
+  color: #3f9c1f;
+}
+
+.player-form-label[data-tone='mixed'] {
+  color: var(--color-accent);
+}
+
+.player-form-label[data-tone='cold'] {
+  color: var(--color-danger);
+}
+
+.player-form-label[data-tone='unknown'] {
+  color: var(--color-text-muted);
+}
+
+.player-form-desc {
+  margin: 8px 0 18px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.player-form-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.player-form-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.player-form-pill--w {
+  background: var(--color-success-soft);
+  color: #17200d;
+}
+
+.player-form-pill--l {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+@media (max-width: 900px) {
+  .player-hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .player-profile-card {
+    flex-direction: column;
+  }
+
+  .player-photo {
+    width: 120px;
+    height: 160px;
+  }
 }
 
 /* Widen the shared 3-column dashboard-stat-grid to fit the Win rate tile alongside
