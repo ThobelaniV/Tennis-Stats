@@ -1,3 +1,5 @@
+import { HelpButton } from "../common/HelpButton";
+
 export type RadarMetric = {
   label: string;
   // 0-100. Every metric plotted here is a percentage so the axes are directly
@@ -40,11 +42,19 @@ const PerformanceRadar = ({ metrics }: PerformanceRadarProps) => {
 
   return (
     <section className="analytics-card radar-card">
-      <h2>Performance Shape</h2>
-      <p className="section-description">
-        Serve and rally percentages plotted on one chart -- a bigger, rounder shape means a stronger
-        all-round game.
-      </p>
+      <div className="help-head">
+        <h2>Performance Shape</h2>
+        <HelpButton title="Performance Shape">
+          <p>
+            Five serve-and-rally figures -- first-serve %, first- and second-serve points won,
+            rally win %, and games won % -- plotted together on one 0-100 scale.
+          </p>
+          <p>
+            A bigger, rounder shape means a stronger all-round game; a spike or a dent points
+            straight at the part of the game to work on.
+          </p>
+        </HelpButton>
+      </div>
 
       {!hasData ? (
         <p className="empty-state">Not enough recorded points yet to plot this.</p>

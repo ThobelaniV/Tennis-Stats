@@ -1,0 +1,63 @@
+/* Heading row that carries a HelpButton -- the panel wraps to its own line */
+.help-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.help-head h2,
+.help-head h3 {
+  margin: 0;
+}
+
+.help-toggle {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.15s ease;
+}
+
+.help-toggle:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.help-toggle[aria-expanded="true"] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+}
+
+.help-panel {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border-soft);
+  color: var(--color-text);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.help-panel p {
+  margin: 0;
+}
+
+.help-panel p + p {
+  margin-top: 8px;
+}

@@ -1,3 +1,5 @@
+import { HelpButton } from "../common/HelpButton";
+
 type MatchMomentumProps = {
   // Cumulative point margin (this player's points won minus lost) after each
   // point, in the order they were played -- see utils/pointStats#momentumSeries.
@@ -29,11 +31,20 @@ const MatchMomentum = ({ values }: MatchMomentumProps) => {
 
   return (
     <section className="analytics-card">
-      <h2>Match Momentum</h2>
-
-      <p className="section-description">
-        Cumulative points won minus lost, point by point -- above the line is ahead, below is behind.
-      </p>
+      <div className="help-head">
+        <h2>Match Momentum</h2>
+        <HelpButton title="Match Momentum">
+          <p>
+            The running score margin through the match -- this player's points won minus points
+            lost -- plotted after every single point.
+          </p>
+          <p>
+            Above the centre line means they were ahead on points, below means behind. Steep
+            climbs and drops are runs of points; the legend shows the final margin and the best
+            and worst runs.
+          </p>
+        </HelpButton>
+      </div>
 
       {!hasData ? (
         <p className="empty-state">No points recorded yet for this match.</p>
