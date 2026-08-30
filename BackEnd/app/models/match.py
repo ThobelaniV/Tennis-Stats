@@ -1,11 +1,9 @@
 from sqlalchemy import (
     Column,
     Date,
-    DateTime,
     ForeignKey,
     Integer,
     String,
-    Time,
 )
 from sqlalchemy.orm import relationship
 
@@ -32,16 +30,6 @@ class Match(Base):
         nullable=False
     )
 
-    partner_name = Column(
-        String,
-        nullable=True
-    )
-
-    opponent_partner_name = Column(
-        String,
-        nullable=True
-    )
-
     match_type = Column(
         String,
         nullable=False
@@ -52,28 +40,8 @@ class Match(Base):
         nullable=False
     )
 
-    location = Column(
-        String,
-        nullable=True
-    )
-
     match_date = Column(
         Date,
-        nullable=True
-    )
-
-    played_at = Column(
-        DateTime,
-        nullable=True
-    )
-
-    start_time = Column(
-        Time,
-        nullable=True
-    )
-
-    best_of = Column(
-        Integer,
         nullable=True
     )
 
