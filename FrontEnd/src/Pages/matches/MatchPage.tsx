@@ -77,6 +77,7 @@ function MatchesPage() {
     function getFilteredMatches(): Match[] {
 
 <<<<<<< HEAD
+<<<<<<< HEAD
         if (selectedFilter === "Live") {
 
             return matches.filter(
@@ -86,6 +87,9 @@ function MatchesPage() {
         }
 
         if (selectedFilter === "Fixtures") {
+=======
+        if (selectedFilter === "Upcoming") {
+>>>>>>> 26b0101b04a9ccc22116c873195d7c169bc379fb
 =======
         if (selectedFilter === "Upcoming") {
 >>>>>>> 26b0101b04a9ccc22116c873195d7c169bc379fb
