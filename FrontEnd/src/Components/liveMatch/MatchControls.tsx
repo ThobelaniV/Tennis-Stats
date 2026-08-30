@@ -1,11 +1,21 @@
 type MatchControlsProps = {
+  onCancelMatch: () => void;
   onEndMatch: () => void;
 };
 
-const MatchControls = ({ onEndMatch }: MatchControlsProps) => {
+const MatchControls = ({ onCancelMatch, onEndMatch }: MatchControlsProps) => {
   return (
     <div className="match-controls">
       <button
+        type="button"
+        className="cancel-match-button"
+        onClick={onCancelMatch}
+      >
+        Cancel Match
+      </button>
+
+      <button
+        type="button"
         className="end-match-button"
         onClick={onEndMatch}
       >

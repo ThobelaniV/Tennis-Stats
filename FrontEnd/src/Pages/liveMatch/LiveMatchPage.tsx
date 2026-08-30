@@ -33,6 +33,8 @@ import {
 
 import {
   createPoint,
+  deletePoint,
+  getMatchPoints,
   toCreatePointData
 } from "../../services/pointService";
 
@@ -1051,6 +1053,118 @@ const LiveMatchPage = () => {
 
 
   /*
+   * Abandon a live match without recording a result: send it back to
+   * SCHEDULED, wipe the points captured so far (backend + local) so a
+   * fresh start is clean, and return to the matches list.
+   */
+  const handleCancelMatch =
+    async () => {
+
+      const confirmed =
+        window.confirm(
+          "Cancel this match? The score and points recorded so far will be discarded and it goes back to Upcoming."
+        );
+
+
+      if (!confirmed) {
+        return;
+      }
+
+
+      try {
+
+        await updateMatchApi(
+          Number(
+            match.id
+          ),
+          {
+            status:
+              "SCHEDULED"
+          }
+        );
+
+
+        const existingPoints =
+          await getMatchPoints(
+            Number(
+              match.id
+            )
+          );
+
+
+        await Promise.all(
+          existingPoints.map(
+            point =>
+              deletePoint(
+                point.id
+              )
+          )
+        );
+
+      } catch (error) {
+
+        console.error(
+          "Failed to cancel match:",
+          error
+        );
+
+        alert(
+          "Could not cancel the match. Please try again."
+        );
+
+        return;
+
+      }
+
+
+      updateMatch(
+        match.id,
+        {
+
+          status:
+            "upcoming",
+
+          state: {
+            sets: []
+          },
+
+          completedAt:
+            undefined,
+
+          stats:
+            undefined,
+
+          analytics:
+            undefined,
+
+          pointLog:
+            [],
+
+          currentServer:
+            "A",
+
+          serverPointsThisTurn:
+            0,
+
+          serveAttempt:
+            1
+
+        }
+      );
+
+
+      navigate(
+        "/matches",
+        {
+          replace:
+            true
+        }
+      );
+
+    };
+
+
+  /*
    * Completed match.
    */
   if (isComplete) {
@@ -1533,6 +1647,10 @@ const LiveMatchPage = () => {
 
 
       <MatchControls
+
+        onCancelMatch={
+          handleCancelMatch
+        }
 
         onEndMatch={
           handleEndMatch
