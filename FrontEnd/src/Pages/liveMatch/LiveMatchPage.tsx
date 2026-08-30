@@ -22,7 +22,8 @@ import {
 import {
   applyGameWin,
   formatMatchScore,
-  isGameWon
+  isGameWon,
+  isSetWon
 } from "../../utils/tennisScoring";
 
 import {
@@ -388,10 +389,16 @@ const LiveMatchPage = () => {
     };
 
 
-  const servingName =
-    currentServer === "A"
-      ? playerAName
-      : opponentName;
+  const setsWonA =
+    match.state.sets.filter(
+      set => isSetWon(set) === "A"
+    ).length;
+
+
+  const setsWonB =
+    match.state.sets.filter(
+      set => isSetWon(set) === "B"
+    ).length;
 
 
   /*
@@ -1106,7 +1113,7 @@ const LiveMatchPage = () => {
         </header>
 
 
-        <section className="score-board">
+        <section className="score-summary">
 
           <div>
 
@@ -1393,6 +1400,22 @@ const LiveMatchPage = () => {
           )
         }
 
+        playerName={
+          playerAName
+        }
+
+        opponentName={
+          opponentName
+        }
+
+        playerSets={
+          setsWonA
+        }
+
+        opponentSets={
+          setsWonB
+        }
+
         playerGames={
           currentSet.a
         }
@@ -1409,46 +1432,11 @@ const LiveMatchPage = () => {
           gamePoints.b
         }
 
+        server={
+          currentServer
+        }
+
       />
-
-
-      <div className="serving-banner">
-
-        <span
-          className="serve-icon"
-          aria-hidden="true"
-        >
-          🎾
-        </span>
-
-
-        <span>
-
-          Now serving:
-
-          {" "}
-
-          {servingName}
-
-        </span>
-
-
-        <span className="serve-turn">
-
-          Point
-
-          {" "}
-
-          {
-            serverPointsThisTurn +
-            1
-          }
-
-          {" of 2 this turn"}
-
-        </span>
-
-      </div>
 
 
       <main className="match-content">

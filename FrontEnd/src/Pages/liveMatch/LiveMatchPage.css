@@ -34,43 +34,142 @@
   background: red;
 }
 
-.serving-banner {
+/* Broadcast-style scoreboard in the app's primary purple, with a green
+   arrow marking the server. Kept compact so it stays on screen while
+   points are being recorded below it. */
+.score-board {
+  background: linear-gradient(135deg, var(--color-accent), #7a4aa6);
+  color: #fff;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+}
+
+.sb-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 460px;
+}
+
+.sb-head,
+.sb-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px 46px 52px;
+  align-items: center;
+  gap: 8px;
+}
+
+.sb-head {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.sb-head > span:not(.sb-head-set) {
+  text-align: center;
+}
+
+.sb-head-set {
+  color: #fff;
+}
+
+.sb-row {
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-name {
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: white;
-  border-radius: 12px;
-  padding: 14px 20px;
-  margin-bottom: 24px;
-  font-weight: 600;
+  gap: 6px;
+  min-width: 0;
+  font-size: 15px;
+  letter-spacing: 0.02em;
 }
 
-.serving-banner .serve-icon {
-  font-size: 18px;
+.sb-serve {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-success-strong);
 }
 
-.serving-banner .serve-turn {
-  margin-left: auto;
-  color: #667085;
-  font-weight: 400;
-  font-size: 14px;
+.sb-name-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
 }
 
-.score-board {
-  background: white;
+.sb-row-serving .sb-name-text {
+  color: #fff;
+}
+
+/* Visually hidden, keeps the serving state announced to screen readers */
+.sb-serve-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.sb-cell {
+  text-align: center;
+  padding: 3px 0;
+  border-radius: 6px;
+}
+
+.sb-cell-games {
+  background: var(--color-success);
+  color: #17200d;
+}
+
+.sb-cell-points {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Post-match summary card (completed view) -- same primary look as the
+   live scoreboard, laid out as two stacked stats. */
+.score-summary {
+  background: linear-gradient(135deg, var(--color-accent), #7a4aa6);
+  color: #fff;
   border-radius: 12px;
   padding: 24px;
+  margin-bottom: 24px;
 
   display: flex;
   justify-content: space-around;
   text-align: center;
-
-  margin-bottom: 24px;
 }
 
-.score-board h2 {
-  font-size: 32px;
-  margin: 6px 0;
+.score-summary p {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.score-summary h2 {
+  font-size: 30px;
+  margin: 8px 0 0;
+}
+
+@media (max-width: 800px) {
+  .score-summary {
+    flex-direction: column;
+    gap: 16px;
+  }
 }
 
 .match-content {
@@ -225,10 +324,5 @@
 @media (max-width: 800px) {
   .match-content {
     grid-template-columns: 1fr;
-  }
-
-  .score-board {
-    flex-direction: column;
-    gap: 16px;
   }
 }
