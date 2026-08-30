@@ -1355,9 +1355,9 @@ const LiveMatchPage = () => {
       </header>
 
 
-      <div className="match-layout">
+      <div className="live-layout">
 
-       <div className="match-col match-col-left">
+       <div className="live-col live-col-left">
 
         <section className="match-details-card">
 
@@ -1448,7 +1448,7 @@ const LiveMatchPage = () => {
        </div>
 
 
-       <div className="match-col match-col-right">
+       <div className="live-col live-col-right">
 
         <ScoreBoard
 

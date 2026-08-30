@@ -42,7 +42,7 @@
 
 /* Two columns: match details + quick stats on the left, scoreboard with
    the Record Point panel directly beneath it on the right. */
-.match-layout {
+.live-layout {
   display: grid;
   grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
   gap: 24px;
@@ -50,7 +50,7 @@
   margin-bottom: 24px;
 }
 
-.match-col {
+.live-col {
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -390,7 +390,7 @@
 }
 
 @media (max-width: 800px) {
-  .match-layout {
+  .live-layout {
     grid-template-columns: 1fr;
   }
 }
