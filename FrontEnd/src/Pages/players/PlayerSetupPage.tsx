@@ -422,7 +422,7 @@ export function PlayerSetupPage() {
 
                 <button
                   type="button"
-                  className="btn-ghost btn-danger"
+                  className="btn-secondary"
                   disabled={deletingId === player.id}
                   onClick={() =>
                     handleDelete(player.id)
