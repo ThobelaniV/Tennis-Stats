@@ -41,17 +41,9 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 100%;
   color: var(--color-text);
   text-decoration: none;
   font-weight: 500;
-}
-
-/* Pushes the Delete button to the far right of the row, regardless of how
-   wide the name/details next to it are. */
-.roster-row button {
-  margin-left: auto;
-  flex-shrink: 0;
 }
 
 /* Small circular photo/initials badge used in the roster list */
