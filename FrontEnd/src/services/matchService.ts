@@ -111,6 +111,7 @@ export async function createMatch(
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 export async function updateMatch(
   matchId: number,
@@ -136,6 +137,8 @@ export async function updateMatch(
     );
 
 =======
+=======
+>>>>>>> 26b0101b04a9ccc22116c873195d7c169bc379fb
 // The backend's PUT /matches/{id} replaces the whole record (there's no
 // partial-update schema), so callers must pass every field, not just the
 // one(s) changing.
@@ -152,11 +155,15 @@ export async function updateMatch(
   });
 
   if (!response.ok) {
+<<<<<<< HEAD
+>>>>>>> 26b0101b04a9ccc22116c873195d7c169bc379fb
+=======
 >>>>>>> 26b0101b04a9ccc22116c873195d7c169bc379fb
     throw new Error("Failed to update match");
   }
 
   return response.json();
+<<<<<<< HEAD
 <<<<<<< HEAD
 }
 
@@ -174,6 +181,8 @@ export async function deleteMatch(
   if (!response.ok) {
     throw new Error("Failed to delete match");
   }
+=======
+>>>>>>> 26b0101b04a9ccc22116c873195d7c169bc379fb
 =======
 >>>>>>> 26b0101b04a9ccc22116c873195d7c169bc379fb
 }
