@@ -49,16 +49,6 @@ body::before {
   transform: scale(1.04);
 }
 
-/* Toggled from the sidebar: swap the branded backdrop for a flat lilac wash. */
-body[data-bg="lilac"] {
-  --color-bg: #e6d7f4;
-  --color-bg-alt: #f1e9fa;
-}
-
-body[data-bg="lilac"]::before {
-  content: none;
-}
-
 button {
   font-family: inherit;
 }
