@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -12,6 +12,8 @@ import {
     type Player
 } from "../../services/playerService";
 
+import { useData } from "../../context/DataContext";
+
 import "./MatchPage.css";
 
 
@@ -19,9 +21,28 @@ function MatchesPage() {
 
     const navigate = useNavigate();
 
+    // The match list comes from the backend, which doesn't record who won.
+    // The local DataContext store does (it's keyed by the same numeric match
+    // id as a string), so use it to resolve win/loss for the Wins/Losses tabs.
+    const { matches: localMatches } = useData();
+
     const [matches, setMatches] = useState<Match[]>([]);
     const [players, setPlayers] = useState<Player[]>([]);
     const [selectedFilter, setSelectedFilter] = useState("All Matches");
+
+    const outcomeById = useMemo(() => {
+        const map = new Map<string, "win" | "loss">();
+
+        for (const local of localMatches) {
+            const winner = local.state?.winner;
+
+            if (winner === "A" || winner === "B") {
+                map.set(String(local.id), winner === "A" ? "win" : "loss");
+            }
+        }
+
+        return map;
+    }, [localMatches]);
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -96,12 +117,23 @@ function MatchesPage() {
 
         }
 
-        if (
-            selectedFilter === "Wins" ||
-            selectedFilter === "Losses"
-        ) {
+        if (selectedFilter === "Wins") {
 
-            return [];
+            return matches.filter(
+                match =>
+                    match.status === "COMPLETED" &&
+                    outcomeById.get(String(match.id)) === "win"
+            );
+
+        }
+
+        if (selectedFilter === "Losses") {
+
+            return matches.filter(
+                match =>
+                    match.status === "COMPLETED" &&
+                    outcomeById.get(String(match.id)) === "loss"
+            );
 
         }
 
@@ -296,6 +328,9 @@ function MatchesPage() {
                         playerName={
                             getPlayerName(match.player_id)
                         }
+                        outcome={
+                            outcomeById.get(String(match.id))
+                        }
                         onOpenAnalytics={
                             viewMatchAnalytics
                         }
@@ -338,6 +373,10 @@ interface MatchCardProps {
 
     playerName: string;
 
+    // Win/loss for a completed match, resolved from the local store. Undefined
+    // when the backend match has no local score data.
+    outcome?: "win" | "loss";
+
     onOpenAnalytics:
         (matchId: number) => void;
 
@@ -359,6 +398,7 @@ interface MatchCardProps {
 function MatchCard({
     match,
     playerName,
+    outcome,
     onOpenAnalytics,
     onOpenLive,
     onStart,
@@ -477,7 +517,9 @@ function MatchCard({
                         isUpcoming
                             ? "result upcoming"
                             : isCompleted
-                                ? "result win"
+                                ? outcome === "loss"
+                                    ? "result loss"
+                                    : "result win"
                                 : "result live"
                     }
                 >
@@ -486,7 +528,11 @@ function MatchCard({
                         isUpcoming
                             ? "UPCOMING"
                             : isCompleted
-                                ? "COMPLETED"
+                                ? outcome === "win"
+                                    ? "WIN"
+                                    : outcome === "loss"
+                                        ? "LOSS"
+                                        : "COMPLETED"
                                 : isLive
                                     ? "LIVE"
                                     : match.status
