@@ -239,27 +239,6 @@ function CreateMatchPage() {
 
             <header className="top-bar">
 
-                <div className="brand">
-
-                    <div className="tennis-icon">
-                        ●
-                    </div>
-
-                    <strong>
-                        MatchPoint
-                    </strong>
-
-                    <span className="divider">
-                        |
-                    </span>
-
-                    <span>
-                        Coach: {user?.name ?? "Coach"}
-                    </span>
-
-                </div>
-
-
                 <h1>
                     Create New Match
                 </h1>
