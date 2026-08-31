@@ -46,11 +46,36 @@
 
 .analytics-filters {
   display: flex;
-  gap: 20px;
+  flex-direction: column;
+  gap: 16px;
   background: white;
   border-radius: 12px;
   padding: 18px;
   margin-bottom: 24px;
+}
+
+/* Player + period selectors sitting alongside the Form Guide card. */
+.analytics-top-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 20px;
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+
+.analytics-top-row > * {
+  height: 100%;
+}
+
+.analytics-top-row .analytics-filters,
+.analytics-top-row .analytics-card {
+  margin-bottom: 0;
+}
+
+@media (max-width: 1000px) {
+  .analytics-top-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 .filter-group {
@@ -352,10 +377,6 @@
 @media (max-width: 600px) {
   .analytics-page {
     padding: 16px;
-  }
-
-  .analytics-filters {
-    flex-direction: column;
   }
 
   .summary-grid {

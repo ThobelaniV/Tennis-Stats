@@ -790,23 +790,29 @@ const AnalyticsPage = () => {
         <>
 
           {!singleMatch && (
-            <AnalyticsFilters
-              players={players}
+            <div className="analytics-top-row">
+              <AnalyticsFilters
+                players={players}
 
-              selectedPlayerId={
-                selectedPlayerId
-              }
+                selectedPlayerId={
+                  selectedPlayerId
+                }
 
-              onPlayerChange={
-                setSelectedPlayerId
-              }
+                onPlayerChange={
+                  setSelectedPlayerId
+                }
 
-              period={period}
+                period={period}
 
-              onPeriodChange={
-                setPeriod
-              }
-            />
+                onPeriodChange={
+                  setPeriod
+                }
+              />
+
+              <FormGuide
+                results={formResults}
+              />
+            </div>
           )}
 
 
@@ -873,21 +879,11 @@ const AnalyticsPage = () => {
 
               ) : (
 
-                <>
-
-                  <FormGuide
-                    results={
-                      formResults
-                    }
-                  />
-
-                  <MatchTrends
-                    trends={
-                      trends
-                    }
-                  />
-
-                </>
+                <MatchTrends
+                  trends={
+                    trends
+                  }
+                />
 
               )}
 
