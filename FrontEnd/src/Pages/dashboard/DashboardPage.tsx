@@ -128,11 +128,13 @@ export function DashboardPage() {
                 <Link to={`/match/${m.id}/live`} className="match-item-main">
                   {/* teamAName/teamBName resolve the roster player (or guest name) plus
                       their doubles partner, when the match is Doubles */}
-                  {teamAName(m, getPlayer)} vs {teamBName(m, getPlayer)}
+                  <span className="match-item-player">{teamAName(m, getPlayer)}</span>
+                  <span className="match-item-vs">vs</span>
+                  <span className="match-item-opponent">{teamBName(m, getPlayer)}</span>
                 </Link>
 
                 <div className="match-item-meta">
-                  <span className="match-item-score">Score: {currentScore}</span>
+                  <span className="match-item-score">{currentScore}</span>
                   <span className="match-item-sets">Sets won: {setsWonA}-{setsWonB}</span>
                 </div>
 
