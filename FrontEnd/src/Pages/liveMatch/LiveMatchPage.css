@@ -307,8 +307,32 @@
   color: #5f3a8b !important;
 }
 
+/* Once the serve is armed, the outcome buttons light up lilac to show
+   they're now the live choices. */
+.point-grid.armed .point-button:not(:disabled) {
+  border-color: #b98ad9;
+  background: #e6d7f4;
+}
+
+.point-grid.armed .point-button:not(:disabled) svg {
+  color: #5f3a8b;
+}
+
+.point-grid.armed .point-button:not(:disabled):hover {
+  background: #dcc7ee;
+}
+
 .point-button.danger {
   border-color: #d92d20;
+}
+
+/* Keep the fault button's red edge even on the lilac wash. */
+.point-grid.armed .point-button.danger:not(:disabled) {
+  border-color: #d92d20;
+}
+
+.point-grid.armed .point-button.danger:not(:disabled) svg {
+  color: #d92d20;
 }
 
 .point-button.danger svg {

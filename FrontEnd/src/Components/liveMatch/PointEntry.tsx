@@ -151,7 +151,7 @@ const PointEntry = ({
             : "Arm the serve to begin"}
       </p>
 
-      <div className="button-grid point-grid">
+      <div className={`button-grid point-grid ${armed ? "armed" : ""}`}>
         <button
           className="point-button"
           onClick={armServe}
