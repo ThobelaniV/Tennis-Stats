@@ -25,6 +25,29 @@ export function Sidebar() {
   const [draftAvatar, setDraftAvatar] = useState(user?.avatar ?? '')
   const [isEditingQuickNotes, setIsEditingQuickNotes] = useState(false)
 
+  // Optional flat lilac backdrop instead of the branded tennis-court image.
+  // Persisted so the choice sticks across reloads.
+  const [lilacBackground, setLilacBackground] = useState(() => {
+    try {
+      return localStorage.getItem('matchpoint_bg') === 'lilac'
+    } catch {
+      return false
+    }
+  })
+
+  useEffect(() => {
+    if (lilacBackground) {
+      document.body.dataset.bg = 'lilac'
+    } else {
+      delete document.body.dataset.bg
+    }
+    try {
+      localStorage.setItem('matchpoint_bg', lilacBackground ? 'lilac' : 'default')
+    } catch {
+      /* storage unavailable — the toggle still works for this session */
+    }
+  }, [lilacBackground])
+
   // Keep the editable profile fields in sync when the authenticated user changes.
   useEffect(() => {
     if (user) {
@@ -103,6 +126,15 @@ export function Sidebar() {
           })}
         </ul>
         <div className="sidebar-footer">
+          <button
+            type="button"
+            className="btn-ghost bg-toggle"
+            aria-pressed={lilacBackground}
+            onClick={() => setLilacBackground((value) => !value)}
+          >
+            <span className="bg-toggle-swatch" aria-hidden="true" />
+            {lilacBackground ? 'Default background' : 'Lilac background'}
+          </button>
           <button className="btn-ghost" onClick={logout}>
             Log out
           </button>

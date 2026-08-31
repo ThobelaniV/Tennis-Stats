@@ -158,6 +158,27 @@
 
 .sidebar-footer {
   margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bg-toggle {
+  gap: 8px;
+}
+
+.bg-toggle-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  background: #e6d7f4;
+  flex-shrink: 0;
+}
+
+.bg-toggle[aria-pressed='true'] {
+  border-color: var(--color-accent-soft);
+  color: var(--color-accent);
 }
 
 .sidebar-footer .btn-ghost {
