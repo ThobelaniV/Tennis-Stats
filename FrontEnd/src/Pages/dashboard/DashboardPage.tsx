@@ -9,7 +9,7 @@ import { teamAName, teamBName } from '../../utils/matchDisplay'
 // Player.name only holds the first name (surname is separate), so every player
 // display name below goes through fullName() rather than reading .name directly.
 import { fullName } from '../../utils/playerName'
-import { CalendarIcon, MedalIcon, PlayersIcon, PulseIcon, TrophyIcon } from '../../Components/dashboard/icons'
+import { CalendarIcon, MedalIcon, PlayersIcon, TrophyIcon } from '../../Components/dashboard/icons'
 import './DashboardPage.css'
 
 export function DashboardPage() {
@@ -18,7 +18,6 @@ export function DashboardPage() {
   const { players, matches, getPlayer } = useData()
 
   // Split matches by status for the dashboard tiles and the match lists below.
-  const inProgress = matches.filter((m) => m.status === 'in_progress')
   const upcoming = matches.filter((m) => m.status === 'upcoming')
   const completed = matches.filter((m) => m.status === 'completed')
 
@@ -128,13 +127,11 @@ export function DashboardPage() {
                 <Link to={`/match/${m.id}/live`} className="match-item-main">
                   {/* teamAName/teamBName resolve the roster player (or guest name) plus
                       their doubles partner, when the match is Doubles */}
-                  <span className="match-item-player">{teamAName(m, getPlayer)}</span>
-                  <span className="match-item-vs">vs</span>
-                  <span className="match-item-opponent">{teamBName(m, getPlayer)}</span>
+                  {teamAName(m, getPlayer)} vs {teamBName(m, getPlayer)}
                 </Link>
 
                 <div className="match-item-meta">
-                  <span className="match-item-score">{currentScore}</span>
+                  <span className="match-item-score">Score: {currentScore}</span>
                   <span className="match-item-sets">Sets won: {setsWonA}-{setsWonB}</span>
                 </div>
 
