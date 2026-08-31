@@ -69,9 +69,12 @@ const PointEntry = ({
 }: PointEntryProps) => {
   const [armed, setArmed] = useState(false);
   const [rallyOutcome, setRallyOutcome] = useState<"WON" | "LOST" | null>(null);
+  const [selectedRallyLength, setSelectedRallyLength] = useState<number | null>(null);
 
   const armServe = () => {
     setArmed(true);
+    setRallyOutcome(null);
+    setSelectedRallyLength(null);
   };
 
   const recordAce = () => {
@@ -95,10 +98,12 @@ const PointEntry = ({
   const chooseRallyOutcome = (outcome: "WON" | "LOST") => {
     if (!armed) return;
     setRallyOutcome(outcome);
+    setSelectedRallyLength(null);
   };
 
   const chooseRallyLength = (length: number) => {
     if (!armed || !rallyOutcome) return;
+    setSelectedRallyLength(length);
     onPointRecorded({
       serveOutcome: serveAttempt === 1 ? "FIRST_SERVE" : "SECOND_SERVE",
       rallyOutcome,
@@ -146,7 +151,7 @@ const PointEntry = ({
             : "Arm the serve to begin"}
       </p>
 
-      <div className="button-grid three-columns">
+      <div className="button-grid point-grid">
         <button
           className="point-button"
           onClick={armServe}
@@ -191,24 +196,25 @@ const PointEntry = ({
           <UnforcedErrorIcon size={20} />
           <span>Rally Lost</span>
         </button>
-      </div>
 
-      {rallyOutcome && (
-        <>
-          <p className="step-label">Rally length</p>
+        <div className="rally-length-grid" aria-disabled={!rallyOutcome}>
+          {[1, 2, 3, 4, 5, 10].map((length) => {
+            const label = length === 5 ? "5+" : length === 10 ? "10+" : String(length);
 
-          <div className="rally-length">
-            {[1, 2, 3, 4, 5].map((length) => (
+            return (
               <button
                 key={length}
+                type="button"
+                className={`rally-length-button ${selectedRallyLength === length ? "selected" : ""}`}
                 onClick={() => chooseRallyLength(length)}
+                disabled={!armed || !rallyOutcome}
               >
-                {length === 5 ? "5+" : length}
+                {label}
               </button>
-            ))}
-          </div>
-        </>
-      )}
+            );
+          })}
+        </div>
+      </div>
 
       <div className="point-entry-last">
         <div className="pel-text">
