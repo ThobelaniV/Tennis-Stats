@@ -1,7 +1,7 @@
 import requests
 
 
-BASE_URL = "http://127.0.0.1:8000"
+BASE_URL = "https://matchpoint-backend-v286.onrender.com"
 
 
 def check(name, response, expected_status):
