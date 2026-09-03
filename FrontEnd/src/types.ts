@@ -30,12 +30,6 @@ export interface Player {
   // Data URL (base64) for the player's
   // uploaded profile picture, if any.
   photo?: string
-
-  // Freeform coaching content, edited on
-  // the player analytics page.
-  suggestedTraining?: string
-
-  coachNote?: string
 }
 
 /*

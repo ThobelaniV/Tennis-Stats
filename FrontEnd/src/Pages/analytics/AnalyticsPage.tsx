@@ -325,6 +325,7 @@ const AnalyticsPage = () => {
     players,
     matches,
     getPlayer,
+    loading: dataLoading,
   } =
     useData();
 
@@ -1327,15 +1328,35 @@ const AnalyticsPage = () => {
         );
 
 
+        // PUT /notes/{id} binds the full CoachNoteCreate schema, so an update
+        // has to resend player_id / match_id / category too.
+        const noteBody = {
+          player_id:
+            Number(
+              singleMatch
+                .playerAId
+            ),
+
+          match_id:
+            Number(
+              singleMatch
+                .id
+            ),
+
+          note:
+            cleanedValue,
+
+          category:
+            "MATCH",
+        };
+
+
         if (matchNote) {
 
           const updated =
             await updateNote(
               matchNote.id,
-              {
-                note:
-                  cleanedValue,
-              }
+              noteBody
             );
 
 
@@ -1346,25 +1367,9 @@ const AnalyticsPage = () => {
         } else {
 
           const created =
-            await createNote({
-              player_id:
-                Number(
-                  singleMatch
-                    .playerAId
-                ),
-
-              match_id:
-                Number(
-                  singleMatch
-                    .id
-                ),
-
-              note:
-                cleanedValue,
-
-              category:
-                "MATCH",
-            });
+            await createNote(
+              noteBody
+            );
 
 
           setMatchNote(
@@ -1385,6 +1390,22 @@ const AnalyticsPage = () => {
         );
       }
     };
+
+
+  if (
+    matchId &&
+    !singleMatch &&
+    dataLoading
+  ) {
+
+    return (
+      <div className="analytics-page">
+        <p className="empty-state">
+          Loading match…
+        </p>
+      </div>
+    );
+  }
 
 
   if (

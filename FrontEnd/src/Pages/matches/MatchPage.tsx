@@ -12,8 +12,6 @@ import {
     type Player
 } from "../../services/playerService";
 
-import { useData } from "../../context/DataContext";
-
 import "./MatchPage.css";
 
 
@@ -21,28 +19,25 @@ function MatchesPage() {
 
     const navigate = useNavigate();
 
-    // The match list comes from the backend, which doesn't record who won.
-    // The local DataContext store does (it's keyed by the same numeric match
-    // id as a string), so use it to resolve win/loss for the Wins/Losses tabs.
-    const { matches: localMatches } = useData();
-
     const [matches, setMatches] = useState<Match[]>([]);
     const [players, setPlayers] = useState<Player[]>([]);
     const [selectedFilter, setSelectedFilter] = useState("All Matches");
 
+    // Who won each completed match, read straight off the backend's persisted
+    // live_state (the match row itself doesn't carry a winner column).
     const outcomeById = useMemo(() => {
         const map = new Map<string, "win" | "loss">();
 
-        for (const local of localMatches) {
-            const winner = local.state?.winner;
+        for (const match of matches) {
+            const winner = match.live_state?.winner;
 
             if (winner === "A" || winner === "B") {
-                map.set(String(local.id), winner === "A" ? "win" : "loss");
+                map.set(String(match.id), winner === "A" ? "win" : "loss");
             }
         }
 
         return map;
-    }, [localMatches]);
+    }, [matches]);
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
