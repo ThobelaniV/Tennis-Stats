@@ -1,6 +1,5 @@
 import {
   useEffect,
-  useMemo,
   useRef,
   useState
 } from "react";
@@ -13,8 +12,7 @@ import {
 } from "react-router-dom";
 
 import ScoreBoard from "../../Components/liveMatch/ScoreBoard";
-import QuickStats from "../../Components/liveMatch/QuickStats";
-import PointEntry from "../../Components/liveMatch/PointEntry";
+import PointButtons from "../../Components/liveMatch/PointButtons";
 import MatchControls from "../../Components/liveMatch/MatchControls";
 
 import { useData } from "../../context/DataContext";
@@ -23,6 +21,8 @@ import {
   teamAName,
   teamBName
 } from "../../utils/matchDisplay";
+
+import { initials } from "../../utils/initials";
 
 import {
   applyGameWin,
@@ -94,6 +94,84 @@ const oppositeSide = (
     : "A";
 
 
+// One-line summary of the most recently recorded point, from the tracked
+// player's point of view.
+const describeLastPoint = (
+  point: PointData,
+  playerName: string,
+  opponentName: string
+) => {
+  const server =
+    (point.server ?? "A") === "A" ? playerName : opponentName;
+
+  let text = `${server} served · ${point.serveOutcome}`;
+
+  if (point.rallyOutcome) {
+    text += ` → Rally ${point.rallyOutcome.toLowerCase()}`;
+  }
+
+  if (point.rallyLength) {
+    text += ` → ${point.rallyLength} shots`;
+  }
+
+  return text;
+};
+
+
+type FormResult = "W" | "L";
+
+
+// The player / opponent card flanking the point buttons: circular avatar,
+// name, age and a recent-form strip. `side` sets the accent edge (purple for
+// the tracked player, clay for the opponent).
+const Identity = ({
+  name,
+  age,
+  photo,
+  form,
+  side
+}: {
+  name: string;
+  age?: number;
+  photo?: string;
+  form: FormResult[];
+  side: "player" | "opponent";
+}) => (
+  <div className={`lm-id lm-id-${side}`}>
+    <div className="lm-id-avatar">
+      {photo
+        ? <img src={photo} alt="" />
+        : <span>{initials(name) || "?"}</span>}
+    </div>
+
+    <div>
+      <div className="lm-id-name">{name}</div>
+      <div className="lm-id-meta">
+        {typeof age === "number" ? `Age ${age}` : "Age —"}
+      </div>
+    </div>
+
+    <div className="lm-id-form-group">
+      <span className="lm-id-form-label">Recent form</span>
+      {form.length
+        ? (
+            <div className="lm-id-form">
+              {form.map((result, index) => (
+                <span
+                  key={index}
+                  className={`lm-form-pip ${result === "W" ? "win" : "loss"}`}
+                >
+                  {result}
+                </span>
+              ))}
+            </div>
+          )
+        : <span className="lm-form-empty">No recent form</span>}
+    </div>
+  </div>
+);
+
+
 interface Snapshot {
   backendPointId: number;
 
@@ -158,6 +236,7 @@ const LiveMatchPage = () => {
   const {
     getMatch,
     getPlayer,
+    matches,
     updateMatch,
     upsertMatch,
     upsertPlayer
@@ -178,6 +257,14 @@ const LiveMatchPage = () => {
    */
   const hydratedFor =
     useRef<string | null>(null);
+
+
+  /*
+   * Guard against a reentrant record (a quick double-tap on an outcome
+   * button) while the current point is still being saved to the backend.
+   */
+  const recordingPoint =
+    useRef(false);
 
 
   const [
@@ -525,15 +612,18 @@ const LiveMatchPage = () => {
   }, [match]);
 
 
-  const derivedStats =
-    useMemo(
-      () =>
-        computePointStats(
-          pointLog
-        ),
-      [
-        pointLog
-      ]
+  /*
+   * Rally outcome picked so far for the point being recorded. Lifted here so
+   * PointButtons stays a controlled, stateless grid.
+   */
+  const [
+    pendingRally,
+    setPendingRally
+  ] =
+    useState<
+      "WON" | "LOST" | null
+    >(
+      null
     );
 
 
@@ -617,9 +707,33 @@ const LiveMatchPage = () => {
 
 
   /*
-   * Record one completed tennis point.
+   * PointButtons calls this; the wrapper below adds the in-flight guard and
+   * clears the pending rally choice, then delegates to recordPoint.
    */
   const handlePointRecorded =
+    async (
+      point: PointData
+    ) => {
+
+      if (isComplete || recordingPoint.current) {
+        return;
+      }
+
+      recordingPoint.current = true;
+      setPendingRally(null);
+
+      try {
+        await recordPoint(point);
+      } finally {
+        recordingPoint.current = false;
+      }
+    };
+
+
+  /*
+   * Record one completed tennis point.
+   */
+  const recordPoint =
     async (
       point: PointData
     ) => {
@@ -1505,6 +1619,9 @@ const LiveMatchPage = () => {
       }
 
 
+      setPendingRally(null);
+
+
       const liveState =
         buildLiveState(
           match.state,
@@ -1580,6 +1697,9 @@ const LiveMatchPage = () => {
       if (!last) {
         return;
       }
+
+
+      setPendingRally(null);
 
 
       const restoredLiveState =
@@ -2043,6 +2163,62 @@ const LiveMatchPage = () => {
 
 
   /*
+   * Identity + recent form for the player / opponent cards. The opponent is
+   * often a guest with no roster record, so their card falls back to initials.
+   */
+  const playerA =
+    getPlayer(match.playerAId);
+
+  const opponentPlayer =
+    match.playerBId
+      ? getPlayer(match.playerBId)
+      : undefined;
+
+  const recentForm = (
+    playerId: string | undefined
+  ): FormResult[] => {
+
+    if (!playerId) {
+      return [];
+    }
+
+    return matches
+      .filter(
+        (m) =>
+          m.status === "completed" &&
+          (m.playerAId === playerId ||
+            m.playerBId === playerId)
+      )
+      .sort(
+        (a, b) =>
+          new Date(
+            a.completedAt ?? a.playedAt
+          ).getTime() -
+          new Date(
+            b.completedAt ?? b.playedAt
+          ).getTime()
+      )
+      .slice(-5)
+      .map((m): FormResult => {
+        const isA =
+          m.playerAId === playerId;
+
+        const won =
+          (isA && m.state.winner === "A") ||
+          (!isA && m.state.winner === "B");
+
+        return won ? "W" : "L";
+      });
+  };
+
+  const playerForm =
+    recentForm(match.playerAId);
+
+  const opponentForm =
+    recentForm(match.playerBId);
+
+
+  /*
    * Completed match screen.
    */
   if (isComplete) {
@@ -2284,298 +2460,143 @@ const LiveMatchPage = () => {
 
 
   /*
-   * Live match screen.
+   * Live match screen -- full-screen, non-scrolling. Scoreboard across the
+   * top, point controls centred beneath it, player card on the left and
+   * opponent card on the right.
    */
   return (
 
-    <div className="live-match-page">
+    <div className="lm-root">
 
-      <header className="live-match-header live-match-header-bar">
+      <header className="lm-topbar">
 
-        <div className="live-indicator">
+        <div className="lm-topbar-left">
 
-          <span
-            className="live-dot"
-          />
+          <span className="lm-live">
+            <span className="lm-live-dot" />
+            LIVE
+          </span>
 
-          LIVE
+          <span className="lm-pill">
+            {match.format ?? "Singles"}
+          </span>
+
+          <span className="lm-pill">
+            {match.surface} court
+          </span>
+
+          <span className="lm-pill">
+            Best of {match.bestOf ?? 3}
+          </span>
+
+          {playingTiebreak && (
+            <span className="lm-pill">Tiebreak</span>
+          )}
+
+          {match.location && (
+            <span className="lm-pill">
+              {match.location}
+            </span>
+          )}
 
         </div>
+
+        <MatchControls
+          onCancelMatch={handleCancelMatch}
+          onEndMatch={handleEndMatch}
+        />
 
       </header>
 
 
-      <div className="live-layout">
+      <div className="lm-scoreboard">
+        <ScoreBoard
+          setNumber={Math.max(
+            1,
+            match.state.sets.length
+          )}
+          playerName={playerAName}
+          opponentName={opponentName}
+          playerSets={setsWonA}
+          opponentSets={setsWonB}
+          playerGames={currentSet.a}
+          opponentGames={currentSet.b}
+          playerPoints={gamePoints.a}
+          opponentPoints={gamePoints.b}
+          server={currentServer}
+          isTiebreak={playingTiebreak}
+        />
+      </div>
 
 
-        <div className="live-col live-col-left">
+      <div className="lm-arena">
 
-          <section className="match-details-card">
+        {/* LEFT -- the tracked player */}
+        <Identity
+          side="player"
+          name={playerAName}
+          age={playerA?.age}
+          photo={playerA?.photo}
+          form={playerForm}
+        />
 
-            <h3>
-              Match details
-            </h3>
+        {/* CENTRE -- VS strip + the point controls */}
+        <div className="lm-mid">
 
+          <div className="lm-vs-row">
+            <span className="lm-vs-rule" />
+            <span className="lm-vs">VS</span>
+            <span className="lm-vs-rule" />
+          </div>
 
-            <dl className="detail-list">
-
-              <div className="detail-row">
-
-                <dt>
-                  Players
-                </dt>
-
-                <dd>
-                  {playerAName}
-                  {" vs "}
-                  {opponentName}
-                </dd>
-
-              </div>
-
-
-              <div className="detail-row">
-
-                <dt>
-                  Format
-                </dt>
-
-                <dd>
-                  {
-                    match.format ??
-                    "Singles"
-                  }
-                </dd>
-
-              </div>
-
-
-              <div className="detail-row">
-
-                <dt>
-                  Surface
-                </dt>
-
-                <dd>
-                  {match.surface} Court
-                </dd>
-
-              </div>
-
-
-              <div className="detail-row">
-
-                <dt>
-                  Match length
-                </dt>
-
-                <dd>
-                  Best of {
-                    match.bestOf ??
-                    3
-                  }
-                </dd>
-
-              </div>
-
-
-              {match.location && (
-
-                <div className="detail-row">
-
-                  <dt>
-                    Location
-                  </dt>
-
-                  <dd>
-                    {match.location}
-                  </dd>
-
-                </div>
-
-              )}
-
-
-              {match.playedAt && (
-
-                <div className="detail-row">
-
-                  <dt>
-                    Date
-                  </dt>
-
-                  <dd>
-
-                    {
-                      new Date(
-                        match.playedAt
-                      ).toLocaleString(
-                        [],
-                        {
-                          dateStyle:
-                            "medium",
-
-                          timeStyle:
-                            "short"
-                        }
-                      )
-                    }
-
-                  </dd>
-
-                </div>
-
-              )}
-
-            </dl>
-
-          </section>
-
-
-          <QuickStats
-
-            aces={
-              aces
+          <PointButtons
+            currentServer={currentServer}
+            serveAttempt={serveAttempt}
+            pendingRally={pendingRally}
+            onPendingRally={(outcome) =>
+              setPendingRally(outcome)
             }
-
-            doubleFaults={
-              doubleFaults
-            }
-
-            firstServePercentage={
-              derivedStats
-                .firstServePercentage
-            }
-
-            rallyWinPercentage={
-              derivedStats
-                .rallyWinPercentage
-            }
-
-            averageRallyLength={
-              derivedStats
-                .averageRallyLength
-            }
-
+            onFault={handleFault}
+            onPointRecorded={handlePointRecorded}
           />
 
         </div>
 
-
-        <div className="live-col live-col-right">
-
-          <ScoreBoard
-
-            setNumber={
-              Math.max(
-                1,
-                match.state.sets.length
-              )
-            }
-
-            playerName={
-              playerAName
-            }
-
-            opponentName={
-              opponentName
-            }
-
-            playerSets={
-              setsWonA
-            }
-
-            opponentSets={
-              setsWonB
-            }
-
-            playerGames={
-              currentSet.a
-            }
-
-            opponentGames={
-              currentSet.b
-            }
-
-            playerPoints={
-              gamePoints.a
-            }
-
-            opponentPoints={
-              gamePoints.b
-            }
-
-            server={
-              currentServer
-            }
-
-            isTiebreak={
-              playingTiebreak
-            }
-
-          />
-
-
-          <PointEntry
-
-            key={
-              pointLog.length
-            }
-
-            currentServer={
-              currentServer
-            }
-
-            serveAttempt={
-              serveAttempt
-            }
-
-            onFault={
-              handleFault
-            }
-
-            onPointRecorded={
-              handlePointRecorded
-            }
-
-            lastPoint={
-              lastPoint
-            }
-
-            playerName={
-              playerAName
-            }
-
-            opponentName={
-              opponentName
-            }
-
-            onUndo={
-              handleUndo
-            }
-
-            canUndo={
-              history.length > 0
-            }
-
-          />
-
-        </div>
+        {/* RIGHT -- the opponent */}
+        <Identity
+          side="opponent"
+          name={opponentName}
+          age={opponentPlayer?.age}
+          photo={opponentPlayer?.photo}
+          form={opponentForm}
+        />
 
       </div>
 
 
-      <MatchControls
+      <footer className="lm-lastbar">
 
-        onCancelMatch={
-          handleCancelMatch
-        }
+        <span className="lm-last-text">
+          <strong>Last point:</strong>{" "}
+          {lastPoint
+            ? describeLastPoint(
+                lastPoint,
+                playerAName,
+                opponentName
+              )
+            : "No point recorded yet"}
+        </span>
 
-        onEndMatch={
-          handleEndMatch
-        }
+        <button
+          type="button"
+          className="undo-button"
+          onClick={handleUndo}
+          disabled={history.length === 0}
+        >
+          ↶ Undo
+        </button>
 
-      />
+      </footer>
 
     </div>
 
