@@ -17,7 +17,6 @@ import MatchControls from "../../Components/liveMatch/MatchControls";
 
 import { useData } from "../../context/DataContext";
 
-import { FormResultChip } from "../../Components/common/FormResultChip";
 import { GenderIcon } from "../../Components/common/GenderIcon";
 
 import {
@@ -125,8 +124,8 @@ type FormResult = "W" | "L";
 
 
 // The player / opponent card flanking the point buttons: circular avatar,
-// name, age, gender and a recent-form strip. `side` sets the accent edge
-// (purple for the tracked player, clay for the opponent).
+// name, age and a recent-form strip. `side` sets the accent edge (purple for
+// the tracked player, clay for the opponent).
 const Identity = ({
   name,
   age,
@@ -153,7 +152,7 @@ const Identity = ({
       <div className="lm-id-name">{name}</div>
       <div className="lm-id-meta">
         <span>{typeof age === "number" ? `Age ${age}` : "Age —"}</span>
-        <GenderIcon sex={sex} size={16} />
+        <GenderIcon sex={sex} size={20} />
       </div>
     </div>
 
@@ -163,11 +162,12 @@ const Identity = ({
         ? (
             <div className="lm-id-form">
               {form.map((result, index) => (
-                <FormResultChip
+                <span
                   key={index}
-                  result={result}
-                  size={28}
-                />
+                  className={`lm-form-pip ${result === "W" ? "win" : "loss"}`}
+                >
+                  {result}
+                </span>
               ))}
             </div>
           )
@@ -2602,14 +2602,8 @@ const LiveMatchPage = () => {
         >
           ↶ Undo
         </button>
-
       </footer>
-
     </div>
-
   );
-
 };
-
-
 export default LiveMatchPage;

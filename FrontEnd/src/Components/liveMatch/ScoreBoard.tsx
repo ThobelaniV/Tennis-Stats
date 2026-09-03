@@ -209,6 +209,18 @@ const ScoreBoard = ({
               {row.points}
             </span>
 
+            {row.serving && (
+              <span className="sb-rally-track" aria-hidden="true">
+                <svg
+                  className="sb-rally-ball"
+                  viewBox="0 0 24 24"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M3 7c4.5 1.6 7.2 5 8.4 12.6M21 17c-4.5-1.6-7.2-5-8.4-12.6" />
+                </svg>
+              </span>
+            )}
+
           </div>
 
         ))}
