@@ -1,3 +1,5 @@
+import { FormResultChip } from "../common/FormResultChip";
+
 export type FormResult = {
   id: string;
   won: boolean;
@@ -25,13 +27,13 @@ const FormGuide = ({ results }: FormGuideProps) => {
       ) : (
         <div className="form-strip">
           {results.map((result) => (
-            <div
+            <span
               key={result.id}
-              className={`form-badge ${result.won ? "form-win" : "form-loss"}`}
+              className="form-badge"
               title={`${result.won ? "Win" : "Loss"} vs ${result.opponent} · ${result.score} · ${result.date}`}
             >
-              {result.won ? "W" : "L"}
-            </div>
+              <FormResultChip result={result.won ? "W" : "L"} size={28} />
+            </span>
           ))}
         </div>
       )}

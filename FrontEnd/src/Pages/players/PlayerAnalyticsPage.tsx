@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { Card } from '../../Components/dashboard/Card'
 import { StatTile } from '../../Components/dashboard/StatTile'
 import { EditableNote } from '../../Components/common/EditableNote'
+import { FormResultChip } from '../../Components/common/FormResultChip'
+import { GenderIcon } from '../../Components/common/GenderIcon'
 import PerformanceRadar from '../../Components/analytics/PerformanceRadar'
 import { useData } from '../../context/DataContext'
 import { computePlayerStats } from '../../utils/playerStats'
@@ -119,12 +121,26 @@ export function PlayerAnalyticsPage() {
     { label: 'Games Won %', value: gamesWonPercentage },
   ]
 
-  const attributes = [
-    player.age ? { label: 'Age', value: String(player.age) } : null,
-    player.height ? { label: 'Height', value: `${player.height} cm` } : null,
-    player.handedness ? { label: 'Handedness', value: player.handedness } : null,
-    player.sex ? { label: 'Sex', value: player.sex } : null,
-  ].filter((a): a is { label: string; value: string } => a !== null)
+  type Attr = { label: string; value: ReactNode }
+
+  const attributes = (
+    [
+      player.age ? { label: 'Age', value: String(player.age) } : null,
+      player.height ? { label: 'Height', value: `${player.height} cm` } : null,
+      player.handedness ? { label: 'Handedness', value: player.handedness } : null,
+      player.sex
+        ? {
+            label: 'Sex',
+            value: (
+              <span className="player-attr-gender">
+                <GenderIcon sex={player.sex} size={16} />
+                {player.sex}
+              </span>
+            ),
+          }
+        : null,
+    ] as (Attr | null)[]
+  ).filter((a): a is Attr => a !== null)
 
   return (
     <div className="page">
@@ -185,12 +201,7 @@ export function PlayerAnalyticsPage() {
           {form.results.length > 0 ? (
             <div className="player-form-strip" aria-label="Recent results, oldest to most recent">
               {form.results.map((won, i) => (
-                <span
-                  key={i}
-                  className={`player-form-pill ${won ? 'player-form-pill--w' : 'player-form-pill--l'}`}
-                >
-                  {won ? 'W' : 'L'}
-                </span>
+                <FormResultChip key={i} result={won ? "W" : "L"} size={32} />
               ))}
             </div>
           ) : (

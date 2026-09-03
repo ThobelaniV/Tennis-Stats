@@ -173,16 +173,10 @@ const ScoreBoard = ({
               >
 
                 {row.serving && (
-                  <svg
-                    viewBox="0 0 12 12"
-                    width="12"
-                    height="12"
-                  >
-                    <path
-                      d="M2 1l8 5-8 5z"
-                      fill="currentColor"
-                    />
-                  </svg>
+                  <img
+                    src="/server.png"
+                    alt=""
+                  />
                 )}
 
               </span>

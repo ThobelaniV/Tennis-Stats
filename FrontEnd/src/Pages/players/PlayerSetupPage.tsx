@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom'
 
 import { Card } from '../../Components/dashboard/Card'
 import { PlayersIcon, TrashIcon } from '../../Components/dashboard/icons'
+import { GenderIcon } from '../../Components/common/GenderIcon'
 
 import {
   createPlayer,
@@ -470,9 +471,10 @@ export function PlayerSetupPage() {
 
 
                 <div>
-                  <strong>
+                  <strong className="roster-name">
                     {player.first_name}{' '}
                     {player.last_name}
+                    <GenderIcon sex={player.sex} size={15} />
                   </strong>
 
                   <div>

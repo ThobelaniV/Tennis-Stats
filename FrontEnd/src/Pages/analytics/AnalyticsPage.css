@@ -163,22 +163,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 700;
   cursor: default;
-}
-
-.form-win {
-  background: #c1ec75;
-  color: #17200d;
-}
-
-.form-loss {
-  background: #f0d3e4;
-  color: #a32222;
 }
 
 .momentum-wrap {
