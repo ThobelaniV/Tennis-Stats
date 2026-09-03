@@ -2,6 +2,12 @@ import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.config.exceptions import (
+    database_exception_handler,
+    unexpected_exception_handler,
+)
 
 from app.routes.players import router as players_router
 from app.routes.matches import router as matches_router
@@ -20,14 +26,6 @@ app = FastAPI(
 
 # ---------------------------------------------------------
 # CORS
-# ---------------------------------------------------------
-# Local development URLs are always allowed.
-#
-# When the frontend is deployed, set FRONTEND_URL in Render
-# to the deployed frontend URL.
-#
-# Example:
-# FRONTEND_URL=https://matchpoint.example.com
 # ---------------------------------------------------------
 
 origins = [
@@ -55,6 +53,21 @@ app.add_middleware(
 
 
 # ---------------------------------------------------------
+# Global Exception Handlers
+# ---------------------------------------------------------
+
+app.add_exception_handler(
+    SQLAlchemyError,
+    database_exception_handler,
+)
+
+app.add_exception_handler(
+    Exception,
+    unexpected_exception_handler,
+)
+
+
+# ---------------------------------------------------------
 # API Routes
 # ---------------------------------------------------------
 
@@ -67,7 +80,7 @@ app.include_router(training_focus_router)
 
 
 # ---------------------------------------------------------
-# Root
+# System Routes
 # ---------------------------------------------------------
 
 @app.get(
@@ -81,10 +94,6 @@ def root():
         "status": "running",
     }
 
-
-# ---------------------------------------------------------
-# Health Check
-# ---------------------------------------------------------
 
 @app.get(
     "/health",
