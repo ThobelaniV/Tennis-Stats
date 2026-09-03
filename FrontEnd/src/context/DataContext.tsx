@@ -11,15 +11,10 @@ import type {
   Handedness,
   Match,
   MatchStatus,
-  NewMatchInput,
-  NewPlayerInput,
   Player,
   PointData,
   Sex,
 } from '../types'
-
-import { loadJSON, saveJSON } from '../utils/storage'
-import { generateId } from '../utils/id'
 
 import {
   getPlayers as getBackendPlayers,
@@ -31,19 +26,19 @@ import {
   type Match as BackendMatch,
 } from '../services/matchService'
 
-const PLAYERS_KEY = 'matchpoint_players'
-const MATCHES_KEY = 'matchpoint_matches'
-
 interface DataContextValue {
   players: Player[]
   matches: Match[]
 
-  addPlayer: (input: NewPlayerInput) => void
+  // True until the first backend load settles (either way).
+  loading: boolean
+  // True when the last backend load failed.
+  error: boolean
+
   removePlayer: (id: string) => void
   getPlayer: (id: string) => Player | undefined
   updatePlayer: (id: string, patch: Partial<Player>) => void
 
-  createMatch: (input: NewMatchInput) => Match
   getMatch: (id: string) => Match | undefined
   updateMatch: (id: string, patch: Partial<Match>) => void
 
@@ -381,31 +376,24 @@ export function DataProvider({
   children: ReactNode
 }) {
   /*
-   * localStorage is still useful as a temporary cache.
-   *
-   * However, PostgreSQL/backend is now the main source of
-   * truth for players and matches.
+   * The FastAPI backend (PostgreSQL) is the only source of truth for
+   * players and matches. Nothing is cached in localStorage anymore --
+   * every render starts from what the API returns.
    */
   const [players, setPlayers] =
-    useState<Player[]>(
-      () =>
-        loadJSON<Player[]>(
-          PLAYERS_KEY,
-          [],
-        ),
-    )
+    useState<Player[]>([])
 
   const [matches, setMatches] =
-    useState<Match[]>(
-      () =>
-        loadJSON<Match[]>(
-          MATCHES_KEY,
-          [],
-        ),
-    )
+    useState<Match[]>([])
+
+  const [loading, setLoading] =
+    useState(true)
+
+  const [error, setError] =
+    useState(false)
 
   /* =======================================================
-     REFRESH DATA FROM BACKEND
+     LOAD / REFRESH FROM BACKEND
      ======================================================= */
 
   const refreshBackendData =
@@ -421,195 +409,28 @@ export function DataProvider({
               getBackendMatches(),
             ])
 
-          /* -------------------------
-             PLAYERS
-             ------------------------- */
-
           setPlayers(
-            (currentPlayers) => {
-              const localById =
-                new Map(
-                  currentPlayers.map(
-                    (player) => [
-                      player.id,
-                      player,
-                    ],
-                  ),
-                )
-
-              const backendMapped =
-                backendPlayers.map(
-                  (
-                    backendPlayer,
-                  ) => {
-                    const mapped =
-                      mapBackendPlayer(
-                        backendPlayer,
-                      )
-
-                    const local =
-                      localById.get(
-                        mapped.id,
-                      )
-
-                    if (!local) {
-                      return mapped
-                    }
-
-                    /*
-                     * Backend fields win.
-                     *
-                     * Local-only fields are preserved.
-                     */
-                    return {
-                      ...local,
-                      ...mapped,
-
-                      suggestedTraining:
-                        local.suggestedTraining,
-
-                      coachNote:
-                        local.coachNote,
-                    }
-                  },
-                )
-
-              /*
-               * Backend is the source of truth for
-               * actual players.
-               *
-               * We intentionally return only backend
-               * players here so deleted backend players
-               * don't remain permanently on Dashboard
-               * because of old localStorage data.
-               */
-              return backendMapped
-            },
+            backendPlayers.map(
+              mapBackendPlayer,
+            ),
           )
-
-          /* -------------------------
-             MATCHES
-             ------------------------- */
 
           setMatches(
-            (currentMatches) => {
-              const localById =
-                new Map(
-                  currentMatches.map(
-                    (match) => [
-                      match.id,
-                      match,
-                    ],
-                  ),
-                )
-
-              const backendMapped =
-                backendMatches.map(
-                  (
-                    backendMatch,
-                  ) => {
-                    const mapped =
-                      mapBackendMatch(
-                        backendMatch,
-                      )
-
-                    const local =
-                      localById.get(
-                        mapped.id,
-                      )
-
-                    if (!local) {
-                      return mapped
-                    }
-
-                    const hasBackendLiveState =
-                      backendMatch.live_state !==
-                        null &&
-                      backendMatch.live_state !==
-                        undefined
-
-                    /*
-                     * Once live_state exists,
-                     * PostgreSQL owns the live
-                     * scoring state.
-                     */
-                    if (
-                      hasBackendLiveState
-                    ) {
-                      return {
-                        ...local,
-                        ...mapped,
-
-                        analytics:
-                          local.analytics,
-
-                        completedAt:
-                          local.completedAt,
-
-                        coachNotes:
-                          local.coachNotes,
-                      }
-                    }
-
-                    /*
-                     * Until live_state exists,
-                     * preserve any local scoring
-                     * information.
-                     */
-                    return {
-                      ...mapped,
-                      ...local,
-
-                      status:
-                        mapped.status,
-
-                      playerAId:
-                        mapped.playerAId,
-
-                      playerBName:
-                        mapped.playerBName,
-
-                      partnerName:
-                        mapped.partnerName,
-
-                      opponentPartnerName:
-                        mapped.opponentPartnerName,
-
-                      surface:
-                        mapped.surface,
-
-                      location:
-                        mapped.location,
-
-                      playedAt:
-                        mapped.playedAt,
-
-                      startTime:
-                        mapped.startTime,
-
-                      format:
-                        mapped.format,
-
-                      bestOf:
-                        mapped.bestOf,
-                    }
-                  },
-                )
-
-              /*
-               * Same rule as players:
-               * backend matches are authoritative.
-               */
-              return backendMapped
-            },
+            backendMatches.map(
+              mapBackendMatch,
+            ),
           )
-        } catch (error) {
+
+          setError(false)
+        } catch (err) {
           console.error(
-            'Failed to refresh backend data:',
-            error,
+            'Failed to load data from the backend:',
+            err,
           )
 
-          throw error
+          setError(true)
+
+          throw err
         }
       },
       [],
@@ -620,56 +441,22 @@ export function DataProvider({
      ======================================================= */
 
   useEffect(() => {
-    refreshBackendData().catch(
-      () => {
-        /*
-         * If the API is temporarily unavailable,
-         * keep cached localStorage data so the UI
-         * does not completely break.
-         */
-      },
-    )
+    refreshBackendData()
+      .catch(() => {
+        /* error flag is set inside refreshBackendData */
+      })
+      .finally(() => {
+        setLoading(false)
+      })
   }, [refreshBackendData])
 
   /* =======================================================
-     CACHE CURRENT DATA
+     PLAYER HELPERS
+
+     These are optimistic, in-memory updates. The durable
+     write happens through the relevant service call at the
+     call site; the next refreshBackendData() reconciles.
      ======================================================= */
-
-  useEffect(() => {
-    saveJSON(
-      PLAYERS_KEY,
-      players,
-    )
-  }, [players])
-
-  useEffect(() => {
-    saveJSON(
-      MATCHES_KEY,
-      matches,
-    )
-  }, [matches])
-
-  /* =======================================================
-     LOCAL PLAYER HELPERS
-     ======================================================= */
-
-  const addPlayer = (
-    input: NewPlayerInput,
-  ) => {
-    setPlayers(
-      (prev) => [
-        ...prev,
-        {
-          id: generateId(),
-
-          createdAt:
-            new Date().toISOString(),
-
-          ...input,
-        },
-      ],
-    )
-  }
 
   const removePlayer = (
     id: string,
@@ -721,54 +508,8 @@ export function DataProvider({
   }
 
   /* =======================================================
-     LOCAL MATCH HELPERS
+     MATCH HELPERS
      ======================================================= */
-
-  const createMatch = (
-    input: NewMatchInput,
-  ): Match => {
-    const match: Match = {
-      id: generateId(),
-
-      createdAt:
-        new Date().toISOString(),
-
-      status: 'upcoming',
-
-      state: {
-        sets: [],
-      },
-
-      gamePoints: {
-        a: 0,
-        b: 0,
-      },
-
-      currentServer: 'A',
-
-      serverPointsThisTurn: 0,
-
-      serveAttempt: 1,
-
-      stats: {
-        aces: 0,
-        doubleFaults: 0,
-      },
-
-      pointLog: [],
-
-      ...input,
-    }
-
-    setMatches(
-      (prev) => [
-        ...prev,
-        match,
-      ],
-    )
-
-    return match
-  }
 
   const getMatch = (
     id: string,
@@ -797,15 +538,12 @@ export function DataProvider({
   }
 
   /* =======================================================
-     TEAMMATE UPSERT FUNCTIONS
-     ======================================================= */
+     UPSERT HELPERS
 
-  /*
-   * Keep these.
-   *
-   * Your teammate's pages may rely on them when they fetch
-   * an individual player/match directly from the API.
-   */
+     Used when a page has fetched a single player/match
+     straight from the API and wants to seed it into the
+     shared store before the next full refresh.
+     ======================================================= */
 
   const upsertMatch =
     useCallback(
@@ -869,12 +607,13 @@ export function DataProvider({
         players,
         matches,
 
-        addPlayer,
+        loading,
+        error,
+
         removePlayer,
         getPlayer,
         updatePlayer,
 
-        createMatch,
         getMatch,
         updateMatch,
 

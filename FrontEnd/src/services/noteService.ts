@@ -19,10 +19,12 @@ export interface CreateCoachNoteData {
 }
 
 
-export interface UpdateCoachNoteData {
-  note?: string;
-  category?: string | null;
-}
+/*
+ * The backend's PUT /notes/{id} binds the full CoachNoteCreate schema
+ * (player_id + note required), not a partial, so an update has to resend
+ * the whole note.
+ */
+export type UpdateCoachNoteData = CreateCoachNoteData;
 
 
 export async function getPlayerNotes(

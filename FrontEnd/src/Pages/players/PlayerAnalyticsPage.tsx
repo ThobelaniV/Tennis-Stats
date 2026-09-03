@@ -15,12 +15,31 @@ import { formatMatchScore } from '../../utils/tennisScoring'
 import { adaptBackendMatch, adaptBackendPlayer } from '../../utils/backendMatch'
 import { getPlayer as getPlayerApi } from '../../services/playerService'
 import { getMatches as getMatchesApi } from '../../services/matchService'
+import {
+  getPlayerNotes,
+  createNote,
+  updateNote,
+  deleteNote,
+  type CoachNote,
+} from '../../services/noteService'
+import {
+  getPlayerTrainingFocus,
+  createTrainingFocus,
+  updateTrainingFocus,
+  deleteTrainingFocus,
+  type TrainingFocusItem,
+} from '../../services/trainingFocusService'
 import { MedalIcon, NotesIcon, PulseIcon, RacketIcon, TrophyIcon } from '../../Components/dashboard/icons'
 import './PlayerAnalyticsPage.css'
 
+// Markers so the single player-level "Suggested training" / "Coach note" rows
+// stay identifiable if per-match / list features are added later.
+const TRAINING_TITLE = 'Suggested training'
+const COACH_NOTE_CATEGORY = 'general'
+
 export function PlayerAnalyticsPage() {
   const { playerId } = useParams<{ playerId: string }>()
-  const { players, matches, getPlayer, updatePlayer, upsertPlayer, upsertMatch } = useData()
+  const { players, matches, getPlayer, upsertPlayer, upsertMatch } = useData()
   const player = playerId ? getPlayer(playerId) : undefined
 
   // The roster page talks to the FastAPI backend, so a player opened from there
@@ -60,6 +79,38 @@ export function PlayerAnalyticsPage() {
     })()
   }, [playerId, player, upsertPlayer, upsertMatch])
 
+  // Player-level coaching content now lives on the backend (coach_notes /
+  // training_focus), not on the player record.
+  const [coachNoteRow, setCoachNoteRow] = useState<CoachNote | null>(null)
+  const [trainingRow, setTrainingRow] = useState<TrainingFocusItem | null>(null)
+
+  useEffect(() => {
+    if (!playerId) return
+    let cancelled = false
+
+    ;(async () => {
+      try {
+        const [notes, focus] = await Promise.all([
+          getPlayerNotes(Number(playerId)),
+          getPlayerTrainingFocus(Number(playerId)),
+        ])
+        if (cancelled) return
+        setCoachNoteRow(
+          notes.find((n) => n.match_id === null && n.category === COACH_NOTE_CATEGORY) ?? null,
+        )
+        setTrainingRow(
+          focus.find((f) => f.match_id === null && f.title === TRAINING_TITLE) ?? null,
+        )
+      } catch (err) {
+        console.error('Failed to load player notes:', err)
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [playerId])
+
   if (!player) {
     if (hydrationFailed || !playerId) {
       return <Navigate to="/players" replace />
@@ -70,6 +121,59 @@ export function PlayerAnalyticsPage() {
         <p className="empty-state">Loading player...</p>
       </div>
     )
+  }
+
+  const saveTraining = async (value: string) => {
+    const text = value.trim()
+    try {
+      if (!text) {
+        if (trainingRow) {
+          await deleteTrainingFocus(trainingRow.id)
+          setTrainingRow(null)
+        }
+        return
+      }
+      if (trainingRow) {
+        setTrainingRow(await updateTrainingFocus(trainingRow.id, { description: text }))
+      } else {
+        setTrainingRow(
+          await createTrainingFocus({
+            player_id: Number(player.id),
+            title: TRAINING_TITLE,
+            description: text,
+          }),
+        )
+      }
+    } catch (err) {
+      console.error('Failed to save training focus:', err)
+      alert('Could not save the training note. Please try again.')
+    }
+  }
+
+  const saveCoachNote = async (value: string) => {
+    const text = value.trim()
+    try {
+      if (!text) {
+        if (coachNoteRow) {
+          await deleteNote(coachNoteRow.id)
+          setCoachNoteRow(null)
+        }
+        return
+      }
+      const body = {
+        player_id: Number(player.id),
+        note: text,
+        category: COACH_NOTE_CATEGORY,
+      }
+      if (coachNoteRow) {
+        setCoachNoteRow(await updateNote(coachNoteRow.id, body))
+      } else {
+        setCoachNoteRow(await createNote(body))
+      }
+    } catch (err) {
+      console.error('Failed to save coach note:', err)
+      alert('Could not save the coach note. Please try again.')
+    }
   }
 
   // Reuse the same win/loss computation the Dashboard leaderboard uses, then pick
@@ -300,18 +404,18 @@ export function PlayerAnalyticsPage() {
       <EditableNote
         title="Suggested training"
         icon={RacketIcon}
-        value={player.suggestedTraining ?? ''}
+        value={trainingRow?.description ?? ''}
         placeholder="No training notes yet. Click Edit to add some."
         bulleted
-        onSave={(value) => updatePlayer(player.id, { suggestedTraining: value || undefined })}
+        onSave={saveTraining}
       />
 
       <EditableNote
         title="Coach note"
         icon={NotesIcon}
-        value={player.coachNote ?? ''}
+        value={coachNoteRow?.note ?? ''}
         placeholder="No notes yet. Click Edit to add one."
-        onSave={(value) => updatePlayer(player.id, { coachNote: value || undefined })}
+        onSave={saveCoachNote}
       />
     </div>
   )
