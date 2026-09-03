@@ -1,0 +1,43 @@
+.form-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border-radius: 7px;
+  font-weight: 800;
+  line-height: 1;
+  overflow: visible;
+}
+
+/* Loss: a plain red chip with an "L". */
+.form-chip--loss {
+  background: var(--color-danger, #a32222);
+  color: #fff;
+}
+
+.form-chip--loss .form-chip-label {
+  font-size: 0.46em;
+}
+
+/* Win: the gold crown, with the "W" sitting in the crown's base band. */
+.form-chip--win .form-chip-crown {
+  position: absolute;
+  left: 50%;
+  bottom: -4%;
+  width: 116%;
+  height: auto;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.form-chip--win .form-chip-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6%;
+  text-align: center;
+  font-size: 0.34em;
+  letter-spacing: 0.01em;
+  color: #4a3006;
+}

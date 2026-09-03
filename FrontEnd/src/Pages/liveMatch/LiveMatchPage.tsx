@@ -17,6 +17,9 @@ import MatchControls from "../../Components/liveMatch/MatchControls";
 
 import { useData } from "../../context/DataContext";
 
+import { FormResultChip } from "../../Components/common/FormResultChip";
+import { GenderIcon } from "../../Components/common/GenderIcon";
+
 import {
   teamAName,
   teamBName
@@ -122,17 +125,19 @@ type FormResult = "W" | "L";
 
 
 // The player / opponent card flanking the point buttons: circular avatar,
-// name, age and a recent-form strip. `side` sets the accent edge (purple for
-// the tracked player, clay for the opponent).
+// name, age, gender and a recent-form strip. `side` sets the accent edge
+// (purple for the tracked player, clay for the opponent).
 const Identity = ({
   name,
   age,
+  sex,
   photo,
   form,
   side
 }: {
   name: string;
   age?: number;
+  sex?: string;
   photo?: string;
   form: FormResult[];
   side: "player" | "opponent";
@@ -147,7 +152,8 @@ const Identity = ({
     <div>
       <div className="lm-id-name">{name}</div>
       <div className="lm-id-meta">
-        {typeof age === "number" ? `Age ${age}` : "Age —"}
+        <span>{typeof age === "number" ? `Age ${age}` : "Age —"}</span>
+        <GenderIcon sex={sex} size={16} />
       </div>
     </div>
 
@@ -157,12 +163,11 @@ const Identity = ({
         ? (
             <div className="lm-id-form">
               {form.map((result, index) => (
-                <span
+                <FormResultChip
                   key={index}
-                  className={`lm-form-pip ${result === "W" ? "win" : "loss"}`}
-                >
-                  {result}
-                </span>
+                  result={result}
+                  size={28}
+                />
               ))}
             </div>
           )
@@ -2536,6 +2541,7 @@ const LiveMatchPage = () => {
           side="player"
           name={playerAName}
           age={playerA?.age}
+          sex={playerA?.sex}
           photo={playerA?.photo}
           form={playerForm}
         />
@@ -2567,6 +2573,7 @@ const LiveMatchPage = () => {
           side="opponent"
           name={opponentName}
           age={opponentPlayer?.age}
+          sex={opponentPlayer?.sex}
           photo={opponentPlayer?.photo}
           form={opponentForm}
         />

@@ -145,29 +145,15 @@
 .player-form-strip {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   margin-top: auto;
 }
 
-.player-form-pill {
+.player-attr-gender {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.player-form-pill--w {
-  background: var(--color-success-soft);
-  color: #17200d;
-}
-
-.player-form-pill--l {
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
+  gap: 6px;
 }
 
 @media (max-width: 900px) {

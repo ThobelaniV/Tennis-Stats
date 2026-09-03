@@ -55,6 +55,12 @@
   color: var(--color-accent);
 }
 
+.roster-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
 /* Modern, low-key delete control: pill outline that only turns red on hover. */
 .player-delete-btn {
   display: inline-flex;
