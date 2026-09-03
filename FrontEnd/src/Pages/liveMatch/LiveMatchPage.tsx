@@ -43,6 +43,10 @@ import {
   updateMatch as updateMatchApi
 } from "../../services/matchService";
 
+import type {
+  LiveState
+} from "../../services/matchService";
+
 import {
   getPlayer as getPlayerApi
 } from "../../services/playerService";
@@ -76,6 +80,8 @@ const zeroGame: GamePoints = {
 
 
 interface Snapshot {
+  backendPointId: number;
+
   gamePoints: GamePoints;
 
   matchState:
@@ -97,6 +103,28 @@ interface Snapshot {
   serveAttempt:
     1 | 2;
 }
+
+
+const buildLiveState = (
+  state: Snapshot["matchState"],
+  gamePoints: GamePoints,
+  aces: number,
+  doubleFaults: number,
+  pointLog: PointData[],
+  currentServer: Side,
+  serverPointsThisTurn: 0 | 1,
+  serveAttempt: 1 | 2
+): LiveState => ({
+  sets: state.sets,
+  winner: state.winner ?? null,
+  game_points: gamePoints,
+  current_server: currentServer,
+  server_points_this_turn: serverPointsThisTurn,
+  serve_attempt: serveAttempt,
+  aces,
+  double_faults: doubleFaults,
+  point_log: pointLog
+});
 
 
 const LiveMatchPage = () => {
@@ -178,11 +206,64 @@ const LiveMatchPage = () => {
           )
         );
 
-        upsertMatch(
+        const adaptedMatch =
           adaptBackendMatch(
             backendMatch
-          )
-        );
+          );
+
+        const liveState =
+          backendMatch.live_state;
+
+        upsertMatch({
+          ...adaptedMatch,
+
+          ...(liveState
+            ? {
+                state: {
+                  sets:
+                    liveState.sets ??
+                    adaptedMatch.state.sets,
+
+                  winner:
+                    liveState.winner ??
+                    undefined
+                },
+
+                gamePoints:
+                  liveState.game_points ??
+                  adaptedMatch.gamePoints,
+
+                currentServer:
+                  liveState.current_server ??
+                  adaptedMatch.currentServer,
+
+                serverPointsThisTurn:
+                  liveState.server_points_this_turn ??
+                  adaptedMatch.serverPointsThisTurn,
+
+                serveAttempt:
+                  liveState.serve_attempt ??
+                  adaptedMatch.serveAttempt,
+
+                stats: {
+                  aces:
+                    liveState.aces ??
+                    adaptedMatch.stats?.aces ??
+                    0,
+
+                  doubleFaults:
+                    liveState.double_faults ??
+                    adaptedMatch.stats?.doubleFaults ??
+                    0
+                },
+
+                pointLog:
+                  liveState.point_log ??
+                  adaptedMatch.pointLog ??
+                  []
+              }
+            : {})
+        });
 
       } catch (error) {
 
@@ -211,7 +292,9 @@ const LiveMatchPage = () => {
     setGamePoints
   ] =
     useState<GamePoints>(
-      zeroGame
+      () =>
+        match?.gamePoints ??
+        zeroGame
     );
 
 
@@ -310,6 +393,69 @@ const LiveMatchPage = () => {
           ?.serveAttempt ??
         1
     );
+
+
+  /*
+   * A match can arrive asynchronously from the backend. Restore the local
+   * scoring controls once per match after DataContext has been hydrated.
+   */
+  const restoredFor =
+    useRef<string | null>(null);
+
+
+  useEffect(() => {
+
+    if (!match || restoredFor.current === match.id) {
+      return;
+    }
+
+    restoredFor.current = match.id;
+
+    setGamePoints(
+      match.gamePoints ??
+      zeroGame
+    );
+
+    setAces(
+      match.stats?.aces ??
+      0
+    );
+
+    setDoubleFaults(
+      match.stats?.doubleFaults ??
+      0
+    );
+
+    setPointLog(
+      match.pointLog ??
+      []
+    );
+
+    setLastPoint(
+      match.pointLog?.[
+        match.pointLog.length - 1
+      ] ??
+      null
+    );
+
+    setCurrentServer(
+      match.currentServer ??
+      "A"
+    );
+
+    setServerPointsThisTurn(
+      match.serverPointsThisTurn ??
+      0
+    );
+
+    setServeAttempt(
+      match.serveAttempt ??
+      1
+    );
+
+    setHistory([]);
+
+  }, [match]);
 
 
   const derivedStats =
@@ -420,17 +566,23 @@ const LiveMatchPage = () => {
       }
 
 
+      let createdBackendPoint:
+        Awaited<
+          ReturnType<typeof createPoint>
+        >;
+
       try {
 
-        await createPoint(
-          Number(
-            match.id
-          ),
-          toCreatePointData(
-            point,
-            serveAttempt
-          )
-        );
+        createdBackendPoint =
+          await createPoint(
+            Number(
+              match.id
+            ),
+            toCreatePointData(
+              point,
+              serveAttempt
+            )
+          );
 
       } catch (error) {
 
@@ -448,36 +600,27 @@ const LiveMatchPage = () => {
       }
 
 
-      setHistory(
-        history => [
-          ...history,
-          {
+      const snapshot: Snapshot = {
+        backendPointId:
+          createdBackendPoint.id,
 
-            gamePoints,
+        gamePoints,
 
-            matchState:
-              match.state,
+        matchState:
+          match.state,
 
-            aces,
+        aces,
 
-            doubleFaults,
+        doubleFaults,
 
-            pointLog,
+        pointLog,
 
-            currentServer,
+        currentServer,
 
-            serverPointsThisTurn,
+        serverPointsThisTurn,
 
-            serveAttempt
-
-          }
-        ]
-      );
-
-
-      setLastPoint(
-        point
-      );
+        serveAttempt
+      };
 
 
       const servedByMe =
@@ -511,29 +654,12 @@ const LiveMatchPage = () => {
       ];
 
 
-      setAces(
-        newAces
-      );
-
-
-      setDoubleFaults(
-        newDoubleFaults
-      );
-
-
-      setPointLog(
-        newPointLog
-      );
-
-
       const stats = {
-
         aces:
           newAces,
 
         doubleFaults:
           newDoubleFaults
-
       };
 
 
@@ -560,32 +686,14 @@ const LiveMatchPage = () => {
               : "A";
 
 
-      setServerPointsThisTurn(
-        newServerPointsThisTurn
-      );
-
-
-      setCurrentServer(
-        newCurrentServer
-      );
-
-
       /*
-       * A point is over, so the next one starts fresh on the first
-       * serve. Only a fault inside a point moves it to the second
-       * serve (see handleFault).
+       * A completed point always resets the next point to first serve.
        */
       const newServeAttempt:
         1 | 2 = 1;
 
 
-      setServeAttempt(
-        newServeAttempt
-      );
-
-
       const serverPatch = {
-
         currentServer:
           newCurrentServer,
 
@@ -594,7 +702,6 @@ const LiveMatchPage = () => {
 
         serveAttempt:
           newServeAttempt
-
       };
 
 
@@ -637,14 +744,104 @@ const LiveMatchPage = () => {
 
       if (!gameWinner) {
 
+        const liveState =
+          buildLiveState(
+            match.state,
+            updated,
+            newAces,
+            newDoubleFaults,
+            newPointLog,
+            newCurrentServer,
+            newServerPointsThisTurn,
+            newServeAttempt
+          );
+
+        try {
+
+          await updateMatchApi(
+            Number(
+              match.id
+            ),
+            {
+              status:
+                "LIVE",
+
+              live_state:
+                liveState
+            }
+          );
+
+        } catch (error) {
+
+          console.error(
+            "Failed to persist live score:",
+            error
+          );
+
+          try {
+            await deletePoint(
+              createdBackendPoint.id
+            );
+          } catch (rollbackError) {
+            console.error(
+              "Failed to roll back point after live-state failure:",
+              rollbackError
+            );
+          }
+
+          alert(
+            "Could not save the live score. The point was not applied."
+          );
+
+          return;
+
+        }
+
+
+        setHistory(
+          history => [
+            ...history,
+            snapshot
+          ]
+        );
+
+        setLastPoint(
+          point
+        );
+
+        setAces(
+          newAces
+        );
+
+        setDoubleFaults(
+          newDoubleFaults
+        );
+
+        setPointLog(
+          newPointLog
+        );
+
+        setServerPointsThisTurn(
+          newServerPointsThisTurn
+        );
+
+        setCurrentServer(
+          newCurrentServer
+        );
+
+        setServeAttempt(
+          newServeAttempt
+        );
+
         setGamePoints(
           updated
         );
 
-
         updateMatch(
           match.id,
           {
+            gamePoints:
+              updated,
 
             stats,
 
@@ -652,19 +849,12 @@ const LiveMatchPage = () => {
               newPointLog,
 
             ...serverPatch
-
           }
         );
-
 
         return;
 
       }
-
-
-      setGamePoints(
-        zeroGame
-      );
 
 
       const {
@@ -679,11 +869,110 @@ const LiveMatchPage = () => {
         );
 
 
+      const liveState =
+        buildLiveState(
+          state,
+          zeroGame,
+          newAces,
+          newDoubleFaults,
+          newPointLog,
+          newCurrentServer,
+          newServerPointsThisTurn,
+          newServeAttempt
+        );
+
+
+      try {
+
+        await updateMatchApi(
+          Number(
+            match.id
+          ),
+          {
+            status:
+              matchWinner
+                ? "COMPLETED"
+                : "LIVE",
+
+            live_state:
+              liveState
+          }
+        );
+
+      } catch (error) {
+
+        console.error(
+          "Failed to persist game/set state:",
+          error
+        );
+
+        try {
+          await deletePoint(
+            createdBackendPoint.id
+          );
+        } catch (rollbackError) {
+          console.error(
+            "Failed to roll back point after game-state failure:",
+            rollbackError
+          );
+        }
+
+        alert(
+          "Could not save the updated game/set score. The point was not applied."
+        );
+
+        return;
+
+      }
+
+
+      setHistory(
+        history => [
+          ...history,
+          snapshot
+        ]
+      );
+
+      setLastPoint(
+        point
+      );
+
+      setAces(
+        newAces
+      );
+
+      setDoubleFaults(
+        newDoubleFaults
+      );
+
+      setPointLog(
+        newPointLog
+      );
+
+      setServerPointsThisTurn(
+        newServerPointsThisTurn
+      );
+
+      setCurrentServer(
+        newCurrentServer
+      );
+
+      setServeAttempt(
+        newServeAttempt
+      );
+
+      setGamePoints(
+        zeroGame
+      );
+
+
       updateMatch(
         match.id,
         {
-
           state,
+
+          gamePoints:
+            zeroGame,
 
           stats,
 
@@ -694,55 +983,19 @@ const LiveMatchPage = () => {
 
           ...(matchWinner
             ? {
-
                 status:
-                  "completed",
+                  "completed" as const,
 
                 completedAt:
                   new Date()
                     .toISOString()
-
               }
             : {})
-
         }
       );
 
 
-      /*
-       * If tennis scoring says
-       * the match has been won,
-       * update backend status too.
-       */
       if (matchWinner) {
-
-        try {
-
-          await updateMatchApi(
-            Number(
-              match.id
-            ),
-            {
-              status:
-                "COMPLETED"
-            }
-          );
-
-        } catch (error) {
-
-          console.error(
-            "Failed to complete match in database:",
-            error
-          );
-
-          alert(
-            "The score was completed locally, but the backend could not be updated."
-          );
-
-          return;
-
-        }
-
 
         navigate(
           `/analytics/${match.id}`,
@@ -758,10 +1011,54 @@ const LiveMatchPage = () => {
 
 
   const handleFault =
-    () => {
+    async () => {
 
-      if (isComplete) {
+      if (isComplete || serveAttempt === 2) {
         return;
+      }
+
+
+      const liveState =
+        buildLiveState(
+          match.state,
+          gamePoints,
+          aces,
+          doubleFaults,
+          pointLog,
+          currentServer,
+          serverPointsThisTurn,
+          2
+        );
+
+
+      try {
+
+        await updateMatchApi(
+          Number(
+            match.id
+          ),
+          {
+            status:
+              "LIVE",
+
+            live_state:
+              liveState
+          }
+        );
+
+      } catch (error) {
+
+        console.error(
+          "Failed to persist second-serve state:",
+          error
+        );
+
+        alert(
+          "Could not save the serve state. Please try again."
+        );
+
+        return;
+
       }
 
 
@@ -773,10 +1070,8 @@ const LiveMatchPage = () => {
       updateMatch(
         match.id,
         {
-
           serveAttempt:
             2
-
         }
       );
 
@@ -784,14 +1079,11 @@ const LiveMatchPage = () => {
 
 
   /*
-   * Undo currently restores
-   * frontend state only.
-   *
-   * Backend point deletion
-   * will be connected next.
+   * Undo removes the exact backend point and restores the snapshot that
+   * existed immediately before that point was recorded.
    */
   const handleUndo =
-    () => {
+    async () => {
 
       const last =
         history[
@@ -802,6 +1094,100 @@ const LiveMatchPage = () => {
 
       if (!last) {
         return;
+      }
+
+
+      const restoredLiveState =
+        buildLiveState(
+          last.matchState,
+          last.gamePoints,
+          last.aces,
+          last.doubleFaults,
+          last.pointLog,
+          last.currentServer,
+          last.serverPointsThisTurn,
+          last.serveAttempt
+        );
+
+
+      const currentLiveState =
+        buildLiveState(
+          match.state,
+          gamePoints,
+          aces,
+          doubleFaults,
+          pointLog,
+          currentServer,
+          serverPointsThisTurn,
+          serveAttempt
+        );
+
+
+      try {
+
+        /*
+         * Restore scoring first. If deleting the point fails we try to put
+         * the current live state back so the two backend records stay aligned.
+         */
+        await updateMatchApi(
+          Number(
+            match.id
+          ),
+          {
+            status:
+              "LIVE",
+
+            live_state:
+              restoredLiveState
+          }
+        );
+
+
+        try {
+
+          await deletePoint(
+            last.backendPointId
+          );
+
+        } catch (deleteError) {
+
+          try {
+            await updateMatchApi(
+              Number(
+                match.id
+              ),
+              {
+                status:
+                  "LIVE",
+
+                live_state:
+                  currentLiveState
+              }
+            );
+          } catch (rollbackError) {
+            console.error(
+              "Failed to roll back live state after Undo failure:",
+              rollbackError
+            );
+          }
+
+          throw deleteError;
+
+        }
+
+      } catch (error) {
+
+        console.error(
+          "Failed to undo point:",
+          error
+        );
+
+        alert(
+          "Could not undo the point. Please try again."
+        );
+
+        return;
+
       }
 
 
@@ -840,8 +1226,7 @@ const LiveMatchPage = () => {
 
 
       setServerPointsThisTurn(
-        last
-          .serverPointsThisTurn
+        last.serverPointsThisTurn
       );
 
 
@@ -862,9 +1247,11 @@ const LiveMatchPage = () => {
       updateMatch(
         match.id,
         {
-
           state:
             last.matchState,
+
+          gamePoints:
+            last.gamePoints,
 
           status:
             "in_progress",
@@ -873,14 +1260,11 @@ const LiveMatchPage = () => {
             undefined,
 
           stats: {
-
             aces:
               last.aces,
 
             doubleFaults:
-              last
-                .doubleFaults
-
+              last.doubleFaults
           },
 
           pointLog:
@@ -890,12 +1274,10 @@ const LiveMatchPage = () => {
             last.currentServer,
 
           serverPointsThisTurn:
-            last
-              .serverPointsThisTurn,
+            last.serverPointsThisTurn,
 
           serveAttempt:
             last.serveAttempt
-
         }
       );
 
@@ -967,13 +1349,36 @@ const LiveMatchPage = () => {
        */
       try {
 
+        const finalState = {
+          ...match.state,
+
+          winner:
+            setsWon.A >
+            setsWon.B
+
+              ? "A" as const
+              : "B" as const
+        };
+
         await updateMatchApi(
           Number(
             match.id
           ),
           {
             status:
-              "COMPLETED"
+              "COMPLETED",
+
+            live_state:
+              buildLiveState(
+                finalState,
+                gamePoints,
+                aces,
+                doubleFaults,
+                pointLog,
+                currentServer,
+                serverPointsThisTurn,
+                serveAttempt
+              )
           }
         );
 
@@ -1079,7 +1484,10 @@ const LiveMatchPage = () => {
           ),
           {
             status:
-              "SCHEDULED"
+              "SCHEDULED",
+
+            live_state:
+              null
           }
         );
 
@@ -1127,6 +1535,9 @@ const LiveMatchPage = () => {
           state: {
             sets: []
           },
+
+          gamePoints:
+            zeroGame,
 
           completedAt:
             undefined,

@@ -10,12 +10,16 @@ class RallyBreakdown(BaseModel):
 
 class MatchAnalyticsResponse(BaseModel):
     match_id: int
+
     total_points: int
 
     aces: int
     double_faults: int
 
     first_serve_percentage: float
+    first_serve_points_won_percentage: float
+    second_serve_points_won_percentage: float
+
     rally_win_percentage: float
     average_rally_length: float
 
@@ -28,6 +32,10 @@ class PlayerAnalyticsResponse(BaseModel):
 
     aces: int
     double_faults: int
+
+    first_serve_percentage: float
+    first_serve_points_won_percentage: float
+    second_serve_points_won_percentage: float
 
     rally_win_percentage: float
     average_rally_length: float

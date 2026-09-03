@@ -63,9 +63,10 @@ class PointCreate(BaseModel):
                     "Aces and double faults cannot have rally data"
                 )
 
-        # If the serve goes in and a rally occurs,
-        # we need the result and rally length.
+        # A normal serve-in point must contain
+        # the rally result and rally length.
         if self.serve_result == ServeResult.IN:
+
             if self.rally_outcome is None:
                 raise ValueError(
                     "Rally outcome is required when serve result is IN"
@@ -80,8 +81,8 @@ class PointCreate(BaseModel):
 
 
 class PointResponse(BaseModel):
-    id: int
-    match_id: int
+    id: int = Field(gt=0)
+    match_id: int = Field(gt=0)
 
     serve_number: int
     serve_result: str

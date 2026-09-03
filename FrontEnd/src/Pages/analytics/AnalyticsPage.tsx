@@ -1,5 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
+import {
+  Link,
+  Navigate,
+  useParams,
+} from "react-router-dom";
 
 import AnalyticsFilters, {
   type Period,
@@ -13,24 +22,35 @@ import FormGuide from "../../Components/analytics/FormGuide";
 import MatchMomentum from "../../Components/analytics/MatchMomentum";
 import TrainingFocus from "../../Components/analytics/TrainingFocus";
 
-import { EditableNote } from "../../Components/common/EditableNote";
-import { NotesIcon } from "../../Components/dashboard/icons";
+import {
+  EditableNote,
+} from "../../Components/common/EditableNote";
 
-import { useData } from "../../context/DataContext";
+import {
+  NotesIcon,
+} from "../../Components/dashboard/icons";
+
+import {
+  useData,
+} from "../../context/DataContext";
 
 import {
   computePointStats,
   momentumSeries,
 } from "../../utils/pointStats";
 
-import { fullName } from "../../utils/playerName";
+import {
+  fullName,
+} from "../../utils/playerName";
 
 import {
   teamAName,
   teamBName,
 } from "../../utils/matchDisplay";
 
-import { formatMatchScore } from "../../utils/tennisScoring";
+import {
+  formatMatchScore,
+} from "../../utils/tennisScoring";
 
 import {
   getMatchAnalytics,
@@ -39,8 +59,7 @@ import {
 
 import {
   getMatchPoints,
-  computeServePointsWon,
-  type ServePointsWon,
+  type Point,
 } from "../../services/pointService";
 
 import {
@@ -50,81 +69,332 @@ import {
   type CoachNote,
 } from "../../services/noteService";
 
-import type { Match } from "../../types";
+import type {
+  Match,
+} from "../../types";
 
 import "./AnalyticsPage.css";
 
 
-function gamesWonPercentage(match: Match): number {
-  const totalGames = match.state.sets.reduce(
-    (sum, set) => sum + set.a + set.b,
-    0
-  );
+interface AnalyticsStats {
+  totalPoints: number;
+
+  aces: number;
+  doubleFaults: number;
+
+  firstServePercentage: number;
+  firstServePointsWonPercentage: number;
+  secondServePointsWonPercentage: number;
+
+  rallyWinPercentage: number;
+  averageRallyLength: number;
+}
+
+
+function gamesWonPercentage(
+  match: Match
+): number {
+
+  const totalGames =
+    match.state.sets.reduce(
+      (
+        sum,
+        set
+      ) =>
+        sum +
+        set.a +
+        set.b,
+      0
+    );
+
 
   if (totalGames === 0) {
     return 0;
   }
 
-  const gamesWon = match.state.sets.reduce(
-    (sum, set) => sum + set.a,
-    0
-  );
+
+  const gamesWon =
+    match.state.sets.reduce(
+      (
+        sum,
+        set
+      ) =>
+        sum +
+        set.a,
+      0
+    );
+
 
   return Math.round(
-    (gamesWon / totalGames) * 100
+    (
+      gamesWon /
+      totalGames
+    ) *
+      100
   );
 }
 
 
+/*
+ * Calculate aggregate analytics from
+ * persisted backend Point rows.
+ *
+ * This is used for Last 5 / Last 10 / All
+ * so the selected period remains accurate.
+ */
+function calculateBackendPointStats(
+  points: Point[]
+): AnalyticsStats {
+
+  const totalPoints =
+    points.length;
+
+
+  const firstServePoints =
+    points.filter(
+      point =>
+        point.serve_number === 1
+    );
+
+
+  const secondServePoints =
+    points.filter(
+      point =>
+        point.serve_number === 2
+    );
+
+
+  const aces =
+    points.filter(
+      point =>
+        point.serve_result ===
+        "ACE"
+    ).length;
+
+
+  const doubleFaults =
+    points.filter(
+      point =>
+        point.serve_result ===
+        "DOUBLE_FAULT"
+    ).length;
+
+
+  const wonOnServe = (
+    point: Point
+  ) =>
+    point.serve_result ===
+      "ACE" ||
+    (
+      point.serve_result ===
+        "IN" &&
+      point.rally_outcome ===
+        "WON"
+    );
+
+
+  const firstServePointsWon =
+    firstServePoints.filter(
+      wonOnServe
+    ).length;
+
+
+  const secondServePointsWon =
+    secondServePoints.filter(
+      wonOnServe
+    ).length;
+
+
+  const rallyPoints =
+    points.filter(
+      point =>
+        point.rally_outcome !==
+        null
+    );
+
+
+  const rallyWins =
+    rallyPoints.filter(
+      point =>
+        point.rally_outcome ===
+        "WON"
+    ).length;
+
+
+  const rallyLengths =
+    points
+      .map(
+        point =>
+          point.rally_length
+      )
+      .filter(
+        (
+          length
+        ): length is number =>
+          length !== null
+      );
+
+
+  const percentage = (
+    numerator: number,
+    denominator: number
+  ) => {
+
+    if (denominator === 0) {
+      return 0;
+    }
+
+    return Math.round(
+      (
+        numerator /
+        denominator
+      ) *
+        10000
+    ) /
+      100;
+  };
+
+
+  const averageRallyLength =
+    rallyLengths.length > 0
+      ? Math.round(
+          (
+            rallyLengths.reduce(
+              (
+                total,
+                length
+              ) =>
+                total +
+                length,
+              0
+            ) /
+            rallyLengths.length
+          ) *
+            100
+        ) /
+          100
+      : 0;
+
+
+  return {
+    totalPoints,
+
+    aces,
+    doubleFaults,
+
+    firstServePercentage:
+      percentage(
+        firstServePoints.length,
+        totalPoints
+      ),
+
+    firstServePointsWonPercentage:
+      percentage(
+        firstServePointsWon,
+        firstServePoints.length
+      ),
+
+    secondServePointsWonPercentage:
+      percentage(
+        secondServePointsWon,
+        secondServePoints.length
+      ),
+
+    rallyWinPercentage:
+      percentage(
+        rallyWins,
+        rallyPoints.length
+      ),
+
+    averageRallyLength,
+  };
+}
+
+
 const AnalyticsPage = () => {
-  const { matchId } =
-    useParams<{ matchId?: string }>();
+
+  const {
+    matchId,
+  } =
+    useParams<{
+      matchId?: string;
+    }>();
+
 
   const {
     players,
     matches,
     getPlayer,
-  } = useData();
+  } =
+    useData();
 
 
   const [
     selectedPlayerId,
     setSelectedPlayerId,
-  ] = useState(
-    () => players[0]?.id ?? ""
-  );
-
-
-  const [period, setPeriod] =
-    useState<Period>("5");
+  ] =
+    useState(
+      () =>
+        players[0]?.id ??
+        ""
+    );
 
 
   const [
-    backendAnalytics,
-    setBackendAnalytics,
-  ] = useState<MatchAnalytics | null>(null);
+    period,
+    setPeriod,
+  ] =
+    useState<Period>(
+      "5"
+    );
 
 
   /*
-   * Serve-points-won, derived from the raw point rows because the backend's
-   * /analytics response leaves those two figures out.
+   * Single-match analytics returned
+   * directly by FastAPI.
    */
   const [
-    servePointsWon,
-    setServePointsWon,
-  ] = useState<ServePointsWon | null>(null);
+    backendAnalytics,
+    setBackendAnalytics,
+  ] =
+    useState<
+      MatchAnalytics | null
+    >(
+      null
+    );
+
+
+  /*
+   * Persisted backend points used for
+   * Last 5 / Last 10 / All analytics.
+   */
+  const [
+    backendPeriodPoints,
+    setBackendPeriodPoints,
+  ] =
+    useState<
+      Point[] | null
+    >(
+      null
+    );
 
 
   const [
     analyticsLoading,
     setAnalyticsLoading,
-  ] = useState(false);
+  ] =
+    useState(
+      false
+    );
 
 
   const [
     analyticsError,
     setAnalyticsError,
-  ] = useState("");
+  ] =
+    useState(
+      ""
+    );
 
 
   /*
@@ -133,152 +403,74 @@ const AnalyticsPage = () => {
   const [
     matchNote,
     setMatchNote,
-  ] = useState<CoachNote | null>(null);
+  ] =
+    useState<
+      CoachNote | null
+    >(
+      null
+    );
 
 
   const [
     noteLoading,
     setNoteLoading,
-  ] = useState(false);
+  ] =
+    useState(
+      false
+    );
 
 
   const [
     noteError,
     setNoteError,
-  ] = useState("");
+  ] =
+    useState(
+      ""
+    );
 
 
   const singleMatch =
     matchId
       ? matches.find(
-          (match) =>
-            String(match.id) ===
-            String(matchId)
+          match =>
+            String(
+              match.id
+            ) ===
+            String(
+              matchId
+            )
         )
       : undefined;
 
 
   /*
-   * Load analytics from backend.
-   */
-  useEffect(() => {
-    if (!matchId) {
-      setBackendAnalytics(null);
-      setServePointsWon(null);
-      return;
-    }
-
-    const loadAnalytics = async () => {
-      try {
-        setAnalyticsLoading(true);
-        setAnalyticsError("");
-
-        const [analytics, points] =
-          await Promise.all([
-            getMatchAnalytics(
-              Number(matchId)
-            ),
-            getMatchPoints(
-              Number(matchId)
-            ),
-          ]);
-
-        setBackendAnalytics(analytics);
-        setServePointsWon(
-          computeServePointsWon(points)
-        );
-
-      } catch (error) {
-        console.error(
-          "Failed to load analytics:",
-          error
-        );
-
-        setAnalyticsError(
-          "Could not load analytics from the database."
-        );
-
-      } finally {
-        setAnalyticsLoading(false);
-      }
-    };
-
-    loadAnalytics();
-
-  }, [matchId]);
-
-
-  /*
-   * Load coach note from AWS.
-   */
-  useEffect(() => {
-    if (!matchId) {
-      setMatchNote(null);
-      return;
-    }
-
-    const loadNote = async () => {
-      try {
-        setNoteLoading(true);
-        setNoteError("");
-
-        const notes =
-          await getMatchNotes(
-            Number(matchId)
-          );
-
-        /*
-         * MatchPoint currently displays one
-         * main note per match.
-         */
-        if (notes.length > 0) {
-          setMatchNote(notes[0]);
-        } else {
-          setMatchNote(null);
-        }
-
-      } catch (error) {
-        console.error(
-          "Failed to load match note:",
-          error
-        );
-
-        setNoteError(
-          "Could not load match note."
-        );
-
-      } finally {
-        setNoteLoading(false);
-      }
-    };
-
-    loadNote();
-
-  }, [matchId]);
-
-
-  /*
    * Keep player selection valid.
    */
-  useEffect(() => {
-    if (
-      !matchId &&
-      players.length > 0 &&
-      !players.some(
-        (player) =>
-          player.id === selectedPlayerId
-      )
-    ) {
-      setSelectedPlayerId(
-        players[0].id
-      );
-    }
+  useEffect(
+    () => {
 
-  }, [
-    matchId,
-    players,
-    selectedPlayerId,
-  ]);
+      if (
+        !matchId &&
+        players.length > 0 &&
+        !players.some(
+          player =>
+            player.id ===
+            selectedPlayerId
+        )
+      ) {
+
+        setSelectedPlayerId(
+          players[0].id
+        );
+      }
+
+    },
+    [
+      matchId,
+      players,
+      selectedPlayerId,
+    ]
+  );
 
 
   const effectivePlayerId =
@@ -288,22 +480,32 @@ const AnalyticsPage = () => {
 
 
   const selectedPlayer =
-    getPlayer(effectivePlayerId);
+    getPlayer(
+      effectivePlayerId
+    );
 
 
+  /*
+   * All matches belonging to the
+   * currently selected player.
+   */
   const playerMatches =
     useMemo(
       () =>
         matches
           .filter(
-            (match) =>
+            match =>
               match.playerAId ===
               effectivePlayerId
           )
           .slice()
           .sort(
-            (a, b) =>
-              a.playedAt < b.playedAt
+            (
+              a,
+              b
+            ) =>
+              a.playedAt <
+              b.playedAt
                 ? 1
                 : -1
           ),
@@ -315,81 +517,493 @@ const AnalyticsPage = () => {
     );
 
 
+  /*
+   * Apply Last 5 / Last 10 / All
+   * filtering before loading points.
+   */
   const periodMatches =
-    singleMatch
-      ? [singleMatch]
-      : period === "all"
-        ? playerMatches
-        : playerMatches.slice(
-            0,
-            Number(period)
-          );
+    useMemo(
+      () => {
+
+        if (singleMatch) {
+          return [
+            singleMatch,
+          ];
+        }
 
 
-  const allPoints =
+        if (
+          period ===
+          "all"
+        ) {
+          return playerMatches;
+        }
+
+
+        return playerMatches.slice(
+          0,
+          Number(
+            period
+          )
+        );
+
+      },
+      [
+        singleMatch,
+        period,
+        playerMatches,
+      ]
+    );
+
+
+  /*
+   * Stable key used to trigger backend
+   * requests when the selected match
+   * period changes.
+   */
+  const periodMatchKey =
+    useMemo(
+      () =>
+        periodMatches
+          .map(
+            match =>
+              String(
+                match.id
+              )
+          )
+          .join(
+            ","
+          ),
+
+      [
+        periodMatches,
+      ]
+    );
+
+
+  /*
+   * Load single-match analytics
+   * from backend.
+   *
+   * The backend now returns:
+   * - first serve %
+   * - first serve points won %
+   * - second serve points won %
+   * - aces
+   * - double faults
+   * - rally win %
+   * - average rally length
+   */
+  useEffect(
+    () => {
+
+      if (!matchId) {
+
+        setBackendAnalytics(
+          null
+        );
+
+        return;
+      }
+
+
+      const loadAnalytics =
+        async () => {
+
+          try {
+
+            setAnalyticsLoading(
+              true
+            );
+
+            setAnalyticsError(
+              ""
+            );
+
+
+            const analytics =
+              await getMatchAnalytics(
+                Number(
+                  matchId
+                )
+              );
+
+
+            setBackendAnalytics(
+              analytics
+            );
+
+          } catch (error) {
+
+            console.error(
+              "Failed to load match analytics:",
+              error
+            );
+
+
+            setAnalyticsError(
+              "Could not load analytics from the database."
+            );
+
+          } finally {
+
+            setAnalyticsLoading(
+              false
+            );
+          }
+        };
+
+
+      loadAnalytics();
+
+    },
+    [
+      matchId,
+    ]
+  );
+
+
+  /*
+   * Load persisted point rows for
+   * multi-match analytics.
+   *
+   * PostgreSQL is now the source of
+   * truth for the summary statistics.
+   */
+  useEffect(
+    () => {
+
+      if (singleMatch) {
+
+        setBackendPeriodPoints(
+          null
+        );
+
+        return;
+      }
+
+
+      if (
+        periodMatches.length === 0
+      ) {
+
+        setBackendPeriodPoints(
+          []
+        );
+
+        setAnalyticsError(
+          ""
+        );
+
+        return;
+      }
+
+
+      const loadPeriodPoints =
+        async () => {
+
+          try {
+
+            setAnalyticsLoading(
+              true
+            );
+
+            setAnalyticsError(
+              ""
+            );
+
+
+            const pointGroups =
+              await Promise.all(
+                periodMatches.map(
+                  match =>
+                    getMatchPoints(
+                      Number(
+                        match.id
+                      )
+                    )
+                )
+              );
+
+
+            const points =
+              pointGroups.flat();
+
+
+            setBackendPeriodPoints(
+              points
+            );
+
+          } catch (error) {
+
+            console.error(
+              "Failed to load player analytics points:",
+              error
+            );
+
+
+            setBackendPeriodPoints(
+              null
+            );
+
+
+            setAnalyticsError(
+              "Could not load analytics from the database."
+            );
+
+          } finally {
+
+            setAnalyticsLoading(
+              false
+            );
+          }
+        };
+
+
+      loadPeriodPoints();
+
+    },
+    [
+      singleMatch,
+      periodMatchKey,
+      periodMatches,
+    ]
+  );
+
+
+  /*
+   * Load coach note from AWS.
+   */
+  useEffect(
+    () => {
+
+      if (!matchId) {
+
+        setMatchNote(
+          null
+        );
+
+        return;
+      }
+
+
+      const loadNote =
+        async () => {
+
+          try {
+
+            setNoteLoading(
+              true
+            );
+
+            setNoteError(
+              ""
+            );
+
+
+            const notes =
+              await getMatchNotes(
+                Number(
+                  matchId
+                )
+              );
+
+
+            /*
+             * MatchPoint currently
+             * displays one main note
+             * per match.
+             */
+            if (
+              notes.length >
+              0
+            ) {
+
+              setMatchNote(
+                notes[0]
+              );
+
+            } else {
+
+              setMatchNote(
+                null
+              );
+            }
+
+          } catch (error) {
+
+            console.error(
+              "Failed to load match note:",
+              error
+            );
+
+
+            setNoteError(
+              "Could not load match note."
+            );
+
+          } finally {
+
+            setNoteLoading(
+              false
+            );
+          }
+        };
+
+
+      loadNote();
+
+    },
+    [
+      matchId,
+    ]
+  );
+
+
+  /*
+   * Local point logs remain useful for
+   * Match Momentum because live_state
+   * stores the full frontend point log.
+   */
+  const localPoints =
     useMemo(
       () =>
         periodMatches.flatMap(
-          (match) =>
-            match.pointLog ?? []
+          match =>
+            match.pointLog ??
+            []
         ),
-      [periodMatches]
+
+      [
+        periodMatches,
+      ]
     );
 
 
   const localPointStats =
     useMemo(
       () =>
-        computePointStats(allPoints),
-      [allPoints]
+        computePointStats(
+          localPoints
+        ),
+
+      [
+        localPoints,
+      ]
     );
 
 
   /*
-   * For single-match analytics, prefer
-   * statistics calculated by the backend.
+   * Multi-match statistics calculated
+   * from persisted backend rows.
    */
-  const pointStats =
-    singleMatch &&
-    backendAnalytics
-      ? {
-          ...localPointStats,
+  const backendPeriodStats =
+    useMemo(
+      () => {
 
-          totalPoints:
-            backendAnalytics.total_points,
-
-          firstServePercentage:
-            backendAnalytics
-              .first_serve_percentage,
-
-          firstServePointsWonPercentage:
-            servePointsWon
-              ? servePointsWon.firstPercentage
-              : localPointStats
-                  .firstServePointsWonPercentage,
-
-          secondServePointsWonPercentage:
-            servePointsWon
-              ? servePointsWon.secondPercentage
-              : localPointStats
-                  .secondServePointsWonPercentage,
-
-          aces:
-            backendAnalytics.aces,
-
-          doubleFaults:
-            backendAnalytics
-              .double_faults,
-
-          rallyWinPercentage:
-            backendAnalytics
-              .rally_win_percentage,
-
-          averageRallyLength:
-            backendAnalytics
-              .average_rally_length,
+        if (
+          backendPeriodPoints ===
+          null
+        ) {
+          return null;
         }
-      : localPointStats;
+
+
+        return calculateBackendPointStats(
+          backendPeriodPoints
+        );
+
+      },
+      [
+        backendPeriodPoints,
+      ]
+    );
+
+
+  /*
+   * Choose the correct source.
+   *
+   * Single match:
+   * FastAPI /matches/{id}/analytics
+   *
+   * Multiple matches:
+   * persisted Point rows for the
+   * selected Last 5 / 10 / All period.
+   *
+   * Local values remain a fallback while
+   * backend data is loading.
+   */
+  const pointStats:
+    AnalyticsStats =
+      singleMatch &&
+      backendAnalytics
+        ? {
+            totalPoints:
+              backendAnalytics
+                .total_points,
+
+            aces:
+              backendAnalytics
+                .aces,
+
+            doubleFaults:
+              backendAnalytics
+                .double_faults,
+
+            firstServePercentage:
+              backendAnalytics
+                .first_serve_percentage,
+
+            firstServePointsWonPercentage:
+              backendAnalytics
+                .first_serve_points_won_percentage,
+
+            secondServePointsWonPercentage:
+              backendAnalytics
+                .second_serve_points_won_percentage,
+
+            rallyWinPercentage:
+              backendAnalytics
+                .rally_win_percentage,
+
+            averageRallyLength:
+              backendAnalytics
+                .average_rally_length,
+          }
+        : backendPeriodStats ??
+          {
+            totalPoints:
+              localPointStats
+                .totalPoints,
+
+            aces:
+              localPointStats
+                .aces,
+
+            doubleFaults:
+              localPointStats
+                .doubleFaults,
+
+            firstServePercentage:
+              localPointStats
+                .firstServePercentage,
+
+            firstServePointsWonPercentage:
+              localPointStats
+                .firstServePointsWonPercentage,
+
+            secondServePointsWonPercentage:
+              localPointStats
+                .secondServePointsWonPercentage,
+
+            rallyWinPercentage:
+              localPointStats
+                .rallyWinPercentage,
+
+            averageRallyLength:
+              localPointStats
+                .averageRallyLength,
+          };
 
 
   const trends =
@@ -397,29 +1011,37 @@ const AnalyticsPage = () => {
       () =>
         periodMatches
           .filter(
-            (match) =>
+            match =>
               match.status ===
               "completed"
           )
           .slice()
           .sort(
-            (a, b) =>
-              a.playedAt > b.playedAt
+            (
+              a,
+              b
+            ) =>
+              a.playedAt >
+              b.playedAt
                 ? 1
                 : -1
           )
           .map(
-            (match) => ({
+            match => ({
               label:
                 new Date(
                   match.playedAt
-                ).toLocaleDateString(
-                  undefined,
-                  {
-                    month: "short",
-                    day: "numeric",
-                  }
-                ),
+                )
+                  .toLocaleDateString(
+                    undefined,
+                    {
+                      month:
+                        "short",
+
+                      day:
+                        "numeric",
+                    }
+                  ),
 
               performance:
                 gamesWonPercentage(
@@ -428,7 +1050,9 @@ const AnalyticsPage = () => {
             })
           ),
 
-      [periodMatches]
+      [
+        periodMatches,
+      ]
     );
 
 
@@ -437,23 +1061,30 @@ const AnalyticsPage = () => {
       () =>
         periodMatches
           .filter(
-            (match) =>
+            match =>
               match.status ===
               "completed"
           )
           .slice()
           .sort(
-            (a, b) =>
-              a.playedAt > b.playedAt
+            (
+              a,
+              b
+            ) =>
+              a.playedAt >
+              b.playedAt
                 ? 1
                 : -1
           )
           .map(
-            (match) => ({
-              id: match.id,
+            match => ({
+              id:
+                match.id,
 
               won:
-                match.state.winner === "A",
+                match.state
+                  .winner ===
+                "A",
 
               opponent:
                 teamBName(
@@ -469,13 +1100,17 @@ const AnalyticsPage = () => {
               date:
                 new Date(
                   match.playedAt
-                ).toLocaleDateString(
-                  undefined,
-                  {
-                    month: "short",
-                    day: "numeric",
-                  }
-                ),
+                )
+                  .toLocaleDateString(
+                    undefined,
+                    {
+                      month:
+                        "short",
+
+                      day:
+                        "numeric",
+                    }
+                  ),
             })
           ),
 
@@ -486,20 +1121,37 @@ const AnalyticsPage = () => {
     );
 
 
+  /*
+   * Match momentum still uses the rich
+   * frontend PointData because backend
+   * Point rows currently do not store
+   * the server side.
+   */
   const momentumValues =
     useMemo(
       () =>
-        momentumSeries(allPoints),
-      [allPoints]
+        momentumSeries(
+          localPoints
+        ),
+
+      [
+        localPoints,
+      ]
     );
 
 
   const totalGames =
     periodMatches.reduce(
-      (sum, match) =>
+      (
+        sum,
+        match
+      ) =>
         sum +
         match.state.sets.reduce(
-          (setSum, set) =>
+          (
+            setSum,
+            set
+          ) =>
             setSum +
             set.a +
             set.b,
@@ -511,11 +1163,18 @@ const AnalyticsPage = () => {
 
   const gamesWonTotal =
     periodMatches.reduce(
-      (sum, match) =>
+      (
+        sum,
+        match
+      ) =>
         sum +
         match.state.sets.reduce(
-          (setSum, set) =>
-            setSum + set.a,
+          (
+            setSum,
+            set
+          ) =>
+            setSum +
+            set.a,
           0
         ),
       0
@@ -528,69 +1187,105 @@ const AnalyticsPage = () => {
           (
             gamesWonTotal /
             totalGames
-          ) * 100
+          ) *
+            100
         )
       : 0;
 
 
   const radarMetrics = [
     {
-      label: "1st Serve %",
+      label:
+        "1st Serve %",
+
       value:
-        pointStats.firstServePercentage,
+        pointStats
+          .firstServePercentage,
     },
+
     {
-      label: "1st Serve Won %",
+      label:
+        "1st Serve Won %",
+
       value:
         pointStats
           .firstServePointsWonPercentage,
     },
+
     {
-      label: "2nd Serve Won %",
+      label:
+        "2nd Serve Won %",
+
       value:
         pointStats
           .secondServePointsWonPercentage,
     },
+
     {
-      label: "Rally Win %",
+      label:
+        "Rally Win %",
+
       value:
-        pointStats.rallyWinPercentage,
+        pointStats
+          .rallyWinPercentage,
     },
+
     {
-      label: "Games Won %",
-      value: gamesWonRate,
+      label:
+        "Games Won %",
+
+      value:
+        gamesWonRate,
     },
   ];
 
 
   const summaryStats = [
     {
-      title: "First Serve %",
+      title:
+        "First Serve %",
+
       value:
         `${pointStats.firstServePercentage}%`,
+
       description:
         "Across selected matches",
     },
+
     {
-      title: "Aces",
+      title:
+        "Aces",
+
       value:
-        String(pointStats.aces),
+        String(
+          pointStats.aces
+        ),
+
       description:
         "Total aces",
     },
+
     {
-      title: "Rally Win %",
+      title:
+        "Rally Win %",
+
       value:
         `${pointStats.rallyWinPercentage}%`,
+
       description:
         "Points won in rallies",
     },
+
     {
-      title: "Average Rally",
+      title:
+        "Average Rally",
+
       value:
         String(
-          pointStats.averageRallyLength
+          pointStats
+            .averageRallyLength
         ),
+
       description:
         "Shots per rally",
     },
@@ -600,51 +1295,68 @@ const AnalyticsPage = () => {
   /*
    * Save match note to AWS.
    *
-   * If the note already exists:
+   * Existing note:
    * PUT /notes/{id}
    *
-   * Otherwise:
+   * New note:
    * POST /notes
    */
   const handleSaveNote =
-    async (value: string) => {
+    async (
+      value: string
+    ) => {
 
       if (!singleMatch) {
         return;
       }
 
+
       const cleanedValue =
         value.trim();
+
 
       if (!cleanedValue) {
         return;
       }
 
+
       try {
-        setNoteError("");
+
+        setNoteError(
+          ""
+        );
+
 
         if (matchNote) {
+
           const updated =
             await updateNote(
               matchNote.id,
               {
-                note: cleanedValue,
+                note:
+                  cleanedValue,
               }
             );
 
-          setMatchNote(updated);
+
+          setMatchNote(
+            updated
+          );
 
         } else {
+
           const created =
             await createNote({
               player_id:
                 Number(
-                  singleMatch.playerAId
+                  singleMatch
+                    .playerAId
                 ),
 
               match_id:
                 Number(
-                  singleMatch.id
+                  singleMatch
+                    .id
                 ),
 
               note:
@@ -654,14 +1366,19 @@ const AnalyticsPage = () => {
                 "MATCH",
             });
 
-          setMatchNote(created);
+
+          setMatchNote(
+            created
+          );
         }
 
       } catch (error) {
+
         console.error(
           "Failed to save match note:",
           error
         );
+
 
         setNoteError(
           "Could not save match note."
@@ -674,6 +1391,7 @@ const AnalyticsPage = () => {
     matchId &&
     !singleMatch
   ) {
+
     return (
       <Navigate
         to="/matches"
@@ -688,6 +1406,7 @@ const AnalyticsPage = () => {
     singleMatch.status ===
       "upcoming"
   ) {
+
     return (
       <Navigate
         to={
@@ -705,6 +1424,7 @@ const AnalyticsPage = () => {
       <header className="analytics-header">
 
         {singleMatch ? (
+
           <div>
 
             <Link
@@ -714,7 +1434,9 @@ const AnalyticsPage = () => {
               ← Back to matches
             </Link>
 
+
             <h1>
+
               {
                 teamAName(
                   singleMatch,
@@ -722,7 +1444,9 @@ const AnalyticsPage = () => {
                 )
               }
 
+
               {" vs "}
+
 
               {
                 teamBName(
@@ -730,221 +1454,297 @@ const AnalyticsPage = () => {
                   getPlayer
                 )
               }
+
             </h1>
 
+
             <p>
+
               Match analytics
+
 
               {" · "}
 
+
               {
                 new Date(
-                  singleMatch.playedAt
-                ).toLocaleDateString()
+                  singleMatch
+                    .playedAt
+                )
+                  .toLocaleDateString()
               }
+
             </p>
 
           </div>
+
         ) : (
+
           <div>
 
             <h1>
               Analytics
             </h1>
 
+
             <p>
               Review player performance and identify training areas.
             </p>
 
           </div>
+
         )}
 
       </header>
 
 
-      {analyticsLoading &&
-        singleMatch && (
+      {
+        analyticsLoading &&
+        periodMatches.length >
+          0 && (
+
           <p className="empty-state">
             Loading analytics...
           </p>
-        )}
+
+        )
+      }
 
 
-      {analyticsError &&
-        singleMatch && (
+      {
+        analyticsError && (
+
           <p className="empty-state">
             {analyticsError}
           </p>
-        )}
+
+        )
+      }
 
 
-      {!singleMatch &&
-      players.length === 0 ? (
-
-        <p className="empty-state">
-          Add a player on the Players page to see analytics.
-        </p>
-
-      ) : (
-
-        <>
-
-          {!singleMatch && (
-            <div className="analytics-top-row">
-              <AnalyticsFilters
-                players={players}
-
-                selectedPlayerId={
-                  selectedPlayerId
-                }
-
-                onPlayerChange={
-                  setSelectedPlayerId
-                }
-
-                period={period}
-
-                onPeriodChange={
-                  setPeriod
-                }
-              />
-
-              <FormGuide
-                results={formResults}
-              />
-            </div>
-          )}
-
-
-          {periodMatches.length === 0 ? (
+      {
+        !singleMatch &&
+        players.length === 0
+          ? (
 
             <p className="empty-state">
-
-              No matches recorded yet for{" "}
-
-              {selectedPlayer
-                ? fullName(
-                    selectedPlayer
-                  )
-                : "this player"}.
-
+              Add a player on the Players page to see analytics.
             </p>
 
-          ) : (
+          )
+          : (
 
             <>
 
-              <section className="summary-grid">
+              {
+                !singleMatch && (
 
-                {summaryStats.map(
-                  (stat) => (
+                  <div className="analytics-top-row">
 
-                    <StatCard
-                      key={stat.title}
-                      title={stat.title}
-                      value={stat.value}
-                      description={
-                        stat.description
+                    <AnalyticsFilters
+                      players={
+                        players
+                      }
+
+                      selectedPlayerId={
+                        selectedPlayerId
+                      }
+
+                      onPlayerChange={
+                        setSelectedPlayerId
+                      }
+
+                      period={
+                        period
+                      }
+
+                      onPeriodChange={
+                        setPeriod
                       }
                     />
 
+
+                    <FormGuide
+                      results={
+                        formResults
+                      }
+                    />
+
+                  </div>
+
+                )
+              }
+
+
+              {
+                periodMatches.length ===
+                  0
+                  ? (
+
+                    <p className="empty-state">
+
+                      No matches recorded yet for{" "}
+
+                      {
+                        selectedPlayer
+                          ? fullName(
+                              selectedPlayer
+                            )
+                          : "this player"
+                      }.
+
+                    </p>
+
                   )
-                )}
+                  : (
 
-              </section>
+                    <>
+
+                      <section className="summary-grid">
+
+                        {
+                          summaryStats.map(
+                            stat => (
+
+                              <StatCard
+                                key={
+                                  stat.title
+                                }
+
+                                title={
+                                  stat.title
+                                }
+
+                                value={
+                                  stat.value
+                                }
+
+                                description={
+                                  stat.description
+                                }
+                              />
+
+                            )
+                          )
+                        }
+
+                      </section>
 
 
-              <section className="analytics-grid">
+                      <section className="analytics-grid">
 
-                <ServeStats
-                  stats={pointStats}
-                />
-
-                <PerformanceRadar
-                  metrics={
-                    radarMetrics
-                  }
-                />
-
-              </section>
+                        <ServeStats
+                          stats={
+                            pointStats
+                          }
+                        />
 
 
-              {singleMatch ? (
+                        <PerformanceRadar
+                          metrics={
+                            radarMetrics
+                          }
+                        />
 
-                <MatchMomentum
-                  values={
-                    momentumValues
-                  }
-                />
+                      </section>
 
-              ) : (
 
-                <MatchTrends
-                  trends={
-                    trends
-                  }
-                />
+                      {
+                        singleMatch
+                          ? (
 
-              )}
+                            <MatchMomentum
+                              values={
+                                momentumValues
+                              }
+                            />
+
+                          )
+                          : (
+
+                            <MatchTrends
+                              trends={
+                                trends
+                              }
+                            />
+
+                          )
+                      }
+
+                    </>
+
+                  )
+              }
+
+
+              <TrainingFocus
+                player={
+                  selectedPlayer
+                }
+              />
+
+
+              {
+                singleMatch && (
+
+                  <>
+
+                    {
+                      noteLoading && (
+
+                        <p className="empty-state">
+                          Loading match note...
+                        </p>
+
+                      )
+                    }
+
+
+                    {
+                      noteError && (
+
+                        <p className="empty-state">
+                          {noteError}
+                        </p>
+
+                      )
+                    }
+
+
+                    {
+                      !noteLoading && (
+
+                        <EditableNote
+                          title="Match notes"
+
+                          icon={
+                            NotesIcon
+                          }
+
+                          value={
+                            matchNote?.note ??
+                            ""
+                          }
+
+                          placeholder="No notes yet. Click Edit to add some after the match."
+
+                          onSave={
+                            handleSaveNote
+                          }
+                        />
+
+                      )
+                    }
+
+                  </>
+
+                )
+              }
 
             </>
 
-          )}
-
-
-          <TrainingFocus
-            player={
-              selectedPlayer
-            }
-          />
-
-
-          {singleMatch && (
-
-            <>
-
-              {noteLoading && (
-                <p className="empty-state">
-                  Loading match note...
-                </p>
-              )}
-
-
-              {noteError && (
-                <p className="empty-state">
-                  {noteError}
-                </p>
-              )}
-
-
-              {!noteLoading && (
-                <EditableNote
-                  title="Match notes"
-
-                  icon={
-                    NotesIcon
-                  }
-
-                  value={
-                    matchNote?.note ??
-                    ""
-                  }
-
-                  placeholder="No notes yet. Click Edit to add some after the match."
-
-                  onSave={
-                    handleSaveNote
-                  }
-                />
-              )}
-
-            </>
-
-          )}
-
-        </>
-
-      )}
+          )
+      }
 
     </div>
   );
