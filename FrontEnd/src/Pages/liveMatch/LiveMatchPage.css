@@ -1,3 +1,12 @@
+:root {
+  /* The two sides of a live match: player (brand purple) vs opponent (clay). */
+  --lm-a: #7a4aa6;
+  --lm-b: #b4632b;
+}
+
+/* =========================================================
+   COMPLETED-MATCH VIEW (unchanged layout)
+   ========================================================= */
 .live-match-page {
   min-height: 100vh;
   background: #f4f6f8;
@@ -20,87 +29,422 @@
   margin-top: 6px;
 }
 
-/* Live view: no title, just the LIVE badge -- keep it tight to the top. */
-.live-match-header-bar {
-  justify-content: flex-end;
-  margin-bottom: 12px;
-}
-
-.live-indicator {
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.live-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: red;
-}
-
-/* Two columns: match details + quick stats on the left, scoreboard with
-   the Record Point panel directly beneath it on the right. */
-.live-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
+.score-summary {
+  background: linear-gradient(135deg, var(--color-accent), #7a4aa6);
+  color: #fff;
+  border-radius: 12px;
+  padding: 24px;
   margin-bottom: 24px;
-}
 
-.live-col {
   display: flex;
-  flex-direction: column;
-  gap: 24px;
-  min-width: 0;
+  justify-content: space-around;
+  text-align: center;
 }
 
-.match-details-card {
+.score-summary p {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.score-summary h2 {
+  font-size: 30px;
+  margin: 8px 0 0;
+}
+
+@media (max-width: 800px) {
+  .score-summary {
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+.quick-stats {
   background: white;
   border-radius: 12px;
   padding: 24px;
 }
 
-.match-details-card h3 {
-  margin: 0 0 12px;
+.quick-stats h3 {
+  margin-top: 0;
 }
 
-.detail-list {
-  margin: 0;
-}
-
-.detail-row {
+.stat-row {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
   padding: 12px 0;
   border-bottom: 1px solid #ddd;
 }
 
-.detail-row:last-child {
-  border-bottom: none;
+/* =========================================================
+   LIVE VIEW -- full-screen, non-scrolling, split in two
+   ========================================================= */
+.lm-root {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-bg);
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--color-text);
 }
 
-.detail-row dt {
-  color: #667085;
+/* ---- Top bar: LIVE + match facts on the left, controls on the right ---- */
+.lm-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 18px;
+  background: #fff;
+  border-bottom: 1px solid var(--color-border-soft);
 }
 
-.detail-row dd {
+.lm-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.lm-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--color-danger);
+}
+
+.lm-live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-danger);
+  animation: lm-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes lm-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.lm-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border-soft);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lm-topbar .match-controls {
   margin: 0;
-  font-weight: 600;
-  text-align: right;
+  gap: 8px;
+  flex: 0 0 auto;
 }
 
-/* Broadcast-style scoreboard in the app's primary purple, with a green
-   arrow marking the server. Kept compact so it stays on screen while
-   points are being recorded below it. */
+.lm-topbar .cancel-match-button,
+.lm-topbar .end-match-button {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+/* ---- Scoreboard sits above the arena, broadcast-style ---- */
+.lm-scoreboard {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 16px clamp(16px, 3vw, 40px) 0;
+}
+
+.lm-scoreboard .score-board {
+  padding: 20px 26px;
+}
+
+.lm-scoreboard .sb-head,
+.lm-scoreboard .sb-row {
+  grid-template-columns: minmax(0, 1fr) 88px 88px 96px;
+  gap: 14px;
+}
+
+.lm-scoreboard .sb-row {
+  font-size: 22px;
+}
+
+.lm-scoreboard .sb-name {
+  font-size: 17px;
+}
+
+.lm-scoreboard .sb-cell {
+  padding: 5px 0;
+}
+
+/* ---- Arena: player card | point controls | opponent card ---- */
+.lm-arena {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns:
+    clamp(220px, 22vw, 300px)
+    minmax(0, 1fr)
+    clamp(220px, 22vw, 300px);
+  gap: clamp(16px, 2.5vw, 32px);
+  padding: 20px clamp(16px, 3vw, 40px);
+  align-items: stretch;
+}
+
+/* ---- Player / opponent identity cards ---- */
+.lm-id {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 20px;
+  padding: 32px 22px;
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: var(--shadow-card);
+}
+
+.lm-id-player { border-left: 5px solid var(--lm-a); }
+.lm-id-opponent { border-right: 5px solid var(--lm-b); }
+
+.lm-id-avatar {
+  flex: 0 0 auto;
+  width: clamp(84px, 9.5vw, 116px);
+  height: clamp(84px, 9.5vw, 116px);
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: clamp(22px, 2.6vw, 34px);
+  color: #fff;
+  background: var(--lm-a);
+}
+
+.lm-id-opponent .lm-id-avatar { background: var(--lm-b); }
+
+.lm-id-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lm-id-name {
+  font-weight: 800;
+  font-size: clamp(16px, 1.7vw, 20px);
+  line-height: 1.2;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.lm-id-meta {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  margin-top: 4px;
+}
+
+.lm-id-form-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.lm-id-form-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.lm-id-form {
+  display: flex;
+  gap: 5px;
+}
+
+.lm-form-pip {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.lm-form-pip.win { background: var(--color-success); color: #17200d; }
+.lm-form-pip.loss { background: var(--color-danger); }
+
+.lm-form-empty {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+/* ---- Centre column: VS strip above the single button block ---- */
+.lm-mid {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.lm-vs-row {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lm-vs-rule {
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.lm-vs {
+  font-size: clamp(18px, 2.2vw, 28px);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  padding: 4px 18px;
+  border-radius: 999px;
+  border: 2px dashed var(--color-border);
+}
+
+/* ---- Point controls (single, centred) ---- */
+.point-buttons {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  justify-content: center;
+}
+
+.pb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 1.6vw, 18px);
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(56vh, 460px);
+}
+
+.pb-grid .point-button {
+  aspect-ratio: auto;
+  max-width: none;
+  width: 100%;
+  height: 100%;
+  gap: 8px;
+  font-size: clamp(13px, 1.4vw, 16px);
+}
+
+.pb-grid .point-button svg {
+  width: clamp(20px, 2.4vw, 30px);
+  height: auto;
+}
+
+.pb-rally {
+  flex: 0 0 auto;
+}
+
+.pb-rally-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: 6px;
+}
+
+.pb-rally[aria-disabled="true"] .pb-rally-label {
+  opacity: 0.5;
+}
+
+.pb-rally-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.pb-rally-grid .rally-length-button {
+  height: 38px;
+}
+
+.pb-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  min-height: 1em;
+}
+
+/* ---- Bottom bar: last point + undo ---- */
+.lm-lastbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 18px;
+  background: #fff;
+  border-top: 1px solid var(--color-border-soft);
+}
+
+.lm-last-text {
+  min-width: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lm-last-text strong {
+  color: var(--color-text);
+}
+
+.lm-lastbar .undo-button {
+  flex: 0 0 auto;
+}
+
+/* =========================================================
+   SCOREBOARD (component markup unchanged)
+   ========================================================= */
 .score-board {
   background: linear-gradient(135deg, var(--color-accent), #7a4aa6);
   color: #fff;
   border-radius: 12px;
   padding: 18px;
+  flex: 0 0 auto;
 }
 
 .sb-grid {
@@ -170,7 +514,6 @@
   color: #fff;
 }
 
-/* Visually hidden, keeps the serving state announced to screen readers */
 .sb-serve-label {
   position: absolute;
   width: 1px;
@@ -196,80 +539,9 @@
   background: rgba(255, 255, 255, 0.16);
 }
 
-/* Post-match summary card (completed view) -- same primary look as the
-   live scoreboard, laid out as two stacked stats. */
-.score-summary {
-  background: linear-gradient(135deg, var(--color-accent), #7a4aa6);
-  color: #fff;
-  border-radius: 12px;
-  padding: 24px;
-  margin-bottom: 24px;
-
-  display: flex;
-  justify-content: space-around;
-  text-align: center;
-}
-
-.score-summary p {
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: rgba(255, 255, 255, 0.72);
-}
-
-.score-summary h2 {
-  font-size: 30px;
-  margin: 8px 0 0;
-}
-
-@media (max-width: 800px) {
-  .score-summary {
-    flex-direction: column;
-    gap: 16px;
-  }
-}
-
-.quick-stats,
-.point-entry {
-  background: white;
-  border-radius: 12px;
-  padding: 24px;
-}
-
-.quick-stats h3,
-.point-entry h2 {
-  margin-top: 0;
-}
-
-.stat-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 12px 0;
-  border-bottom: 1px solid #ddd;
-}
-
-.step-label {
-  margin-top: 24px;
-  font-weight: 600;
-}
-
-.button-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-}
-
-.button-grid.three-columns {
-  grid-template-columns: repeat(3, 1fr);
-  max-width: 380px;
-}
-
-.point-grid {
-  max-width: 520px;
-  grid-template-columns: repeat(3, minmax(100px, 1fr));
-  align-items: start;
-}
-
+/* =========================================================
+   SHARED BUTTONS (point outcomes, rally length, undo, controls)
+   ========================================================= */
 .point-button {
   aspect-ratio: 1 / 1;
   max-width: 116px;
@@ -294,7 +566,7 @@
   color: #475467;
 }
 
-.point-button:hover {
+.point-button:hover:not(:disabled) {
   background: #f2f4f7;
 }
 
@@ -307,32 +579,8 @@
   color: #5f3a8b !important;
 }
 
-/* Once the serve is armed, the outcome buttons light up lilac to show
-   they're now the live choices. */
-.point-grid.armed .point-button:not(:disabled) {
-  border-color: #b98ad9;
-  background: #e6d7f4;
-}
-
-.point-grid.armed .point-button:not(:disabled) svg {
-  color: #5f3a8b;
-}
-
-.point-grid.armed .point-button:not(:disabled):hover {
-  background: #dcc7ee;
-}
-
 .point-button.danger {
   border-color: #d92d20;
-}
-
-/* Keep the fault button's red edge even on the lilac wash. */
-.point-grid.armed .point-button.danger:not(:disabled) {
-  border-color: #d92d20;
-}
-
-.point-grid.armed .point-button.danger:not(:disabled) svg {
-  color: #d92d20;
 }
 
 .point-button.danger svg {
@@ -343,22 +591,6 @@
   opacity: 0.4;
   cursor: not-allowed;
   background: white;
-}
-
-@media (max-width: 500px) {
-  .button-grid.three-columns {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.rally-length-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  width: 100%;
-  max-width: 170px;
-  margin-top: 0;
-  align-self: stretch;
 }
 
 .rally-length-button {
@@ -379,46 +611,16 @@
   border-color: #98a2b3;
 }
 
-.rally-length-button.selected {
-  background: #f0e7fb !important;
-  border-color: #b98ad9 !important;
-  color: #5f3a8b !important;
-}
-
 .rally-length-button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
   background: #f5f5f5;
 }
 
-/* "Last point" summary + Undo, pinned to the bottom of the Record Point card */
-.point-entry-last {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid #e5e7eb;
-}
-
-.pel-text {
-  min-width: 0;
-  font-size: 14px;
-  color: #667085;
-}
-
-.pel-text strong {
-  color: var(--color-text);
-}
-
 .match-controls {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  justify-content: space-between;
-  margin-top: 20px;
 }
 
 .cancel-match-button {
@@ -436,6 +638,16 @@
   background: var(--color-danger-soft);
 }
 
+.end-match-button {
+  padding: 14px 22px;
+  border-radius: 8px;
+  border: none;
+  background: #222;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .undo-button {
   padding: 8px 16px;
   border-radius: 8px;
@@ -450,18 +662,58 @@
   cursor: not-allowed;
 }
 
-.end-match-button {
-  padding: 14px 22px;
-  border-radius: 8px;
-  border: none;
-  background: #222;
-  color: white;
-  font-weight: 600;
-  cursor: pointer;
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 860px) {
+  /* Stack: player card, controls, opponent card. Allow a scroll here only --
+     the three-column no-scroll layout needs the width. */
+  .lm-arena {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px 16px;
+    overflow-y: auto;
+  }
+
+  .lm-id {
+    padding: 18px;
+    gap: 12px;
+  }
+
+  .lm-mid {
+    order: 2;
+  }
 }
 
-@media (max-width: 800px) {
-  .live-layout {
-    grid-template-columns: 1fr;
+@media (max-height: 640px) {
+  .pb-grid {
+    max-height: none;
+  }
+
+  .lm-scoreboard {
+    padding-top: 10px;
+  }
+
+  .lm-scoreboard .score-board {
+    padding: 12px 20px;
+  }
+
+  .lm-scoreboard .sb-row {
+    font-size: 17px;
+  }
+
+  .lm-id {
+    padding: 16px;
+    gap: 10px;
+  }
+
+  .lm-id-avatar {
+    width: 60px;
+    height: 60px;
+    font-size: 20px;
+  }
+
+  .sb-row {
+    font-size: 15px;
   }
 }
