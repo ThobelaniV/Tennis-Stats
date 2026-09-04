@@ -214,8 +214,8 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 20px;
-  padding: 32px 22px;
+  gap: 18px;
+  padding: 24px 18px;
   border-radius: var(--radius-lg);
   background: #fff;
   box-shadow: var(--shadow-card);
@@ -226,15 +226,16 @@
 
 .lm-id-avatar {
   flex: 0 0 auto;
-  width: clamp(84px, 9.5vw, 116px);
-  height: clamp(84px, 9.5vw, 116px);
-  border-radius: 50%;
+  width: 100%;
+  max-width: clamp(190px, 21vw, 290px);
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: clamp(22px, 2.6vw, 34px);
+  font-size: clamp(42px, 5vw, 64px);
   color: #fff;
   background: var(--lm-a);
 }
@@ -257,12 +258,13 @@
 
 .lm-id-meta {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 5px;
   font-size: 13px;
   color: var(--color-text-muted);
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 .lm-id-form-group {
@@ -467,12 +469,74 @@
 }
 
 .sb-row {
+  position: relative;
   font-size: 18px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
+/* ---- Rally ball: rallies in the empty band between the serving player's
+   name and the score cells, clear of both. The track sits in the name
+   column, right-aligned, so the ball never crosses the name or the scores. */
+.sb-rally-track {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  align-self: stretch;
+  position: relative;
+  width: min(410px, 100%);
+  pointer-events: none;
+}
+
+.sb-rally-ball {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 19px;
+  height: 19px;
+  margin-top: -9.5px;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+  animation: sb-rally 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.sb-rally-ball circle {
+  fill: var(--color-success, #c7e94b);
+}
+
+.sb-rally-ball path {
+  fill: none;
+  stroke: rgba(23, 32, 13, 0.5);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+@keyframes sb-rally {
+  0% {
+    left: 0;
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    left: calc(100% - 19px);
+    transform: translateY(-7px) rotate(240deg);
+  }
+  100% {
+    left: 0;
+    transform: translateY(0) rotate(480deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-rally-ball {
+    animation: none;
+    left: calc(50% - 9.5px);
+  }
+}
+
 .sb-name {
+  grid-column: 1;
+  grid-row: 1;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -709,9 +773,8 @@
   }
 
   .lm-id-avatar {
-    width: 60px;
-    height: 60px;
-    font-size: 20px;
+    max-width: 96px;
+    font-size: 26px;
   }
 
   .sb-row {
