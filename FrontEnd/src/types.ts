@@ -175,6 +175,8 @@ export interface Match {
 
   playerBName: string
 
+  opponentSticker?: string
+
   /*
    * Doubles partners are typed-in names.
    */

@@ -312,11 +312,46 @@
     font-weight: 700;
 }
 
+.match-player,
+.match-opponent {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    text-align: center;
+}
+
+.match-player-portrait {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #eef4ef;
+    color: #4d7356;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.match-player-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .match-opponent {
     color: #55505c;
 
     font-size: 15px;
     font-weight: 500;
+}
+
+.match-opponent-sticker {
+    display: inline-block;
+    font-size: 42px;
+    line-height: 1;
 }
 
 .match-vs {

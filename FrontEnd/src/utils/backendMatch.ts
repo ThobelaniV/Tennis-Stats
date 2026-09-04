@@ -1,6 +1,7 @@
 import type { Handedness, Match, Player, Sex } from '../types'
 import type { Match as BackendMatch } from '../services/matchService'
 import type { Player as BackendPlayer } from '../services/playerService'
+import { getOpponentSticker } from './opponentSticker'
 
 // The Matches/Create-Match pages talk to the FastAPI backend, while live
 // scoring (and the dashboard/analytics pages) read the local DataContext
@@ -26,6 +27,7 @@ export function adaptBackendMatch(match: BackendMatch): Match {
     id: String(match.id),
     playerAId: String(match.player_id),
     playerBName: match.opponent_name,
+    opponentSticker: getOpponentSticker(match.id),
     partnerName: match.partner_name ?? undefined,
     opponentPartnerName: match.opponent_partner_name ?? undefined,
     status: toFrontendStatus(match.status),

@@ -2,6 +2,7 @@ import { HelpButton } from "../common/HelpButton";
 
 export type RadarMetric = {
   label: string;
+  symbol: string;
   // 0-100. Every metric plotted here is a percentage so the axes are directly
   // comparable on one scale, rather than mixing in raw counts like aces.
   value: number;
@@ -43,8 +44,8 @@ const PerformanceRadar = ({ metrics }: PerformanceRadarProps) => {
   return (
     <section className="analytics-card radar-card">
       <div className="help-head">
-        <h2>Performance Shape</h2>
-        <HelpButton title="Performance Shape">
+        <h2>Performance</h2>
+        <HelpButton title="Performance">
           <p>
             Five serve-and-rally figures -- first-serve %, first- and second-serve points won,
             rally win %, and games won % -- plotted together on one 0-100 scale.
@@ -96,7 +97,10 @@ const PerformanceRadar = ({ metrics }: PerformanceRadarProps) => {
                   className="radar-label"
                   style={{ left: `${(x / SIZE) * 100}%`, top: `${(y / SIZE) * 100}%` }}
                 >
-                  <span className="radar-label-title">{m.label}</span>
+                  <span className="radar-label-title">
+                    <span className="radar-label-symbol" aria-hidden="true">{m.symbol}</span>
+                    {m.label}
+                  </span>
                   <span className="radar-label-value">{m.value}%</span>
                 </div>
               );

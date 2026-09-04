@@ -12,12 +12,18 @@ import {
     createMatch
 } from "../../services/matchService";
 
+import {
+    OPPONENT_STICKERS,
+    saveOpponentSticker
+} from "../../utils/opponentSticker";
+
 import "./CreateMatchPage.css";
 
 
 interface MatchFormData {
     playerId: string;
     opponentName: string;
+    opponentSticker: string;
     partnerName: string;
     opponentPartnerName: string;
     date: string;
@@ -32,6 +38,7 @@ interface MatchFormData {
 const emptyFormData: MatchFormData = {
     playerId: "",
     opponentName: "",
+    opponentSticker: OPPONENT_STICKERS[0],
     partnerName: "",
     opponentPartnerName: "",
     date: "",
@@ -160,7 +167,7 @@ function CreateMatchPage() {
             setError("");
 
 
-            await createMatch({
+            const createdMatch = await createMatch({
 
                 player_id:
                     Number(formData.playerId),
@@ -203,6 +210,8 @@ function CreateMatchPage() {
                     "SCHEDULED"
 
             });
+
+            saveOpponentSticker(createdMatch.id, formData.opponentSticker);
 
 
             navigate("/matches");
@@ -330,6 +339,34 @@ function CreateMatchPage() {
                                     ))}
 
                                 </select>
+
+                            </div>
+
+
+                            <div className="form-field opponent-sticker-field">
+
+                                <label>
+                                    Opponent picture
+                                </label>
+
+                                <div
+                                    className="opponent-sticker-options"
+                                    role="radiogroup"
+                                    aria-label="Choose opponent picture"
+                                >
+                                    {OPPONENT_STICKERS.map(sticker => (
+                                        <button
+                                            key={sticker}
+                                            type="button"
+                                            className={`opponent-sticker-option ${formData.opponentSticker === sticker ? "selected" : ""}`}
+                                            aria-label={`Choose ${sticker} opponent picture`}
+                                            aria-pressed={formData.opponentSticker === sticker}
+                                            onClick={() => handleChange("opponentSticker", sticker)}
+                                        >
+                                            {sticker}
+                                        </button>
+                                    ))}
+                                </div>
 
                             </div>
 
@@ -589,25 +626,26 @@ function CreateMatchPage() {
 
                     <div className="players-summary">
 
-                        <span>
-                            Player:
-                        </span>
-
-                        <strong>
-
-                            {
-                                selectedPlayer
+                        <div className="summary-participant">
+                            {selectedPlayer?.photo ? (
+                                <img
+                                    className="summary-player-photo"
+                                    src={selectedPlayer.photo}
+                                    alt=""
+                                />
+                            ) : (
+                                <span className="summary-player-photo summary-player-photo-placeholder">
+                                    {selectedPlayer ? selectedPlayer.first_name.charAt(0) : "?"}
+                                </span>
+                            )}
+                            <span className="summary-participant-label">Player</span>
+                            <strong>
+                                {selectedPlayer
                                     ? `${selectedPlayer.first_name} ${selectedPlayer.last_name}`
-                                    : "Select player"
-                            }
-
-                            {
-                                formData.format === "Doubles" &&
-                                formData.partnerName &&
-                                ` / ${formData.partnerName}`
-                            }
-
-                        </strong>
+                                    : "Select player"}
+                                {formData.format === "Doubles" && formData.partnerName && ` / ${formData.partnerName}`}
+                            </strong>
+                        </div>
 
 
                         <div className="vs">
@@ -615,24 +653,16 @@ function CreateMatchPage() {
                         </div>
 
 
-                        <span>
-                            Opponent:
-                        </span>
-
-                        <strong>
-
-                            {
-                                formData.opponentName ||
-                                "Opponent"
-                            }
-
-                            {
-                                formData.format === "Doubles" &&
-                                formData.opponentPartnerName &&
-                                ` / ${formData.opponentPartnerName}`
-                            }
-
-                        </strong>
+                        <div className="summary-participant">
+                            <span className="summary-opponent-sticker">
+                                {formData.opponentSticker}
+                            </span>
+                            <span className="summary-participant-label">Opponent</span>
+                            <strong>
+                                {formData.opponentName || "Opponent"}
+                                {formData.format === "Doubles" && formData.opponentPartnerName && ` / ${formData.opponentPartnerName}`}
+                            </strong>
+                        </div>
 
                     </div>
 

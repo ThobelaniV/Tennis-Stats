@@ -31,6 +31,13 @@
   margin: 0;
 }
 
+.players-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .player-filter {
   flex-shrink: 0;
   padding: 6px 30px 6px 12px;
@@ -43,9 +50,32 @@
   cursor: pointer;
 }
 
-.player-filter:focus-visible {
+.player-filter-value,
+.player-filter-input {
+  min-width: 150px;
+}
+
+.player-filter-input {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-soft);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.player-filter:focus-visible,
+.player-filter-input:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
+}
+
+.player-search-btn {
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 /* One card per player, laid out in a responsive grid. */
@@ -105,6 +135,33 @@
   font-size: 13px;
   font-weight: 500;
   color: var(--color-text-muted);
+}
+
+.handedness-symbol {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+.handedness-symbol > span {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.handedness-symbol > strong {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 100%;
+  color: var(--color-text);
+  font-size: 8px;
+  line-height: 1;
+  text-align: center;
 }
 
 .player-card .player-delete-btn {

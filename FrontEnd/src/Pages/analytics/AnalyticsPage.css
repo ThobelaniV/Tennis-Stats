@@ -305,6 +305,13 @@
   line-height: 1.2;
 }
 
+.radar-label-symbol {
+  display: inline-block;
+  margin-right: 3px;
+  font-size: 20px;
+  line-height: 1;
+}
+
 .radar-label-value {
   font-size: 12px;
   font-weight: 700;

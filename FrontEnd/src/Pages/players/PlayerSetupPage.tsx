@@ -45,10 +45,17 @@ const emptyForm = {
 }
 
 
+type PlayerFilterField = 'all' | 'gender' | 'handedness' | 'winRate' | 'age' | 'height'
+
+type ActivePlayerFilter = {
+  field: PlayerFilterField
+  value: string
+}
+
 export function PlayerSetupPage() {
   // The roster talks to the backend; DataContext is the separate local store
   // that the analytics/dashboard pages read. Keep it in sync on delete.
-  const { removePlayer } = useData()
+  const { removePlayer, matches } = useData()
 
   const [players, setPlayers] = useState<Player[]>([])
   const [form, setForm] = useState(emptyForm)
@@ -58,8 +65,15 @@ export function PlayerSetupPage() {
   const [deletingId, setDeletingId] = useState<number | null>(null)
   const [error, setError] = useState('')
 
-  const [filter, setFilter] =
-    useState<'all' | 'Male' | 'Female' | 'Left' | 'Right'>('all')
+  const [filterField, setFilterField] =
+    useState<PlayerFilterField>('all')
+
+  const [filterValue, setFilterValue] = useState('')
+
+  const [activeFilter, setActiveFilter] = useState<ActivePlayerFilter>({
+    field: 'all',
+    value: '',
+  })
 
 
   const loadPlayers = async () => {
@@ -180,17 +194,91 @@ export function PlayerSetupPage() {
   }
 
 
+  const getPlayerWinRate = (playerId: number) => {
+    const playerMatches = matches.filter(
+      (match) =>
+        match.status === 'completed' &&
+        (match.playerAId === String(playerId) || match.playerBId === String(playerId))
+    )
+
+    if (playerMatches.length === 0) {
+      return 0
+    }
+
+    const wins = playerMatches.filter((match) => {
+      const isA = match.playerAId === String(playerId)
+      return (isA && match.state.winner === 'A') || (!isA && match.state.winner === 'B')
+    }).length
+
+    return wins / playerMatches.length
+  }
+
+
   const visiblePlayers = players.filter((player) => {
-    if (filter === 'all') {
+    const field = activeFilter.field
+    const value = activeFilter.value
+
+    if (field === 'all') {
       return true
     }
 
-    if (filter === 'Male' || filter === 'Female') {
-      return player.sex === filter
+    if (field === 'gender') {
+      return !value || player.sex === value
     }
 
-    return player.handedness === filter
+    if (field === 'handedness') {
+      return !value || player.handedness === value
+    }
+
+    if (field === 'age') {
+      if (!value) {
+        return true
+      }
+
+      const targetAge = Number(value)
+      return Number.isFinite(targetAge) && player.age === targetAge
+    }
+
+    if (field === 'height') {
+      if (!value) {
+        return true
+      }
+
+      const targetHeight = Number(value)
+      return Number.isFinite(targetHeight) && player.height === targetHeight
+    }
+
+    if (field === 'winRate') {
+      if (!value) {
+        return true
+      }
+
+      const winRate = getPlayerWinRate(player.id)
+
+      switch (value) {
+        case '0-25':
+          return winRate >= 0 && winRate < 0.25
+        case '25-50':
+          return winRate >= 0.25 && winRate < 0.5
+        case '50-75':
+          return winRate >= 0.5 && winRate < 0.75
+        case '75-100':
+          return winRate >= 0.75
+        default:
+          return true
+      }
+    }
+
+    return true
   })
+
+
+  const handleSearch = () => {
+    setActiveFilter({
+      field: filterField,
+      value: filterValue,
+    })
+  }
 
 
   const handleDelete = async (
@@ -458,20 +546,82 @@ export function PlayerSetupPage() {
             Players ({visiblePlayers.length})
           </h3>
 
-          <select
-            className="player-filter"
-            aria-label="Filter players"
-            value={filter}
-            onChange={(e) =>
-              setFilter(e.target.value as typeof filter)
-            }
-          >
-            <option value="all">All players</option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-            <option value="Left">Left-handed</option>
-            <option value="Right">Right-handed</option>
-          </select>
+          <div className="players-filter-bar">
+            <select
+              className="player-filter"
+              aria-label="Choose player filter category"
+              value={filterField}
+              onChange={(e) => {
+                const nextField = e.target.value as PlayerFilterField
+                setFilterField(nextField)
+                setFilterValue('')
+              }}
+            >
+              <option value="all">All players</option>
+              <option value="gender">Gender</option>
+              <option value="handedness">Handedness</option>
+              <option value="winRate">Win rate</option>
+              <option value="age">Age</option>
+              <option value="height">Height</option>
+            </select>
+
+            {filterField === 'gender' && (
+              <select
+                className="player-filter player-filter-value"
+                value={filterValue}
+                onChange={(e) => setFilterValue(e.target.value)}
+              >
+                <option value="">Select gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            )}
+
+            {filterField === 'handedness' && (
+              <select
+                className="player-filter player-filter-value"
+                value={filterValue}
+                onChange={(e) => setFilterValue(e.target.value)}
+              >
+                <option value="">Select handedness</option>
+                <option value="Right">Right-handed</option>
+                <option value="Left">Left-handed</option>
+              </select>
+            )}
+
+            {filterField === 'winRate' && (
+              <select
+                className="player-filter player-filter-value"
+                value={filterValue}
+                onChange={(e) => setFilterValue(e.target.value)}
+              >
+                <option value="">Select win rate</option>
+                <option value="75-100">75% to 100%</option>
+                <option value="50-75">50% to 75%</option>
+                <option value="25-50">25% to 50%</option>
+                <option value="0-25">0% to 25%</option>
+              </select>
+            )}
+
+            {(filterField === 'age' || filterField === 'height') && (
+              <input
+                className="player-filter player-filter-input"
+                type="number"
+                min={0}
+                placeholder={filterField === 'age' ? 'Age' : 'Height (cm)'}
+                value={filterValue}
+                onChange={(e) => setFilterValue(e.target.value)}
+              />
+            )}
+
+            <button
+              type="button"
+              className="btn-primary player-search-btn"
+              onClick={handleSearch}
+            >
+              Search
+            </button>
+          </div>
         </div>
 
 
@@ -523,7 +673,16 @@ export function PlayerSetupPage() {
                   {player.handedness && (
                     <>
                       {' • '}
-                      {player.handedness}-handed
+                      <span
+                        className="handedness-symbol"
+                        aria-label={`${player.handedness}-handed`}
+                        title={`${player.handedness}-handed`}
+                      >
+                        <span aria-hidden="true">✋</span>
+                        <strong>
+                          {player.handedness === 'Right' ? 'R' : 'L'}
+                        </strong>
+                      </span>
                     </>
                   )}
 

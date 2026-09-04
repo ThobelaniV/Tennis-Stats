@@ -1199,6 +1199,9 @@ const AnalyticsPage = () => {
       label:
         "1st Serve %",
 
+      symbol:
+        "🎾",
+
       value:
         pointStats
           .firstServePercentage,
@@ -1207,6 +1210,9 @@ const AnalyticsPage = () => {
     {
       label:
         "1st Serve Won %",
+
+      symbol:
+        "🎯",
 
       value:
         pointStats
@@ -1217,6 +1223,9 @@ const AnalyticsPage = () => {
       label:
         "2nd Serve Won %",
 
+      symbol:
+        "↪",
+
       value:
         pointStats
           .secondServePointsWonPercentage,
@@ -1226,6 +1235,9 @@ const AnalyticsPage = () => {
       label:
         "Rally Win %",
 
+      symbol:
+        "↔",
+
       value:
         pointStats
           .rallyWinPercentage,
@@ -1234,6 +1246,9 @@ const AnalyticsPage = () => {
     {
       label:
         "Games Won %",
+
+      symbol:
+        "🏆",
 
       value:
         gamesWonRate,

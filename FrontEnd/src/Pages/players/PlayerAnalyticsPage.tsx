@@ -15,7 +15,8 @@ import { fullName } from '../../utils/playerName'
 import { teamAName, teamBName } from '../../utils/matchDisplay'
 import { formatMatchScore } from '../../utils/tennisScoring'
 import { adaptBackendMatch, adaptBackendPlayer } from '../../utils/backendMatch'
-import { getPlayer as getPlayerApi } from '../../services/playerService'
+import { fileToResizedDataUrl } from '../../utils/imageResize'
+import { getPlayer as getPlayerApi, updatePlayer as updatePlayerApi } from '../../services/playerService'
 import { getMatches as getMatchesApi } from '../../services/matchService'
 import {
   getPlayerNotes,
@@ -31,7 +32,7 @@ import {
   deleteTrainingFocus,
   type TrainingFocusItem,
 } from '../../services/trainingFocusService'
-import { MedalIcon, NotesIcon, PulseIcon, RacketIcon, TrophyIcon } from '../../Components/dashboard/icons'
+import { MedalIcon, NotesIcon, PulseIcon, RacketIcon } from '../../Components/dashboard/icons'
 import './PlayerAnalyticsPage.css'
 
 // Markers so the single player-level "Suggested training" / "Coach note" rows
@@ -39,10 +40,25 @@ import './PlayerAnalyticsPage.css'
 const TRAINING_TITLE = 'Suggested training'
 const COACH_NOTE_CATEGORY = 'general'
 
+const emptyProfileForm = {
+  name: '',
+  surname: '',
+  age: '',
+  handedness: '',
+  sex: '',
+  height: '',
+  photo: '',
+}
+
 export function PlayerAnalyticsPage() {
   const { playerId } = useParams<{ playerId: string }>()
-  const { players, matches, getPlayer, upsertPlayer, upsertMatch } = useData()
+  const { players, matches, getPlayer, upsertPlayer, upsertMatch, updatePlayer } = useData()
   const player = playerId ? getPlayer(playerId) : undefined
+
+  const [isEditingProfile, setIsEditingProfile] = useState(false)
+  const [profileForm, setProfileForm] = useState(emptyProfileForm)
+  const [profileError, setProfileError] = useState('')
+  const [profileSaving, setProfileSaving] = useState(false)
 
   // The roster page talks to the FastAPI backend, so a player opened from there
   // isn't in the local DataContext store yet. Pull the player (and their
@@ -55,6 +71,20 @@ export function PlayerAnalyticsPage() {
   useEffect(() => {
     setPhotoBroken(false)
   }, [player?.photo])
+
+  useEffect(() => {
+    if (!player) return
+
+    setProfileForm({
+      name: player.name ?? '',
+      surname: player.surname ?? '',
+      age: player.age ? String(player.age) : '',
+      handedness: player.handedness ?? '',
+      sex: player.sex ?? '',
+      height: player.height ? String(player.height) : '',
+      photo: player.photo ?? '',
+    })
+  }, [player])
 
   useEffect(() => {
     if (!playerId || player) return
@@ -123,6 +153,94 @@ export function PlayerAnalyticsPage() {
         <p className="empty-state">Loading player...</p>
       </div>
     )
+  }
+
+  const updateProfileField =
+    (field: keyof typeof emptyProfileForm) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+      setProfileForm((prev) => ({
+        ...prev,
+        [field]: e.target.value,
+      }))
+    }
+
+  const handleProfilePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+
+    if (!file) {
+      return
+    }
+
+    try {
+      const dataUrl = await fileToResizedDataUrl(file)
+      setProfileForm((prev) => ({ ...prev, photo: dataUrl }))
+    } catch (err) {
+      console.error(err)
+      setProfileError('Could not read that image.')
+    }
+  }
+
+  const saveProfile = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    if (!player) {
+      return
+    }
+
+    const firstName = profileForm.name.trim()
+    const lastName = profileForm.surname.trim()
+
+    if (!firstName || !lastName || !profileForm.age) {
+      setProfileError('Name, surname and age are required.')
+      return
+    }
+
+    const age = Number(profileForm.age)
+    const height = profileForm.height ? Number(profileForm.height) : null
+
+    if (Number.isNaN(age) || age <= 0) {
+      setProfileError('Please enter a valid age.')
+      return
+    }
+
+    if (height !== null && (Number.isNaN(height) || height <= 0)) {
+      setProfileError('Please enter a valid height.')
+      return
+    }
+
+    try {
+      setProfileSaving(true)
+      setProfileError('')
+
+      const updated = await updatePlayerApi(Number(player.id), {
+        first_name: firstName,
+        last_name: lastName,
+        age,
+        handedness: profileForm.handedness.trim() || null,
+        sex: profileForm.sex.trim() || null,
+        height,
+        photo: profileForm.photo.trim() || null,
+      })
+
+      const nextPlayer = adaptBackendPlayer(updated)
+      upsertPlayer(nextPlayer)
+      updatePlayer(player.id, {
+        name: nextPlayer.name,
+        surname: nextPlayer.surname,
+        age: nextPlayer.age,
+        handedness: nextPlayer.handedness,
+        sex: nextPlayer.sex,
+        height: nextPlayer.height,
+        photo: nextPlayer.photo,
+      })
+
+      setIsEditingProfile(false)
+    } catch (err) {
+      console.error('Failed to update player profile:', err)
+      setProfileError('Could not save the profile changes.')
+    } finally {
+      setProfileSaving(false)
+    }
   }
 
   const saveTraining = async (value: string) => {
@@ -218,11 +336,11 @@ export function PlayerAnalyticsPage() {
   const gamesWonPercentage = onCourtTotals.games > 0 ? Math.round((gamesWon / onCourtTotals.games) * 100) : 0
 
   const radarMetrics = [
-    { label: '1st Serve %', value: pointStats.firstServePercentage },
-    { label: '1st Serve Won %', value: pointStats.firstServePointsWonPercentage },
-    { label: '2nd Serve Won %', value: pointStats.secondServePointsWonPercentage },
-    { label: 'Rally Win %', value: pointStats.rallyWinPercentage },
-    { label: 'Games Won %', value: gamesWonPercentage },
+    { label: '1st Serve %', symbol: '🎾', value: pointStats.firstServePercentage },
+    { label: '1st Serve Won %', symbol: '🎯', value: pointStats.firstServePointsWonPercentage },
+    { label: '2nd Serve Won %', symbol: '↪', value: pointStats.secondServePointsWonPercentage },
+    { label: 'Rally Win %', symbol: '↔', value: pointStats.rallyWinPercentage },
+    { label: 'Games Won %', symbol: '🏆', value: gamesWonPercentage },
   ]
 
   type Attr = { label: string; value: ReactNode }
@@ -251,11 +369,25 @@ export function PlayerAnalyticsPage() {
       <header className="page-header">
         <div>
           <h1>{fullName(player)}</h1>
-          <p className="page-subtitle">Player analytics</p>
+          <p className="page-subtitle">Player profile</p>
         </div>
-        <Link className="btn-ghost" to="/players">
-          Back to roster
-        </Link>
+
+        <div className="player-page-actions">
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => {
+              setIsEditingProfile((current) => !current)
+              setProfileError('')
+            }}
+          >
+            {isEditingProfile ? 'Cancel' : 'Edit profile'}
+          </button>
+
+          <Link className="btn-ghost" to="/players">
+            Back to roster
+          </Link>
+        </div>
       </header>
 
       {/* Profile + form sit side by side, above the stat tiles */}
@@ -272,23 +404,97 @@ export function PlayerAnalyticsPage() {
             <div className="player-photo player-photo--fallback">{initials(fullName(player))}</div>
           )}
 
-          <div className="player-profile-info">
-            <h2>{fullName(player)}</h2>
-            <p className="player-profile-sub">On your roster</p>
+          {isEditingProfile ? (
+            <form className="player-profile-edit-form" onSubmit={saveProfile}>
+              <div className="player-profile-edit-header">
+                <h2>Edit profile</h2>
+              </div>
 
-            {attributes.length > 0 ? (
-              <dl className="player-attrs">
-                {attributes.map((attr) => (
-                  <div key={attr.label}>
-                    <dt>{attr.label}</dt>
-                    <dd>{attr.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : (
-              <p className="empty-state">No profile details captured yet.</p>
-            )}
-          </div>
+              <div className="photo-picker-field">
+                <label htmlFor="edit-player-photo">Picture</label>
+
+                <label className="photo-picker">
+                  {profileForm.photo ? (
+                    <img className="photo-picker-preview" src={profileForm.photo} alt="Player preview" />
+                  ) : (
+                    <span className="photo-picker-placeholder">+</span>
+                  )}
+
+                  <input id="edit-player-photo" type="file" accept="image/*" onChange={handleProfilePhotoChange} />
+                </label>
+              </div>
+
+              <div className="player-profile-edit-grid">
+                <div className="form-field">
+                  <label htmlFor="edit-player-name">Name</label>
+                  <input id="edit-player-name" value={profileForm.name} onChange={updateProfileField('name')} required />
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="edit-player-surname">Surname</label>
+                  <input id="edit-player-surname" value={profileForm.surname} onChange={updateProfileField('surname')} required />
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="edit-player-age">Age</label>
+                  <input id="edit-player-age" type="number" min={1} value={profileForm.age} onChange={updateProfileField('age')} required />
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="edit-player-handedness">Handedness</label>
+                  <select id="edit-player-handedness" value={profileForm.handedness} onChange={updateProfileField('handedness')}>
+                    <option value="">Select handedness</option>
+                    <option value="Right">Right-handed</option>
+                    <option value="Left">Left-handed</option>
+                  </select>
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="edit-player-sex">Sex</label>
+                  <select id="edit-player-sex" value={profileForm.sex} onChange={updateProfileField('sex')}>
+                    <option value="">Select</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="edit-player-height">Height (cm)</label>
+                  <input id="edit-player-height" type="number" min={1} value={profileForm.height} onChange={updateProfileField('height')} />
+                </div>
+              </div>
+
+              {profileError && <p className="error-message">{profileError}</p>}
+
+              <div className="player-profile-edit-actions">
+                <button type="submit" className="btn-primary" disabled={profileSaving}>
+                  {profileSaving ? 'Saving...' : 'Save changes'}
+                </button>
+
+                <button type="button" className="btn-ghost" onClick={() => setIsEditingProfile(false)}>
+                  Cancel
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="player-profile-info">
+              <h2>{fullName(player)}</h2>
+              <p className="player-profile-sub">On your roster</p>
+
+              {attributes.length > 0 ? (
+                <dl className="player-attrs">
+                  {attributes.map((attr) => (
+                    <div key={attr.label}>
+                      <dt>{attr.label}</dt>
+                      <dd>{attr.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <p className="empty-state">No profile details captured yet.</p>
+              )}
+            </div>
+          )}
         </Card>
 
         <Card className="player-form-card">
@@ -314,15 +520,40 @@ export function PlayerAnalyticsPage() {
         </Card>
       </div>
 
-      {/* Win rate sits in the same row as the match counts rather than its own card */}
-      <div className="dashboard-stat-grid player-stat-grid">
-        <StatTile label="Matches played" value={completedMatches} icon={PulseIcon} />
-        <StatTile label="Wins" value={wins} icon={TrophyIcon} />
-        <StatTile label="Losses" value={losses} icon={MedalIcon} />
+      <div className="dashboard-stat-grid">
         <StatTile
-          label="Win rate"
-          value={completedMatches === 0 ? '—' : `${Math.round(winRate * 100)}%`}
-          icon={TrophyIcon}
+          label="Matches played"
+          value={
+            <div className="match-ball-summary">
+              <div
+                className="match-ball-count"
+                aria-label={`${wins} wins and ${losses} losses`}
+                title={`${wins} wins and ${losses} losses`}
+              >
+                {Array.from({ length: wins }, (_, index) => (
+                  <span
+                    key={`win-${index}`}
+                    className="match-ball match-ball-win"
+                    aria-hidden="true"
+                  />
+                ))}
+                {Array.from({ length: losses }, (_, index) => (
+                  <span
+                    key={`loss-${index}`}
+                    className="match-ball match-ball-loss"
+                    aria-hidden="true"
+                  />
+                ))}
+                {completedMatches === 0 && (
+                  <span className="match-ball-empty">—</span>
+                )}
+              </div>
+              <span className="match-ball-win-rate">
+                Win rate: {completedMatches === 0 ? '—' : `${Math.round(winRate * 100)}%`}
+              </span>
+            </div>
+          }
+          icon={PulseIcon}
         />
       </div>
 

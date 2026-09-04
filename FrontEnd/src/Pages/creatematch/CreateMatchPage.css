@@ -99,6 +99,67 @@
   flex-wrap: wrap;
 }
 
+.opponent-sticker-options {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.opponent-sticker-option {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--color-border-soft);
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.opponent-sticker-option:hover,
+.opponent-sticker-option.selected {
+  border-color: var(--color-accent);
+  background: var(--color-bg-alt);
+  box-shadow: 0 0 0 2px rgba(25, 132, 79, 0.15);
+}
+
+.summary-opponent-sticker {
+  display: inline-block;
+  font-size: 42px;
+  line-height: 1;
+}
+
+.summary-participant {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 120px;
+  text-align: center;
+}
+
+.summary-participant-label {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.summary-player-photo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--color-bg-alt);
+}
+
+.summary-player-photo-placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  font-size: 24px;
+  font-weight: 700;
+}
+
 .option {
   padding: 10px 18px;
   border: 1px solid var(--color-border);

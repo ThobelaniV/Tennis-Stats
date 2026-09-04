@@ -1,4 +1,4 @@
-/* The Performance Shape radar (shared with the match analytics page) renders
+/* The Performance radar (shared with the match analytics page) renders
    as a plain .analytics-card -- give it the same surface as the other cards
    on this page. */
 .page .analytics-card {
@@ -6,7 +6,7 @@
   margin-bottom: 20px;
 }
 
-/* Performance shape + recent games side by side */
+/* Performance radar + recent games side by side */
 .player-analytics-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -71,9 +71,47 @@
   flex-direction: column;
 }
 
+.player-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .player-profile-info h2 {
   margin: 0 0 2px;
   font-size: 22px;
+}
+
+.player-profile-edit-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.player-profile-edit-header h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.player-profile-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.player-profile-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 700px) {
+  .player-profile-edit-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .player-profile-sub {
@@ -173,17 +211,63 @@
   }
 }
 
-/* Widen the shared 3-column dashboard-stat-grid to fit the Win rate tile alongside
-   Matches played/Wins/Losses. Compound selector so it reliably beats the base
-   3-column rule regardless of CSS import order (plain global stylesheets, no modules). */
-.dashboard-stat-grid.player-stat-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.match-ball-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 }
 
-@media (max-width: 900px) {
-  .dashboard-stat-grid.player-stat-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.match-ball-count {
+  display: flex;
+  align-items: center;
+  align-content: flex-start;
+  gap: 6px;
+  min-height: 32px;
+  flex-wrap: wrap;
+}
+
+.match-ball {
+  position: relative;
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 50%;
+  box-shadow: inset -2px -2px 3px rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
+.match-ball-win {
+  background: #65b84f;
+}
+
+.match-ball-loss {
+  overflow: hidden;
+  background: #e05252;
+}
+
+.match-ball-loss::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: -3px;
+  width: 28px;
+  height: 4px;
+  background: #f7d6d6;
+  transform: rotate(-35deg);
+}
+
+.match-ball-empty {
+  color: var(--color-text-muted);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.match-ball-win-rate {
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 /* Age/Height/Handedness/Sex grid on the profile card */
@@ -218,6 +302,10 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  max-height: 276px;
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
 }
 
 .game-row {

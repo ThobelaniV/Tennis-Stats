@@ -12,6 +12,10 @@ import {
     type Player
 } from "../../services/playerService";
 
+import {
+    getOpponentSticker
+} from "../../utils/opponentSticker";
+
 import "./MatchPage.css";
 
 
@@ -94,9 +98,23 @@ function MatchesPage() {
 
         if (selectedFilter === "Upcoming") {
 
-            return matches.filter(
-                match => match.status === "SCHEDULED"
-            );
+            return matches
+                .filter(
+                    match => match.status === "SCHEDULED"
+                )
+                .sort((first, second) => {
+                    if (!first.match_date) return 1;
+                    if (!second.match_date) return -1;
+
+                    const firstDate = new Date(
+                        `${first.match_date}T${first.start_time || "00:00:00"}`
+                    ).getTime();
+                    const secondDate = new Date(
+                        `${second.match_date}T${second.start_time || "00:00:00"}`
+                    ).getTime();
+
+                    return firstDate - secondDate;
+                });
 
         }
 
@@ -323,6 +341,9 @@ function MatchesPage() {
                         playerName={
                             getPlayerName(match.player_id)
                         }
+                        playerPhoto={
+                            players.find(player => player.id === match.player_id)?.photo ?? undefined
+                        }
                         outcome={
                             outcomeById.get(String(match.id))
                         }
@@ -368,6 +389,8 @@ interface MatchCardProps {
 
     playerName: string;
 
+    playerPhoto?: string;
+
     // Win/loss for a completed match, resolved from the local store. Undefined
     // when the backend match has no local score data.
     outcome?: "win" | "loss";
@@ -393,6 +416,7 @@ interface MatchCardProps {
 function MatchCard({
     match,
     playerName,
+    playerPhoto,
     outcome,
     onOpenAnalytics,
     onOpenLive,
@@ -468,7 +492,19 @@ function MatchCard({
                 <div className="match-matchup">
 
                     <span className="match-side match-player">
-                        {playerSide}
+                        <span className="match-player-portrait">
+                            {playerPhoto ? (
+                                <img
+                                    src={playerPhoto}
+                                    alt=""
+                                />
+                            ) : (
+                                <span>
+                                    {playerName.charAt(0)}
+                                </span>
+                            )}
+                        </span>
+                        <span>{playerSide}</span>
                     </span>
 
                     <span className="match-vs">
@@ -476,7 +512,13 @@ function MatchCard({
                     </span>
 
                     <span className="match-side match-opponent">
-                        {opponentSide}
+                        <span
+                            className="match-opponent-sticker"
+                            aria-label="Opponent picture"
+                        >
+                            {getOpponentSticker(match.id)}
+                        </span>
+                        <span>{opponentSide}</span>
                     </span>
 
                 </div>

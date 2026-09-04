@@ -100,14 +100,28 @@ export function NotesIcon(props: IconProps) {
 }
 
 export function TrophyIcon(props: IconProps) {
+  const size = props.size ?? 28
+
   return (
-    <OutlineIcon {...props}>
+    <svg
+      {...props}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="#f2c14e"
+      stroke="#a66a00"
+      strokeWidth={1.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M7 4h10v4a5 5 0 0 1-10 0V4z" />
       <path d="M7 5H4.5A2.5 2.5 0 0 0 7 9.5" />
       <path d="M17 5h2.5A2.5 2.5 0 0 1 17 9.5" />
       <line x1="12" y1="13" x2="12" y2="17" />
       <path d="M9 17h6l1 4H8l1-4z" />
-    </OutlineIcon>
+      <path d="M9 6h6" stroke="#ffe9a3" />
+    </svg>
   )
 }
 

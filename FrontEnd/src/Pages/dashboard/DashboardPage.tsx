@@ -43,11 +43,19 @@ import {
 } from "../../utils/playerName";
 
 import {
+  initials
+} from "../../utils/initials";
+
+import {
   CalendarIcon,
   MedalIcon,
   PlayersIcon,
   TrophyIcon
 } from "../../Components/dashboard/icons";
+
+import {
+  GenderIcon
+} from "../../Components/common/GenderIcon";
 
 import {
   getPlayers
@@ -249,11 +257,36 @@ export function DashboardPage() {
           match =>
             match.status ===
             "upcoming"
-        ),
+        ).sort((first, second) => {
+          const firstDate = first.playedAt
+            ? new Date(first.playedAt).getTime()
+            : Number.MAX_SAFE_INTEGER;
+          const secondDate = second.playedAt
+            ? new Date(second.playedAt).getTime()
+            : Number.MAX_SAFE_INTEGER;
+
+          return firstDate - secondDate;
+        }),
       [
         matches
       ]
     );
+
+
+  const malePlayers =
+    players.filter(
+      player =>
+        player.sex ===
+        "Male"
+    ).length;
+
+
+  const femalePlayers =
+    players.filter(
+      player =>
+        player.sex ===
+        "Female"
+    ).length;
 
 
   const completed =
@@ -307,7 +340,7 @@ export function DashboardPage() {
           )
           .slice(
             0,
-            3
+            6
           ),
       [
         playerStats
@@ -486,7 +519,23 @@ export function DashboardPage() {
         <StatTile
           label="Players"
           value={
-            players.length
+            <div className="dashboard-gender-players">
+              <span className="dashboard-gender-player-group" title={`${malePlayers} male players`}>
+                {Array.from({ length: malePlayers }).map((_, index) => (
+                  <span key={`male-${index}`} className="dashboard-gender-icon dashboard-gender-icon-male" aria-label="male player">
+                    🩳
+                  </span>
+                ))}
+              </span>
+
+              <span className="dashboard-gender-player-group" title={`${femalePlayers} female players`}>
+                {Array.from({ length: femalePlayers }).map((_, index) => (
+                  <span key={`female-${index}`} className="dashboard-gender-icon dashboard-gender-icon-female" aria-label="female player">
+                    👗
+                  </span>
+                ))}
+              </span>
+            </div>
           }
           to="/players"
           icon={
@@ -505,19 +554,16 @@ export function DashboardPage() {
 
               : `${overallWinRate}%`
           }
+          progress={
+            totalCompleted ===
+            0
+
+              ? 0
+
+              : overallWinRate
+          }
           icon={
             TrophyIcon
-          }
-        />
-
-
-        <StatTile
-          label="Matches completed"
-          value={
-            completed.length
-          }
-          icon={
-            MedalIcon
           }
         />
 
@@ -527,6 +573,7 @@ export function DashboardPage() {
           value={
             upcoming.length
           }
+          to="/matches"
           icon={
             CalendarIcon
           }
@@ -671,6 +718,12 @@ export function DashboardPage() {
                     : "TBD";
 
 
+                const displayName =
+                  fullName(stats.player);
+
+                const avatarInitials =
+                  initials(displayName);
+
                 return (
 
                   <li
@@ -679,73 +732,117 @@ export function DashboardPage() {
                     }
                   >
 
-                    <Link
-                      to={
-                        `/players/${
-                          stats.player.id
-                        }`
-                      }
-                      className="performer-row"
-                    >
+                    <div className="performer-row">
 
-                      <span className="performer-rank">
-                        #{index + 1}
-                      </span>
+                      <Link
+                        to={
+                          `/players/${
+                            stats.player.id
+                          }`
+                        }
+                        className="performer-profile-link"
+                      >
 
-
-                      <div className="performer-main">
-
-                        <span className="performer-name">
-                          {
-                            fullName(
-                              stats.player
-                            )
-                          }
+                        <span className="performer-rank">
+                          #{index + 1}
                         </span>
 
-                      </div>
+
+                        {stats.player.photo ? (
+                          <img
+                            className="performer-avatar"
+                            src={stats.player.photo}
+                            alt={displayName}
+                          />
+                        ) : (
+                          <span className="performer-avatar performer-avatar-fallback">
+                            {avatarInitials}
+                          </span>
+                        )}
+
+
+                        <div className="performer-main">
+
+                          <span className="performer-name">
+                            {displayName}
+                          </span>
+
+                        </div>
+
+                      </Link>
 
 
                       <div className="performer-side">
 
-                        <div className="performer-metrics">
+                        <div className="performer-win-rate">
 
-                          <span>
-                            {stats.wins}W
-                          </span>
+                          <div className="performer-win-rate-header">
 
-                          <span>
-                            {stats.losses}L
-                          </span>
+                            <span>
+                              Win rate
+                            </span>
 
-                          <span>
-                            {
-                              Math.round(
-                                stats.winRate *
-                                100
-                              )
-                            }% win rate
-                          </span>
+                            <strong>
+                              {
+                                Math.round(
+                                  stats.winRate *
+                                  100
+                                )
+                              }
+                              %
+                            </strong>
+
+                          </div>
+
+
+                          <div
+                            className="performer-win-rate-track"
+                            aria-label={`${Math.round(stats.winRate * 100)} percent win rate`}
+                          >
+
+                            <div
+                              className="performer-win-rate-fill"
+                              style={{
+                                width: `${Math.round(stats.winRate * 100)}%`,
+                              }}
+                            />
+
+                          </div>
+
+
+                          <div className="performer-win-rate-scale">
+
+                            <span>
+                              0%
+                            </span>
+
+                            <span>
+                              100%
+                            </span>
+
+                          </div>
 
                         </div>
 
 
-                        <div className="performer-next-match">
-
-                          Next match:{" "}
-                          {nextOpponent}
-
-                          {
-                            nextMatch
-                              ? ` • ${nextMatchDate}`
-                              : ""
-                          }
-
-                        </div>
+                        {nextMatch ? (
+                          <Link
+                            to="/matches"
+                            className="performer-next-match-link"
+                          >
+                            Next match:{" "}
+                            {nextOpponent}
+                            {` • ${nextMatchDate}`}
+                          </Link>
+                        ) : (
+                          <div className="performer-next-match">
+                            Next match: No upcoming match
+                          </div>
+                        )}
 
                       </div>
 
-                    </Link>
+                    </div>
 
                   </li>
 
@@ -800,10 +897,6 @@ export function DashboardPage() {
             recentCompleted.map(
               match => {
 
-                /*
-                 * Side A is the roster player tracked
-                 * by MatchPoint.
-                 */
                 const won =
                   match.state.winner ===
                   "A";
@@ -866,15 +959,20 @@ export function DashboardPage() {
                     <span
                       className={
                         won
-                          ? "tag tag-win"
-                          : "tag tag-loss"
+                          ? "tag tag-win recent-result-badge"
+                          : "tag tag-loss recent-result-badge"
+                      }
+                      aria-label={
+                        won
+                          ? "Win"
+                          : "Loss"
                       }
                     >
 
                       {
                         won
-                          ? "WIN"
-                          : "LOSS"
+                          ? <TrophyIcon size={26} />
+                          : "L"
                       }
 
                     </span>
@@ -890,6 +988,7 @@ export function DashboardPage() {
         </div>
 
       </Card>
+
 
     </div>
 
