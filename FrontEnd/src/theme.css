@@ -106,3 +106,33 @@ button {
   color: var(--color-text-muted);
   font-size: 14px;
 }
+
+/* Monochrome PNG icons (FrontEnd/public/icons) painted with currentColor via a
+   mask, so they recolour to their context just like the inline SVG icons. */
+.app-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.app-icon-dashboard {
+  -webkit-mask-image: url(/icons/dashboard.png);
+  mask-image: url(/icons/dashboard.png);
+}
+
+.app-icon-players {
+  -webkit-mask-image: url(/icons/players.png);
+  mask-image: url(/icons/players.png);
+}
+
+.app-icon-matches {
+  -webkit-mask-image: url(/icons/matches.png);
+  mask-image: url(/icons/matches.png);
+}

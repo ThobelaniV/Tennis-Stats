@@ -1,16 +1,17 @@
 import type { PointData, Side } from '../types'
 
-// Who won a recorded point. Ace/double-fault are relative to who served
+// Who won a recorded point. Every outcome is relative to who served
 // (point.server, defaulting to 'A' for points recorded before serve
-// alternation existed). Rally Won/Lost stay relative to OUR tracked player
-// (A) regardless of who served -- the coach is only tracking A's own rally
-// performance, so "Rally Won" always means A won it, even on the opponent's serve.
+// alternation existed): an ace goes to the server, a double fault to the
+// returner, and "Rally Won" / "Rally Lost" mean the server won or lost the
+// rally -- so on the opponent's serve, "Rally Won" gives the point to the
+// opponent.
 export function pointWinner(point: PointData): Side {
   const server = point.server ?? 'A'
   const returner: Side = server === 'A' ? 'B' : 'A'
   if (point.serveOutcome === 'ACE') return server
   if (point.serveOutcome === 'DOUBLE_FAULT') return returner
-  return point.rallyOutcome === 'WON' ? 'A' : 'B'
+  return point.rallyOutcome === 'WON' ? server : returner
 }
 
 // Running point-margin (A's points won minus B's) after each point, in the

@@ -16,43 +16,101 @@
   width: 100%;
 }
 
-.roster-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.roster-list li {
+/* List header: "Players (n)" on the left, the compact filter dropdown on the
+   right, wrapping onto its own line on narrow screens. */
+.players-list-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+
+.players-list-head .heading-icon {
+  margin: 0;
+}
+
+.player-filter {
+  flex-shrink: 0;
+  padding: 6px 30px 6px 12px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.player-filter:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* One card per player, laid out in a responsive grid. */
+.player-card-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 12px;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  transition: background 0.15s ease;
 }
 
-.roster-list li:hover {
-  background: var(--color-bg-alt);
-}
-
-.roster-row {
-  flex: 1;
-  min-width: 0;
+.player-card {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.player-card:hover {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-card);
+}
+
+.player-card-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
   color: var(--color-text);
   text-decoration: none;
   font-weight: 500;
 }
 
-.roster-row:hover strong {
+.player-card-main:hover .roster-name {
   color: var(--color-accent);
+}
+
+.player-card .avatar-sm {
+  width: 52px;
+  height: 52px;
+  font-size: 17px;
+  /* Square-ish, not a circle. */
+  border-radius: var(--radius-sm);
+  /* Crop the photo to the square instead of squashing it. `.avatar-sm` is
+     applied straight onto the <img>, so the object-fit belongs here rather
+     than on a child. */
+  object-fit: cover;
+}
+
+.player-card-meta {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.player-card .player-delete-btn {
+  margin-top: auto;
+  padding: 6px 12px;
+  font-size: 12px;
 }
 
 .roster-name {
@@ -91,11 +149,13 @@
   cursor: not-allowed;
 }
 
-/* Small circular photo/initials badge used in the roster list */
+/* Small square photo/initials badge used in the player list */
 .avatar-sm {
   width: 32px;
   height: 32px;
   font-size: 12px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
 }
 
 /* Wraps the photo-picker so it gets an "Insert Picture" label above it, matching

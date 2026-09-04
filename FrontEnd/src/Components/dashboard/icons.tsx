@@ -33,26 +33,38 @@ export function TennisBallIcon(props: IconProps) {
   )
 }
 
-export function DashboardIcon(props: IconProps) {
+// A monochrome PNG icon (from FrontEnd/public/icons) rendered as a
+// currentColor mask, so it recolours to match its context exactly the way the
+// SVG icons do -- accent on a stat tile, white on the active nav link, text
+// colour in a heading.
+function MaskIcon({
+  variant,
+  size = 20,
+  className,
+}: {
+  variant: 'dashboard' | 'players' | 'matches'
+  size?: number
+  className?: string
+}) {
   return (
-    <OutlineIcon {...props}>
-      <rect x="3" y="3" width="7.5" height="7.5" rx="1.5" />
-      <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" />
-      <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" />
-      <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" />
-    </OutlineIcon>
+    <span
+      aria-hidden="true"
+      className={`app-icon app-icon-${variant}${className ? ` ${className}` : ''}`}
+      style={{ width: size, height: size }}
+    />
   )
 }
 
-export function PlayersIcon(props: IconProps) {
-  return (
-    <OutlineIcon {...props}>
-      <circle cx="9" cy="8" r="3.2" />
-      <path d="M3 20c0-3.5 2.7-6.3 6-6.3s6 2.8 6 6.3" />
-      <path d="M16.2 6.3a3 3 0 0 1 0 5.8" />
-      <path d="M19.5 20c0-2.7-1.6-5-4-5.9" />
-    </OutlineIcon>
-  )
+export function DashboardIcon({ size, className }: IconProps) {
+  return <MaskIcon variant="dashboard" size={size} className={className} />
+}
+
+export function PlayersIcon({ size, className }: IconProps) {
+  return <MaskIcon variant="players" size={size} className={className} />
+}
+
+export function MatchesIcon({ size, className }: IconProps) {
+  return <MaskIcon variant="matches" size={size} className={className} />
 }
 
 export function RacketIcon(props: IconProps) {

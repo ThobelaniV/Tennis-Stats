@@ -58,6 +58,9 @@ export function PlayerSetupPage() {
   const [deletingId, setDeletingId] = useState<number | null>(null)
   const [error, setError] = useState('')
 
+  const [filter, setFilter] =
+    useState<'all' | 'Male' | 'Female' | 'Left' | 'Right'>('all')
+
 
   const loadPlayers = async () => {
     try {
@@ -175,6 +178,19 @@ export function PlayerSetupPage() {
       setSubmitting(false)
     }
   }
+
+
+  const visiblePlayers = players.filter((player) => {
+    if (filter === 'all') {
+      return true
+    }
+
+    if (filter === 'Male' || filter === 'Female') {
+      return player.sex === filter
+    }
+
+    return player.handedness === filter
+  })
 
 
   const handleDelete = async (
@@ -435,11 +451,28 @@ export function PlayerSetupPage() {
 
       <Card>
 
-        <h3 className="heading-icon">
-          <PlayersIcon size={18} />
+        <div className="players-list-head">
+          <h3 className="heading-icon">
+            <PlayersIcon size={18} />
 
-          Roster ({players.length})
-        </h3>
+            Players ({visiblePlayers.length})
+          </h3>
+
+          <select
+            className="player-filter"
+            aria-label="Filter players"
+            value={filter}
+            onChange={(e) =>
+              setFilter(e.target.value as typeof filter)
+            }
+          >
+            <option value="all">All players</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Left">Left-handed</option>
+            <option value="Right">Right-handed</option>
+          </select>
+        </div>
 
 
         {loading && (
@@ -456,45 +489,51 @@ export function PlayerSetupPage() {
         )}
 
 
-        <ul className="roster-list">
+        {!loading &&
+          players.length > 0 &&
+          visiblePlayers.length === 0 && (
+            <p className="empty-state">
+              No players match this filter.
+            </p>
+          )}
 
-          {players.map((player) => (
 
-            <li key={player.id}>
+        <ul className="player-card-grid">
+
+          {visiblePlayers.map((player) => (
+
+            <li key={player.id} className="player-card">
 
               <Link
-                className="roster-row"
+                className="player-card-main"
                 to={`/players/${player.id}`}
               >
 
                 <RosterAvatar player={player} />
 
+                <strong className="roster-name">
+                  {player.first_name}{' '}
+                  {player.last_name}
+                  <GenderIcon sex={player.sex} size={15} />
+                </strong>
 
-                <div>
-                  <strong className="roster-name">
-                    {player.first_name}{' '}
-                    {player.last_name}
-                    <GenderIcon sex={player.sex} size={15} />
-                  </strong>
+                <span className="player-card-meta">
+                  Age {player.age}
 
-                  <div>
-                    Age: {player.age}
+                  {player.handedness && (
+                    <>
+                      {' • '}
+                      {player.handedness}-handed
+                    </>
+                  )}
 
-                    {player.handedness && (
-                      <>
-                        {' • '}
-                        {player.handedness}-handed
-                      </>
-                    )}
-
-                    {player.height && (
-                      <>
-                        {' • '}
-                        {player.height} cm
-                      </>
-                    )}
-                  </div>
-                </div>
+                  {player.height && (
+                    <>
+                      {' • '}
+                      {player.height} cm
+                    </>
+                  )}
+                </span>
 
               </Link>
 
