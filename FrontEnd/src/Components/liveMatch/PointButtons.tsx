@@ -7,8 +7,9 @@ import {
 } from "../dashboard/icons";
 
 type PointButtonsProps = {
-  // Who is serving the point being recorded -- drives the Ace/Aced label and
-  // is stamped onto the emitted point.
+  // Who is serving the point being recorded -- stamped onto the emitted point
+  // so every outcome (ace, double fault, rally won/lost) is scored relative to
+  // the server.
   currentServer: Side;
   // Which serve attempt the current point is on (1 or 2). Owned by the parent:
   // every point starts on 1, a first-serve fault moves it to 2.
@@ -40,7 +41,6 @@ const PointButtons = ({
   disabled = false,
   side,
 }: PointButtonsProps) => {
-  const aceLabel = currentServer === "A" ? "Ace" : "Aced";
   const faultLabel = serveAttempt === 1 ? "Fault" : "Double Fault";
 
   const recordAce = () => {
@@ -74,7 +74,7 @@ const PointButtons = ({
       <div className="pb-grid">
         <button type="button" className="point-button" onClick={recordAce} disabled={disabled}>
           <AceIcon size={22} />
-          <span>{aceLabel}</span>
+          <span>Ace</span>
         </button>
 
         <button type="button" className="point-button danger" onClick={recordFault} disabled={disabled}>
