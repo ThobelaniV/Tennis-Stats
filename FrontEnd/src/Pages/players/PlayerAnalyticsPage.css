@@ -371,3 +371,186 @@
     gap: 2px;
   }
 }
+
+/* MatchStats player analytics skin: the profile page shares the dashboard's
+   lilac canvas, navy ink, white surfaces, and tennis-green accents. */
+.page:has(.player-hero) {
+  --player-ink: #17213b;
+  --player-muted: #7d8297;
+  --player-lilac: #7356c8;
+  --player-lilac-soft: #eee9fb;
+  --player-green: #72bd83;
+  max-width: 1440px;
+  padding: 34px 38px 52px;
+  color: var(--player-ink);
+  background: #f7f5fc;
+  font-family: "Avenir Next", "Trebuchet MS", sans-serif;
+}
+
+.page:has(.player-hero) .page-header {
+  align-items: flex-end;
+  margin-bottom: 24px;
+}
+
+.page:has(.player-hero) .page-header h1 {
+  color: var(--player-ink);
+  font-size: clamp(30px, 3vw, 42px);
+  letter-spacing: -0.02em;
+}
+
+.page:has(.player-hero) .page-subtitle {
+  color: var(--player-muted);
+}
+
+.page:has(.player-hero) .btn-ghost,
+.page:has(.player-hero) .btn-primary {
+  border-radius: 10px;
+  font-weight: 800;
+}
+
+.page:has(.player-hero) > .card,
+.page:has(.player-hero) .player-hero > .card,
+.page:has(.player-hero) .dashboard-stat-grid .stat-tile,
+.page:has(.player-hero) .player-analytics-row > .card,
+.page:has(.player-hero) .player-analytics-row > .analytics-card {
+  border: 1px solid #e9e4f2;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 9px 28px rgba(46, 35, 87, 0.06);
+}
+
+.page:has(.player-hero) .player-hero,
+.page:has(.player-hero) .player-analytics-row {
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.page:has(.player-hero) .player-profile-card,
+.page:has(.player-hero) .player-form-card {
+  padding: 22px;
+}
+
+.page:has(.player-hero) .player-photo {
+  border-radius: 14px;
+  background: var(--player-lilac-soft);
+}
+
+.page:has(.player-hero) .player-photo--fallback {
+  background: linear-gradient(145deg, #9c87dc, var(--player-lilac));
+}
+
+.page:has(.player-hero) .player-profile-info h2,
+.page:has(.player-hero) .player-profile-edit-header h2 {
+  color: var(--player-ink);
+}
+
+.page:has(.player-hero) .player-profile-sub,
+.page:has(.player-hero) .player-form-desc,
+.page:has(.player-hero) .player-attrs dt,
+.page:has(.player-hero) .profile-details dt,
+.page:has(.player-hero) .game-meta {
+  color: var(--player-muted);
+}
+
+.page:has(.player-hero) .player-form-label[data-tone='hot'],
+.page:has(.player-hero) .player-form-label[data-tone='good'] {
+  color: #4e9c62;
+}
+
+.page:has(.player-hero) .player-form-label[data-tone='mixed'] {
+  color: var(--player-lilac);
+}
+
+.page:has(.player-hero) .player-attr-gender {
+  color: var(--player-ink);
+}
+
+.page:has(.player-hero) .dashboard-stat-grid {
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: 18px;
+}
+
+.page:has(.player-hero) .stat-tile {
+  min-height: 142px;
+  padding: 20px;
+}
+
+.page:has(.player-hero) .stat-tile-icon {
+  color: var(--player-lilac);
+}
+
+.page:has(.player-hero) .stat-tile-label {
+  color: var(--player-muted);
+  font-weight: 700;
+}
+
+.page:has(.player-hero) .match-ball-win-rate {
+  color: #4e9c62;
+}
+
+.page:has(.player-hero) .heading-icon {
+  color: var(--player-ink);
+}
+
+.page:has(.player-hero) .heading-icon svg {
+  color: var(--player-lilac);
+}
+
+.page:has(.player-hero) .player-analytics-row > .analytics-card {
+  padding: 22px;
+}
+
+.page:has(.player-hero) .analytics-card h2 {
+  color: var(--player-ink);
+  font-size: 17px;
+}
+
+.page:has(.player-hero) .radar-data-shape {
+  fill: rgba(115, 86, 200, 0.18);
+  stroke: var(--player-lilac);
+}
+
+.page:has(.player-hero) .radar-data-point {
+  fill: var(--player-green);
+}
+
+.page:has(.player-hero) .radar-label-value {
+  color: var(--player-lilac);
+}
+
+.page:has(.player-hero) .game-row {
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: #fbfaff;
+}
+
+.page:has(.player-hero) .game-row:hover {
+  border-color: #ddd3f4;
+  background: var(--player-lilac-soft);
+}
+
+.page:has(.player-hero) .tag-win {
+  background: #e4f4e7;
+  color: #428b55;
+}
+
+.page:has(.player-hero) .tag-loss {
+  background: #fae8ed;
+  color: #b15d72;
+}
+
+.page:has(.player-hero) .tag-upcoming {
+  background: var(--player-lilac-soft);
+  color: #6544ad;
+}
+
+.page:has(.player-hero) .profile-details dd,
+.page:has(.player-hero) .player-attrs dd {
+  color: var(--player-ink);
+}
+
+@media (max-width: 700px) {
+  .page:has(.player-hero) {
+    padding: 24px 18px 36px;
+  }
+}

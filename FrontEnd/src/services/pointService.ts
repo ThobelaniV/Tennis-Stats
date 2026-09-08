@@ -17,6 +17,9 @@ export interface CreatePointData {
     serve_result: string;
     rally_outcome?: string | null;
     rally_length?: number | null;
+    shot_type?: string | null;
+    rally_end?: string | null;
+    break_point?: boolean | null;
 }
 
 
@@ -48,6 +51,16 @@ export function toCreatePointData(
         rally_length: serveEndedPoint
             ? null
             : point.rallyLength ?? null,
+
+        shot_type: serveEndedPoint
+            ? null
+            : point.shotType ?? null,
+
+        rally_end: serveEndedPoint
+            ? null
+            : point.rallyEnd ?? null,
+
+        break_point: point.breakPoint ?? null,
     };
 }
 

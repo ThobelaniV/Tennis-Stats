@@ -7,30 +7,30 @@ import {
 } from "../dashboard/icons";
 
 type PointButtonsProps = {
-  // Who is serving the point being recorded -- stamped onto the emitted point
-  // so every outcome (ace, double fault, rally won/lost) is scored relative to
-  // the server.
   currentServer: Side;
-  // Which serve attempt the current point is on (1 or 2). Owned by the parent:
-  // every point starts on 1, a first-serve fault moves it to 2.
   serveAttempt: 1 | 2;
-  // Rally outcome picked so far for the in-progress point. Lifted to the parent
-  // so the left and right copies of this grid always show the same state.
   pendingRally: "WON" | "LOST" | null;
   onPendingRally: (outcome: "WON" | "LOST") => void;
-  // A fault on the first serve -- moves to the second serve, no point recorded.
   onFault: () => void;
   onPointRecorded: (point: PointData) => void;
   disabled?: boolean;
-  // Optional styling hook when more than one copy is on screen.
   side?: "left" | "right";
 };
 
 const RALLY_LENGTHS = [1, 2, 3, 4, 5, 10];
+const SHOT_TYPES = [
+  { value: "FOREHAND", label: "Forehand" },
+  { value: "BACKHAND", label: "Backhand" },
+  { value: "NET_VOLLEY", label: "Net/Volley" },
+] as const;
+const RALLY_ENDS = [
+  { value: "WINNER", label: "Winner" },
+  { value: "OPPONENT_HIT_NET", label: "Opp net" },
+  { value: "OPPONENT_HIT_OUT", label: "Opp out" },
+  { value: "PLAYER_HIT_NET", label: "Player net" },
+  { value: "PLAYER_HIT_OUT", label: "Player out" },
+] as const;
 
-// The point-recording controls, shown once on each half of the live match
-// screen so the coach can reach them from either side. All the in-progress
-// state lives in the parent, so both copies stay in lock-step.
 const PointButtons = ({
   currentServer,
   serveAttempt,
@@ -45,18 +45,37 @@ const PointButtons = ({
 
   const recordAce = () => {
     if (disabled) return;
-    onPointRecorded({ serveOutcome: "ACE", rallyLength: 1, server: currentServer });
+    onPointRecorded({
+      serveOutcome: "ACE",
+      rallyLength: 1,
+      server: currentServer,
+      breakPoint: false,
+    });
   };
 
   const recordFault = () => {
     if (disabled) return;
     if (serveAttempt === 1) {
-      // First serve missed -- a second serve follows, the point isn't lost yet.
       onFault();
       return;
     }
-    // Second serve also missed -- a double fault, the point is over.
-    onPointRecorded({ serveOutcome: "DOUBLE_FAULT", server: currentServer });
+    onPointRecorded({
+      serveOutcome: "DOUBLE_FAULT",
+      server: currentServer,
+      breakPoint: false,
+    });
+  };
+
+  const chooseShotType = (shotType: "FOREHAND" | "BACKHAND" | "NET_VOLLEY") => {
+    if (disabled || !pendingRally) return;
+    const point: PointData = {
+      serveOutcome: serveAttempt === 1 ? "FIRST_SERVE" : "SECOND_SERVE",
+      rallyOutcome: pendingRally,
+      shotType,
+      server: currentServer,
+      breakPoint: false,
+    };
+    onPointRecorded(point);
   };
 
   const chooseRallyLength = (length: number) => {
@@ -66,6 +85,7 @@ const PointButtons = ({
       rallyOutcome: pendingRally,
       rallyLength: length,
       server: currentServer,
+      breakPoint: false,
     });
   };
 
@@ -104,6 +124,45 @@ const PointButtons = ({
       </div>
 
       <div className="pb-rally" aria-disabled={!pendingRally}>
+        <span className="pb-rally-label">Shot + rally end</span>
+        <div className="pb-rally-grid pb-shot-grid">
+          {SHOT_TYPES.map((shot) => (
+            <button
+              key={shot.value}
+              type="button"
+              className="rally-length-button"
+              onClick={() => chooseShotType(shot.value)}
+              disabled={disabled || !pendingRally}
+            >
+              {shot.label}
+            </button>
+          ))}
+        </div>
+        <div className="pb-rally-grid pb-end-grid">
+          {RALLY_ENDS.map((end) => (
+            <button
+              key={end.value}
+              type="button"
+              className="rally-length-button"
+              onClick={() => {
+                if (disabled || !pendingRally) return;
+                onPointRecorded({
+                  serveOutcome: serveAttempt === 1 ? "FIRST_SERVE" : "SECOND_SERVE",
+                  rallyOutcome: pendingRally,
+                  rallyEnd: end.value as any,
+                  server: currentServer,
+                  breakPoint: false,
+                });
+              }}
+              disabled={disabled || !pendingRally}
+            >
+              {end.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="pb-rally" aria-disabled={!pendingRally}>
         <span className="pb-rally-label">Rally length</span>
         <div className="pb-rally-grid">
           {RALLY_LENGTHS.map((length) => {
@@ -128,7 +187,7 @@ const PointButtons = ({
         {disabled
           ? "Match complete"
           : pendingRally
-            ? "Pick the rally length to record the point"
+            ? "Choose the decisive shot, how it ended, then the rally length"
             : serveAttempt === 2
               ? "First-serve fault — second serve"
               : "Tap what happened on the point"}

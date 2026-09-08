@@ -8,6 +8,9 @@ export interface LiveStatePoint {
   serveOutcome: string;
   rallyOutcome?: string;
   rallyLength?: number;
+  shotType?: "FOREHAND" | "BACKHAND" | "NET_VOLLEY";
+  rallyEnd?: "WINNER" | "OPPONENT_HIT_NET" | "OPPONENT_HIT_OUT" | "PLAYER_HIT_NET" | "PLAYER_HIT_OUT";
+  breakPoint?: boolean;
   server?: "A" | "B";
 }
 

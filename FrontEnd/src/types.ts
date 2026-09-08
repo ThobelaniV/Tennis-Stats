@@ -1,5 +1,14 @@
 export type Side = 'A' | 'B'
 
+export type ShotType = 'FOREHAND' | 'BACKHAND' | 'NET_VOLLEY'
+
+export type RallyEndType =
+  | 'WINNER'
+  | 'OPPONENT_HIT_NET'
+  | 'OPPONENT_HIT_OUT'
+  | 'PLAYER_HIT_NET'
+  | 'PLAYER_HIT_OUT'
+
 export type Handedness = 'Right' | 'Left'
 
 export type Sex =
@@ -148,6 +157,12 @@ export interface PointData {
   rallyOutcome?: string
 
   rallyLength?: number
+
+  shotType?: ShotType
+
+  rallyEnd?: RallyEndType
+
+  breakPoint?: boolean
 
   /*
    * Who served this point.

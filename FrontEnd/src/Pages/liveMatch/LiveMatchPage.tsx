@@ -2465,9 +2465,9 @@ const LiveMatchPage = () => {
 
 
   /*
-   * Live match screen -- full-screen, non-scrolling. Scoreboard across the
-   * top, point controls centred beneath it, player card on the left and
-   * opponent card on the right.
+    * Live match screen -- full-screen, non-scrolling. Scoreboard across the
+    * top, point controls centred beneath it, player card on the left and
+    * opponent card on the right.
    */
   return (
 

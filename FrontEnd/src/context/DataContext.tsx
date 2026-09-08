@@ -214,6 +214,27 @@ function mapBackendPointLog(
       rallyLength:
         point.rallyLength,
 
+      shotType:
+        point.shotType === 'FOREHAND' ||
+        point.shotType === 'BACKHAND' ||
+        point.shotType === 'NET_VOLLEY'
+          ? point.shotType
+          : undefined,
+
+      rallyEnd:
+        point.rallyEnd === 'WINNER' ||
+        point.rallyEnd === 'OPPONENT_HIT_NET' ||
+        point.rallyEnd === 'OPPONENT_HIT_OUT' ||
+        point.rallyEnd === 'PLAYER_HIT_NET' ||
+        point.rallyEnd === 'PLAYER_HIT_OUT'
+          ? point.rallyEnd
+          : undefined,
+
+      breakPoint:
+        typeof point.breakPoint === 'boolean'
+          ? point.breakPoint
+          : undefined,
+
       server:
         point.server === 'A' ||
         point.server === 'B'
