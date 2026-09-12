@@ -30,6 +30,10 @@ import {
 } from "../../utils/playerStats";
 
 import {
+  computePointStats
+} from "../../utils/pointStats";
+
+import {
   formatMatchScore
 } from "../../utils/tennisScoring";
 
@@ -323,6 +327,54 @@ export function DashboardPage() {
     );
 
 
+  const funServeLeader =
+    useMemo(
+      () =>
+        players
+          .map(
+            player => {
+              const playerMatches =
+                matches.filter(
+                  match =>
+                    match.playerAId ===
+                    player.id
+                );
+
+              const serveStats =
+                computePointStats(
+                  playerMatches.flatMap(
+                    match =>
+                      match.pointLog ??
+                      []
+                  )
+                );
+
+              return {
+                player,
+                firstServePercentage:
+                  serveStats.firstServePercentage,
+                totalPoints:
+                  serveStats.totalPoints
+              };
+            }
+          )
+          .filter(
+            candidate =>
+              candidate.totalPoints >
+              0
+          )
+          .sort(
+            (first, second) =>
+              second.firstServePercentage -
+              first.firstServePercentage
+          )[0],
+      [
+        players,
+        matches
+      ]
+    );
+
+
   /*
    * Top three players who have completed at least
    * one match.
@@ -578,6 +630,54 @@ export function DashboardPage() {
             CalendarIcon
           }
         />
+
+        <Card className="fun-stats-card">
+
+          <div className="fun-stats-heading">
+            <h3>
+              🕺🏆 Fun stats
+            </h3>
+
+            <span>
+              Best first serve rate
+            </span>
+
+          </div>
+
+          {funServeLeader ? (
+            <Link
+              to={`/players/${funServeLeader.player.id}`}
+              className="fun-stats-player"
+            >
+              {funServeLeader.player.photo ? (
+                <img
+                  className="fun-stats-photo"
+                  src={funServeLeader.player.photo}
+                  alt={fullName(funServeLeader.player)}
+                />
+              ) : (
+                <span className="fun-stats-photo fun-stats-photo-fallback">
+                  {initials(fullName(funServeLeader.player))}
+                </span>
+              )}
+
+              <span className="fun-stats-copy">
+                <strong>
+                  {fullName(funServeLeader.player)}
+                </strong>
+
+                <span>
+                  {funServeLeader.firstServePercentage}% first serves in
+                </span>
+              </span>
+            </Link>
+          ) : (
+            <p className="empty-state">
+              Record serve points to unlock fun stats.
+            </p>
+          )}
+
+        </Card>
 
       </div>
 

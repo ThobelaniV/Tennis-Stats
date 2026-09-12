@@ -394,7 +394,7 @@
 
 .page:has(.player-hero) .page-header h1 {
   color: var(--player-ink);
-  font-size: clamp(30px, 3vw, 42px);
+  font-size: clamp(30px, 3vw, 44px);
   letter-spacing: -0.02em;
 }
 
@@ -414,9 +414,9 @@
 .page:has(.player-hero) .player-analytics-row > .card,
 .page:has(.player-hero) .player-analytics-row > .analytics-card {
   border: 1px solid #e9e4f2;
-  border-radius: 16px;
+  border-radius: 12px;
   background: #fff;
-  box-shadow: 0 9px 28px rgba(46, 35, 87, 0.06);
+  box-shadow: 0 6px 18px rgba(46, 35, 87, 0.06);
 }
 
 .page:has(.player-hero) .player-hero,

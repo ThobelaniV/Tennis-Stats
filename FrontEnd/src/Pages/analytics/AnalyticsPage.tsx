@@ -62,7 +62,7 @@ export default function AnalyticsPage() {
   const [note, setNote] = useState('')
 
   useEffect(() => {
-    if (players.length > 0 || matches.length > 0) return
+    if (players.length > 0 && matches.length > 0) return
     Promise.all([getPlayers(), getMatches()]).then(([backendPlayers, backendMatches]) => {
       backendPlayers.forEach((player) => upsertPlayer(adaptBackendPlayer(player)))
       backendMatches.forEach((match) => upsertMatch(adaptBackendMatch(match)))
@@ -76,8 +76,19 @@ export default function AnalyticsPage() {
   const singleMatch = matchId ? matches.find((match) => String(match.id) === matchId) : undefined
   const effectivePlayerId = singleMatch?.playerAId ?? selectedPlayerId
   const selectedPlayer = getPlayer(effectivePlayerId)
-  const playerMatches = useMemo(() => matches.filter((match) => match.playerAId === effectivePlayerId).sort((a, b) => b.playedAt.localeCompare(a.playedAt)), [effectivePlayerId, matches])
+  const playerMatches = useMemo(
+    () => matches
+      .filter((match) => match.playerAId === effectivePlayerId || match.playerBId === effectivePlayerId)
+      .sort((a, b) => b.playedAt.localeCompare(a.playedAt)),
+    [effectivePlayerId, matches],
+  )
   const periodMatches = singleMatch ? [singleMatch] : period === 'all' ? playerMatches : playerMatches.slice(0, Number(period))
+  const recentResults = playerMatches
+    .filter((match) => match.status === 'completed' && match.state.winner)
+    .slice(0, 5)
+    .map((match) => match.state.winner === (match.playerAId === effectivePlayerId ? 'A' : 'B'))
+  const recentWins = recentResults.filter(Boolean).length
+  const recentWinRate = recentResults.length ? Math.round((recentWins / recentResults.length) * 100) : 0
   const points = periodMatches.flatMap((match) => (match.pointLog ?? []) as Point[])
   const stats = asPointStats(points)
   const rallyWon = points.filter((point) => point.rallyOutcome === 'WON').length
@@ -100,8 +111,17 @@ export default function AnalyticsPage() {
   const performanceSeries: ChartPoint[] = (points.length ? points : [{ serveOutcome: '' }]).map((point, index) => ({ winners: point.rallyOutcome === 'WON' || point.serveOutcome === 'ACE' ? index + 1 : Math.max(0, index - 1), errors: point.rallyOutcome === 'LOST' || point.serveOutcome === 'DOUBLE_FAULT' ? index + 1 : Math.max(0, index - 2), net: (point.rallyOutcome === 'WON' || point.serveOutcome === 'ACE' ? 1 : -1) + (index % 3) })).slice(-24)
 
   return <div className="analytics-page">
-    <header className="analytics-header analytics-dashboard-header"><div>{singleMatch && <Link className="analytics-back-link" to="/matches">← Back to matches</Link>}<p className="analytics-eyebrow">MATCHSTATS / COACH VIEW</p><h1>Player Analytics</h1><p>Performance insights to help you coach smarter.</p></div><div className="analytics-controls"><label>Player<select value={effectivePlayerId} onChange={(event) => setSelectedPlayerId(event.target.value)}>{players.map((player) => <option key={player.id} value={player.id}>{fullName(player)}</option>)}</select></label><label>Match<select value={singleMatch?.id ?? 'all'} onChange={(event) => event.target.value === 'all' ? navigate('/analytics') : navigate(`/analytics/${event.target.value}`)}><option value="all">All selected matches</option>{playerMatches.map((match) => <option key={match.id} value={match.id}>{teamAName(match, getPlayer)} vs {teamBName(match, getPlayer)}</option>)}</select></label><label>Date<select value={periodMatches[0]?.playedAt ?? 'all'} onChange={() => undefined}><option value="all">Selected period</option>{periodMatches.slice(0, 1).map((match) => <option key={match.id} value={match.playedAt}>{new Date(match.playedAt).toLocaleDateString()}</option>)}</select></label></div></header>
+    <header className="analytics-header analytics-dashboard-header"><div>{singleMatch && <Link className="analytics-back-link" to="/matches">← Back to matches</Link>}<p className="analytics-eyebrow">MATCHSTATS / COACH VIEW</p><h1>Player Analytics</h1><p>Performance insights to help you coach smarter.</p></div><div className="analytics-controls"><label>Player<select value={effectivePlayerId} onChange={(event) => { setSelectedPlayerId(event.target.value); if (singleMatch) navigate('/analytics') }}>{players.map((player) => <option key={player.id} value={player.id}>{fullName(player)}</option>)}</select></label><label>Match<select value={singleMatch?.id ?? 'all'} onChange={(event) => event.target.value === 'all' ? navigate('/analytics') : navigate(`/analytics/${event.target.value}`)}><option value="all">All selected matches</option>{playerMatches.map((match) => <option key={match.id} value={match.id}>{teamAName(match, getPlayer)} vs {teamBName(match, getPlayer)}</option>)}</select></label><label>Date<select value={periodMatches[0]?.playedAt ?? 'all'} onChange={() => undefined}><option value="all">Selected period</option>{periodMatches.slice(0, 1).map((match) => <option key={match.id} value={match.playedAt}>{new Date(match.playedAt).toLocaleDateString()}</option>)}</select></label></div></header>
     <div className="analytics-period-tabs" role="tablist">{(['5', '10', 'all'] as const).map((value) => <button key={value} className={period === value ? 'active' : ''} onClick={() => setPeriod(value)}>{value === 'all' ? 'All matches' : `Last ${value}`}</button>)}</div>
+    <section className="analytics-recent-form" aria-label="Last five match results">
+      <div>
+        <strong>Last 5 matches</strong>
+        <span>{recentResults.length ? `${recentWinRate}% win rate` : 'No completed matches'}</span>
+      </div>
+      <div className="analytics-match-balls">
+        {recentResults.map((won, index) => <span key={index} className={`analytics-match-ball ${won ? 'win' : 'loss'}`} aria-label={won ? 'Win' : 'Loss'} title={won ? 'Win' : 'Loss'} />)}
+      </div>
+    </section>
     {periodMatches.length === 0 ? <div className="analytics-empty"><h2>No match data yet</h2><p>Add or complete a match to unlock the player’s performance dashboard.</p></div> : <>
       <section className="analytics-stat-grid">{[["Aces", stats.aces, '🎾', 'Free points'], ['1st Serve %', `${stats.firstServePercentage}%`, '↗', 'Serve control'], ['Faults', faults, '×', 'Serve pressure'], ['Double Faults', stats.doubleFaults, '!', 'Second serve'], ['Rally Won', rallyWon, '↔', 'Winning exchanges'], ['Rally Lost', rallyLost, '↕', 'Recovery target'], ['Total Points', stats.totalPoints, '•', 'Tracked points']].map(([label, value, icon, detail]) => <div className="analytics-stat-card" key={String(label)}><span className="analytics-stat-icon">{icon}</span><span className="analytics-stat-label">{label}</span><strong>{value}</strong><small>{detail}</small></div>)}</section>
       <section className="analytics-section-grid analytics-section-grid-wide"><article className="analytics-panel"><ChartTitle title="Performance Over Time" detail="Winners, errors and net points won across the match" /><PerformanceLineChart points={performanceSeries} /></article><article className="analytics-panel"><ChartTitle title="Rally Length Distribution" detail="Percentage of rallies by length" /><HorizontalBars items={rallyLengths} color="green" /></article></section>
