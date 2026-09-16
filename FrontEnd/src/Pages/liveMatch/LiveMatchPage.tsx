@@ -61,6 +61,10 @@ import {
 } from "../../services/playerService";
 
 import {
+  createNote
+} from "../../services/noteService";
+
+import {
   adaptBackendMatch,
   adaptBackendPlayer
 } from "../../utils/backendMatch";
@@ -80,6 +84,18 @@ interface GamePoints {
   a: number;
   b: number;
 }
+
+
+const quickFeedbackOptions = [
+  "Great first serve",
+  "Stay aggressive",
+  "Move your feet",
+  "Play cross-court",
+  "Attack the second serve",
+  "Reset after the point",
+  "Keep the rally deep",
+  "Watch the opponent's pattern"
+] as const;
 
 
 const zeroGame: GamePoints = {
@@ -630,6 +646,20 @@ const LiveMatchPage = () => {
     >(
       null
     );
+
+
+  const [
+    quickNotesOpen,
+    setQuickNotesOpen
+  ] =
+    useState(false);
+
+
+  const [
+    savingQuickNote,
+    setSavingQuickNote
+  ] =
+    useState(false);
 
 
   if (!match) {
@@ -2216,6 +2246,34 @@ const LiveMatchPage = () => {
       });
   };
 
+
+  const handleQuickNote =
+    async (
+      note: string
+    ) => {
+      if (savingQuickNote) {
+        return;
+      }
+
+      try {
+        setSavingQuickNote(true);
+
+        await createNote({
+          player_id: Number(match.playerAId),
+          match_id: Number(match.id),
+          note,
+          category: "quick_feedback"
+        });
+
+        setQuickNotesOpen(false);
+      } catch (error) {
+        console.error("Failed to save quick match note:", error);
+        alert("Could not save the quick note. Please try again.");
+      } finally {
+        setSavingQuickNote(false);
+      }
+    };
+
   const playerForm =
     recentForm(match.playerAId);
 
@@ -2507,11 +2565,47 @@ const LiveMatchPage = () => {
         </div>
 
         <MatchControls
+          onQuickNotes={() => setQuickNotesOpen(true)}
           onCancelMatch={handleCancelMatch}
           onEndMatch={handleEndMatch}
         />
 
       </header>
+
+
+      {quickNotesOpen && (
+        <section className="lm-quick-notes" aria-label="Quick coach notes">
+          <div className="lm-quick-notes-header">
+            <div>
+              <h2>Quick coach note</h2>
+              <p>Choose feedback to save for this match.</p>
+            </div>
+
+            <button
+              type="button"
+              className="lm-quick-notes-close"
+              aria-label="Close quick notes"
+              onClick={() => setQuickNotesOpen(false)}
+            >
+              ×
+            </button>
+          </div>
+
+          <div className="lm-quick-notes-grid">
+            {quickFeedbackOptions.map((feedback) => (
+              <button
+                key={feedback}
+                type="button"
+                className="lm-quick-note-option"
+                disabled={savingQuickNote}
+                onClick={() => handleQuickNote(feedback)}
+              >
+                {feedback}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
 
       <div className="lm-scoreboard">

@@ -52,6 +52,7 @@ import {
 
 import {
   CalendarIcon,
+  BellIcon,
   MedalIcon,
   PlayersIcon,
   TrophyIcon
@@ -486,11 +487,80 @@ export function DashboardPage() {
               );
 
             }
-          ),
+          )
+          .slice(0, 12),
       [
         completed
       ]
     );
+
+
+  const liveMatches =
+    useMemo(
+      () =>
+        matches.filter(
+          match =>
+            match.status ===
+            "in_progress"
+        ),
+      [
+        matches
+      ]
+    );
+
+
+  const livePointLabel = (
+    points: number
+  ) =>
+    [
+      "0",
+      "15",
+      "30",
+      "40"
+    ][points] ?? "AD";
+
+
+  const notifications =
+    useMemo(
+      () => {
+        const upcomingReminders = upcoming
+          .slice(0, 3)
+          .map(match => ({
+            id: `match-${match.id}`,
+            text: `${teamAName(match, getPlayer)} vs ${teamBName(match, getPlayer)}`,
+            detail: match.playedAt
+              ? new Date(match.playedAt).toLocaleDateString(undefined, {
+                  month: "short",
+                  day: "numeric"
+                })
+              : "Date to be confirmed",
+            to: `/matches/${match.id}`
+          }));
+
+        if (funServeLeader) {
+          upcomingReminders.push({
+            id: `fact-${funServeLeader.player.id}`,
+            text: `${fullName(funServeLeader.player)} has a ${funServeLeader.firstServePercentage}% first-serve rate`,
+            detail: "Player fact",
+            to: `/players/${funServeLeader.player.id}`
+          });
+        }
+
+        return upcomingReminders;
+      },
+      [
+        upcoming,
+        getPlayer,
+        funServeLeader
+      ]
+    );
+
+
+  const [
+    notificationsOpen,
+    setNotificationsOpen
+  ] =
+    useState(false);
 
 
   return (
@@ -521,12 +591,67 @@ export function DashboardPage() {
         </div>
 
 
-        <Link
-          className="btn-primary"
-          to="/match/new"
-        >
-          + New Match
-        </Link>
+        <div className="dashboard-header-actions">
+          <div className="dashboard-notifications">
+            <button
+              type="button"
+              className="notification-button"
+              aria-label="Open coach notifications"
+              aria-expanded={notificationsOpen}
+              onClick={() => setNotificationsOpen(open => !open)}
+            >
+              <BellIcon size={21} />
+              {notifications.length > 0 && (
+                <span className="notification-count">
+                  {notifications.length}
+                </span>
+              )}
+            </button>
+
+            {notificationsOpen && (
+              <div className="notification-popover" role="status">
+                <div className="notification-popover-header">
+                  <strong>Coach reminders</strong>
+                  <button
+                    type="button"
+                    className="notification-close"
+                    aria-label="Close notifications"
+                    onClick={() => setNotificationsOpen(false)}
+                  >
+                    ×
+                  </button>
+                </div>
+
+                {notifications.length > 0 ? (
+                  <div className="notification-list">
+                    {notifications.map(notification => (
+                      <Link
+                        key={notification.id}
+                        to={notification.to}
+                        className="notification-item"
+                        onClick={() => setNotificationsOpen(false)}
+                      >
+                        <span>{notification.text}</span>
+                        <small>{notification.detail}</small>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="notification-empty">
+                    No new reminders today.
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+
+          <Link
+            className="btn-primary"
+            to="/match/new"
+          >
+            + New Match
+          </Link>
+        </div>
 
       </header>
 
@@ -680,6 +805,63 @@ export function DashboardPage() {
         </Card>
 
       </div>
+
+
+      <Card className="dashboard-live-card">
+
+        <div className="dashboard-live-header">
+          <h3 className="heading-icon">
+            <span className="dashboard-live-dot" />
+            Live matches
+          </h3>
+
+          {liveMatches.length > 0 && (
+            <span className="dashboard-live-count">
+              {liveMatches.length} live
+            </span>
+          )}
+        </div>
+
+        {liveMatches.length === 0 ? (
+          <p className="empty-state">
+            No matches are live right now.
+          </p>
+        ) : (
+          <div className="dashboard-live-list">
+            {liveMatches.map(match => {
+              const currentSet = match.state.sets[match.state.sets.length - 1] ?? { a: 0, b: 0 };
+              const gamePoints = match.gamePoints ?? { a: 0, b: 0 };
+              const playerName = teamAName(match, getPlayer);
+              const opponentName = teamBName(match, getPlayer);
+
+              return (
+                <Link
+                  key={match.id}
+                  to={`/matches/${match.id}`}
+                  className="dashboard-live-match"
+                >
+                  <div className="dashboard-live-match-heading">
+                    <strong>{playerName} <span>vs</span> {opponentName}</strong>
+                    <span className="dashboard-live-label">LIVE</span>
+                  </div>
+
+                  <div className="dashboard-live-score" aria-label="Current live score">
+                    <span>{match.state.sets.map(set => `${set.a}-${set.b}`).join("  ") || "0-0"}</span>
+                    <strong>{currentSet.a}-{currentSet.b}</strong>
+                    <span>{livePointLabel(gamePoints.a)}-{livePointLabel(gamePoints.b)}</span>
+                  </div>
+
+                  <div className="dashboard-live-meta">
+                    <span>{match.currentServer === "A" ? `${playerName} serving` : `${opponentName} serving`}</span>
+                    <span>Continue scoring →</span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+
+      </Card>
 
 
       {/*

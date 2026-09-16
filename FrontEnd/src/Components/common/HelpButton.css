@@ -13,17 +13,19 @@
 }
 
 .help-toggle {
-  width: 20px;
-  height: 20px;
+  width: 96px;
+  height: 44px;
   flex-shrink: 0;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  font-size: 12px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #c94444;
+  background: #e05252;
+  color: #fff;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1;
+  gap: 6px;
+  flex-direction: row;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -32,8 +34,9 @@
 }
 
 .help-toggle:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  border-color: #a83232;
+  background: #c94444;
+  color: #fff;
 }
 
 .help-toggle[aria-expanded="true"] {

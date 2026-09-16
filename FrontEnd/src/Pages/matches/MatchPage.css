@@ -431,6 +431,12 @@
     color: #5f3c7e;
 }
 
+.result.cancelled {
+    background: #ece8e8;
+
+    color: #756b6b;
+}
+
 
 /* ==========================================
    MATCH FOOTER
@@ -634,4 +640,14 @@
     .matches-grid {
         grid-template-columns: 1fr;
     }
+}
+
+.match-card-cancelled {
+    cursor: default;
+    opacity: 0.78;
+}
+
+.match-card-cancelled:hover {
+    transform: none;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
 }

@@ -24,7 +24,7 @@ export function HelpButton({ title, children }: HelpButtonProps) {
         }
         onClick={() => setOpen((value) => !value)}
       >
-        ?
+        Help 🆘
       </button>
 
       {open && (

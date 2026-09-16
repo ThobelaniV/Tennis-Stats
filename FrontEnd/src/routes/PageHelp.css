@@ -1,0 +1,21 @@
+.page-help {
+  position: fixed;
+  z-index: 1001;
+  top: 18px;
+  right: 24px;
+}
+
+.page-help .help-panel {
+  position: absolute;
+  top: 28px;
+  right: 0;
+  width: min(360px, calc(100vw - 40px));
+  box-shadow: var(--shadow-card);
+}
+
+@media (max-width: 900px) {
+  .page-help {
+    top: 14px;
+    right: 18px;
+  }
+}

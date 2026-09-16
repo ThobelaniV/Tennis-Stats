@@ -19,6 +19,17 @@ import {
 import "./MatchPage.css";
 
 
+function hasMatchDatePassed(match: Match): boolean {
+    if (match.status !== "SCHEDULED" || !match.match_date) {
+        return false;
+    }
+
+    return new Date(
+        `${match.match_date}T${match.start_time || "23:59:59"}`
+    ).getTime() < Date.now();
+}
+
+
 function MatchesPage() {
 
     const navigate = useNavigate();
@@ -60,7 +71,28 @@ function MatchesPage() {
                         getPlayers()
                     ]);
 
-                setMatches(matchData);
+                const overdueMatches = matchData.filter(
+                    hasMatchDatePassed
+                );
+
+                const cancelledMatches =
+                    await Promise.all(
+                        overdueMatches.map(match =>
+                            updateMatch(match.id, {
+                                status: "CANCELLED",
+                            })
+                        )
+                    );
+
+                const cancelledById = new Map(
+                    cancelledMatches.map(match => [match.id, match])
+                );
+
+                setMatches(
+                    matchData.map(match =>
+                        cancelledById.get(match.id) ?? match
+                    )
+                );
                 setPlayers(playerData);
 
             } catch (err) {
@@ -115,6 +147,14 @@ function MatchesPage() {
 
                     return firstDate - secondDate;
                 });
+
+        }
+
+        if (selectedFilter === "Cancelled") {
+
+            return matches.filter(
+                match => match.status === "CANCELLED"
+            );
 
         }
 
@@ -283,6 +323,7 @@ function MatchesPage() {
                         "All Matches",
                         "Recent",
                         "Upcoming",
+                        "Cancelled",
                         "Wins",
                         "Losses"
                     ].map(filter => (
@@ -431,13 +472,16 @@ function MatchCard({
     const isUpcoming =
         match.status === "SCHEDULED";
 
+    const isCancelled =
+        match.status === "CANCELLED";
+
     const isLive =
         match.status === "LIVE";
 
 
     // A live match card resumes live scoring; a finished one opens its
     // analytics. Upcoming cards aren't clickable (only their Start button is).
-    const openCard = isUpcoming
+    const openCard = isUpcoming || isCancelled
         ? undefined
         : isLive
             ? () => onOpenLive(match.id)
@@ -458,7 +502,9 @@ function MatchCard({
 
         <div
             className={
-                isUpcoming
+                isCancelled
+                    ? "match-card match-card-static match-card-cancelled"
+                    : isUpcoming
                     ? "match-card match-card-static"
                     : "match-card"
             }
@@ -551,7 +597,9 @@ function MatchCard({
 
                 <span
                     className={
-                        isUpcoming
+                        isCancelled
+                            ? "result cancelled"
+                            : isUpcoming
                             ? "result upcoming"
                             : isCompleted
                                 ? outcome === "loss"
@@ -562,7 +610,9 @@ function MatchCard({
                 >
 
                     {
-                        isUpcoming
+                        isCancelled
+                            ? "CANCELLED"
+                            : isUpcoming
                             ? "UPCOMING"
                             : isCompleted
                                 ? outcome === "win"
@@ -582,7 +632,7 @@ function MatchCard({
 
             <div
                 className={
-                    isUpcoming
+                    isCancelled || isUpcoming
                         ? "match-footer match-footer-upcoming"
                         : "match-footer"
                 }
