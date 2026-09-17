@@ -270,6 +270,75 @@
   font-weight: 700;
 }
 
+.match-ball-total-games {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* --- Performance Evolution card --- */
+.performance-evolution-card {
+  min-width: 0;
+}
+
+.performance-evolution-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 16px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--color-bg-alt);
+}
+
+.performance-evolution-tabs button {
+  border: 0;
+  border-radius: 9px;
+  padding: 6px 12px;
+  color: var(--color-text-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.performance-evolution-tabs button.active {
+  color: var(--color-accent);
+  background: var(--color-surface);
+  box-shadow: 0 3px 10px rgba(46, 35, 87, 0.08);
+}
+
+.performance-evolution-chart-wrap {
+  min-width: 0;
+}
+
+.performance-evolution-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.performance-evolution-line {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.performance-evolution-labels {
+  display: flex;
+  margin-top: 4px;
+}
+
+.performance-evolution-labels span {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 /* Age/Height/Handedness/Sex grid on the profile card */
 .profile-details {
   display: grid;
@@ -448,8 +517,25 @@
 .page:has(.player-hero) .player-form-desc,
 .page:has(.player-hero) .player-attrs dt,
 .page:has(.player-hero) .profile-details dt,
-.page:has(.player-hero) .game-meta {
+.page:has(.player-hero) .game-meta,
+.page:has(.player-hero) .chart-title-detail,
+.page:has(.player-hero) .match-ball-total-games,
+.page:has(.player-hero) .performance-evolution-tabs button,
+.page:has(.player-hero) .performance-evolution-labels span {
   color: var(--player-muted);
+}
+
+.page:has(.player-hero) .performance-evolution-tabs {
+  background: var(--player-lilac-soft);
+}
+
+.page:has(.player-hero) .performance-evolution-tabs button.active {
+  color: var(--player-lilac);
+  background: #fff;
+}
+
+.page:has(.player-hero) .performance-evolution-line {
+  stroke: var(--player-lilac);
 }
 
 .page:has(.player-hero) .player-form-label[data-tone='hot'],

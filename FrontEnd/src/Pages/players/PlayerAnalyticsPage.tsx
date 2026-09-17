@@ -6,11 +6,12 @@ import { EditableNote } from '../../Components/common/EditableNote'
 import { FormResultChip } from '../../Components/common/FormResultChip'
 import { GenderIcon } from '../../Components/common/GenderIcon'
 import PerformanceRadar from '../../Components/analytics/PerformanceRadar'
+import PerformanceEvolution from '../../Components/analytics/PerformanceEvolution'
 import PageHelp from '../../routes/PageHelp'
 import { useData } from '../../context/DataContext'
 import { computePlayerStats } from '../../utils/playerStats'
 import { computePlayerForm } from '../../utils/playerForm'
-import { computePointStats } from '../../utils/pointStats'
+import { computePerformanceProfile, computePointStats } from '../../utils/pointStats'
 import { initials } from '../../utils/initials'
 import { fullName } from '../../utils/playerName'
 import { teamAName, teamBName } from '../../utils/matchDisplay'
@@ -308,8 +309,6 @@ export function PlayerAnalyticsPage() {
   // Reuse the same win/loss computation the Dashboard leaderboard uses, then pick
   // out this one player's row.
   const stats = computePlayerStats(players, matches).find((s) => s.player.id === player.id)
-  const wins = stats?.wins ?? 0
-  const losses = stats?.losses ?? 0
   const completedMatches = stats?.completedMatches ?? 0
   const winRate = stats?.winRate ?? 0
 
@@ -323,6 +322,14 @@ export function PlayerAnalyticsPage() {
     .filter((m) => m.playerAId === player.id || m.playerBId === player.id)
     .slice()
     .sort((a, b) => (a.playedAt < b.playedAt ? 1 : -1))
+
+  // Performance Journey: one figure per match, oldest -> newest, feeding the
+  // Performance Evolution chart. playerMatches is newest-first, so reverse it.
+  const evolutionPoints = playerMatches
+    .filter((m) => (m.pointLog?.length ?? 0) > 0)
+    .slice()
+    .reverse()
+    .map((m) => computePerformanceProfile(m.pointLog ?? []))
 
   // Aces/double-faults are recorded live (see LiveMatchPage) and saved onto each
   // match as match.stats; games-played comes from summing every set's game count.
@@ -531,6 +538,8 @@ export function PlayerAnalyticsPage() {
         </Card>
       </div>
 
+      {/* Matches played and the performance trend chart sit side by side */}
+      <div className="player-analytics-row">
       <div className="dashboard-stat-grid">
         <StatTile
           label="Matches played"
@@ -538,34 +547,42 @@ export function PlayerAnalyticsPage() {
             <div className="match-ball-summary">
               <div
                 className="match-ball-count"
-                aria-label={`${wins} wins and ${losses} losses`}
-                title={`${wins} wins and ${losses} losses`}
+                aria-label={
+                  form.results.length === 0
+                    ? 'No completed matches yet'
+                    : `${form.results.filter(Boolean).length} wins in the last ${form.results.length} matches`
+                }
+                title={
+                  form.results.length === 0
+                    ? 'No completed matches yet'
+                    : `${form.results.filter(Boolean).length} wins in the last ${form.results.length} matches`
+                }
               >
-                {Array.from({ length: wins }, (_, index) => (
-                  <span
-                    key={`win-${index}`}
-                    className="match-ball match-ball-win"
-                    aria-hidden="true"
-                  />
-                ))}
-                {Array.from({ length: losses }, (_, index) => (
-                  <span
-                    key={`loss-${index}`}
-                    className="match-ball match-ball-loss"
-                    aria-hidden="true"
-                  />
-                ))}
-                {completedMatches === 0 && (
+                {form.results.length === 0 ? (
                   <span className="match-ball-empty">—</span>
+                ) : (
+                  form.results.map((won, index) => (
+                    <span
+                      key={index}
+                      className={`match-ball ${won ? 'match-ball-win' : 'match-ball-loss'}`}
+                      aria-hidden="true"
+                    />
+                  ))
                 )}
               </div>
               <span className="match-ball-win-rate">
                 Win rate: {completedMatches === 0 ? '—' : `${Math.round(winRate * 100)}%`}
               </span>
+              <span className="match-ball-total-games">
+                Total games played: {onCourtTotals.games}
+              </span>
             </div>
           }
           icon={PulseIcon}
         />
+      </div>
+
+      <PerformanceEvolution points={evolutionPoints} />
       </div>
 
       {/* Performance shape and recent games sit side by side */}

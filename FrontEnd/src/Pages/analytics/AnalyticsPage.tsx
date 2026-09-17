@@ -8,7 +8,7 @@ import { useData } from '../../context/DataContext'
 import { getMatches } from '../../services/matchService'
 import { getPlayers } from '../../services/playerService'
 import { adaptBackendMatch, adaptBackendPlayer } from '../../utils/backendMatch'
-import { computePointStats, type PointStats } from '../../utils/pointStats'
+import { computePerformanceProfile, computePointStats, type PointStats } from '../../utils/pointStats'
 import { fullName } from '../../utils/playerName'
 import { teamAName, teamBName } from '../../utils/matchDisplay'
 import './AnalyticsPage.css'
@@ -116,12 +116,13 @@ export default function AnalyticsPage() {
   const totalGames = periodMatches.reduce((sum, match) => sum + match.state.sets.reduce((setSum, set) => setSum + set.a + set.b, 0), 0)
   const gamesWon = periodMatches.reduce((sum, match) => sum + match.state.sets.reduce((setSum, set) => setSum + set.a, 0), 0)
   const gamesWonRate = totalGames ? Math.round((gamesWon / totalGames) * 100) : 0
+  const profile = computePerformanceProfile(points)
   const radarMetrics = [
-    { label: 'Serving', symbol: <img src="/serving.png" alt="" />, value: stats.firstServePercentage },
-    { label: 'Returning', symbol: '↩', value: stats.secondServePointsWonPercentage },
-    { label: 'Rally Tolerance', symbol: '↔', value: stats.rallyWinPercentage },
-    { label: 'Consistency', symbol: '◈', value: Math.max(0, 100 - faults * 4) },
-    { label: 'Aggression', symbol: '⚡', value: Math.min(100, stats.aces * 12 + stats.rallyWinPercentage / 2) },
+    { label: 'Serving', symbol: <img src="/serving.png" alt="" />, value: profile.serving },
+    { label: 'Returning', symbol: '↩', value: profile.returning },
+    { label: 'Rally Tolerance', symbol: '↔', value: profile.rally },
+    { label: 'Consistency', symbol: '◈', value: profile.consistency },
+    { label: 'Aggression', symbol: '⚡', value: profile.aggression },
     { label: 'Net Play', symbol: '▱', value: gamesWonRate },
   ]
   const rallyLengths = [1, 2, 3, 4, 5, 6].map((length) => ({ label: length === 6 ? '10+ shots' : length === 5 ? '5+ shots' : `${length} shot${length === 1 ? '' : 's'}`, value: points.length ? Math.round((points.filter((point) => length === 6 ? (point.rallyLength ?? 0) >= 10 : (point.rallyLength ?? 0) === length).length / points.length) * 100) : 0 }))
