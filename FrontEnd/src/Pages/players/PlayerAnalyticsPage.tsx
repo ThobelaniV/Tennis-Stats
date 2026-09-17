@@ -345,7 +345,7 @@ export function PlayerAnalyticsPage() {
   const gamesWonPercentage = onCourtTotals.games > 0 ? Math.round((gamesWon / onCourtTotals.games) * 100) : 0
 
   const radarMetrics = [
-    { label: '1st Serve %', symbol: '🎾', value: pointStats.firstServePercentage },
+    { label: '1st Serve %', symbol: <img src="/serving.png" alt="" />, value: pointStats.firstServePercentage },
     { label: '1st Serve Won %', symbol: '🎯', value: pointStats.firstServePointsWonPercentage },
     { label: '2nd Serve Won %', symbol: '↪', value: pointStats.secondServePointsWonPercentage },
     { label: 'Rally Win %', symbol: '↔', value: pointStats.rallyWinPercentage },
