@@ -1,4 +1,7 @@
-import { API_URL } from "./api";
+import {
+  authFetch,
+  parseApiResponse,
+} from "./api";
 
 
 export interface TrainingFocusItem {
@@ -32,17 +35,13 @@ export async function getPlayerTrainingFocus(
   playerId: number
 ): Promise<TrainingFocusItem[]> {
 
-  const response = await fetch(
-    `${API_URL}/players/${playerId}/training-focus`
+  const response = await authFetch(
+    `/players/${playerId}/training-focus`
   );
 
-  if (!response.ok) {
-    throw new Error(
-      "Failed to fetch training focus"
-    );
-  }
-
-  return response.json();
+  return parseApiResponse<TrainingFocusItem[]>(
+    response
+  );
 }
 
 
@@ -50,37 +49,17 @@ export async function createTrainingFocus(
   data: CreateTrainingFocusData
 ): Promise<TrainingFocusItem> {
 
-  const response = await fetch(
-    `${API_URL}/training-focus`,
+  const response = await authFetch(
+    "/training-focus",
     {
       method: "POST",
-
-      headers: {
-        "Content-Type": "application/json",
-      },
-
       body: JSON.stringify(data),
     }
   );
 
-
-  if (!response.ok) {
-
-    const error =
-      await response.text();
-
-    console.error(
-      "Failed to create training focus:",
-      error
-    );
-
-    throw new Error(
-      "Failed to create training focus"
-    );
-  }
-
-
-  return response.json();
+  return parseApiResponse<TrainingFocusItem>(
+    response
+  );
 }
 
 
@@ -89,37 +68,17 @@ export async function updateTrainingFocus(
   data: UpdateTrainingFocusData
 ): Promise<TrainingFocusItem> {
 
-  const response = await fetch(
-    `${API_URL}/training-focus/${focusId}`,
+  const response = await authFetch(
+    `/training-focus/${focusId}`,
     {
       method: "PUT",
-
-      headers: {
-        "Content-Type": "application/json",
-      },
-
       body: JSON.stringify(data),
     }
   );
 
-
-  if (!response.ok) {
-
-    const error =
-      await response.text();
-
-    console.error(
-      "Failed to update training focus:",
-      error
-    );
-
-    throw new Error(
-      "Failed to update training focus"
-    );
-  }
-
-
-  return response.json();
+  return parseApiResponse<TrainingFocusItem>(
+    response
+  );
 }
 
 
@@ -127,26 +86,14 @@ export async function deleteTrainingFocus(
   focusId: number
 ): Promise<void> {
 
-  const response = await fetch(
-    `${API_URL}/training-focus/${focusId}`,
+  const response = await authFetch(
+    `/training-focus/${focusId}`,
     {
       method: "DELETE",
     }
   );
 
-
-  if (!response.ok) {
-
-    const error =
-      await response.text();
-
-    console.error(
-      "Failed to delete training focus:",
-      error
-    );
-
-    throw new Error(
-      "Failed to delete training focus"
-    );
-  }
+  await parseApiResponse<{
+    message: string;
+  }>(response);
 }
