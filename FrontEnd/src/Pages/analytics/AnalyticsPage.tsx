@@ -60,14 +60,20 @@ export default function AnalyticsPage() {
   const [selectedPlayerId, setSelectedPlayerId] = useState('')
   const [period, setPeriod] = useState<'5' | '10' | 'all'>('5')
   const [note, setNote] = useState('')
+  const [fetching, setFetching] = useState(true)
 
+  // Refetch on every visit rather than only when the shared store happens to
+  // be empty -- a match or player created elsewhere (CreateMatchPage,
+  // PlayerSetupPage) has usually already populated DataContext by the time
+  // someone reaches Analytics, so the old "only fetch if empty" guard almost
+  // never fired and analytics could go stale until a full page reload.
   useEffect(() => {
-    if (players.length > 0 && matches.length > 0) return
+    setFetching(true)
     Promise.all([getPlayers(), getMatches()]).then(([backendPlayers, backendMatches]) => {
       backendPlayers.forEach((player) => upsertPlayer(adaptBackendPlayer(player)))
       backendMatches.forEach((match) => upsertMatch(adaptBackendMatch(match)))
-    }).catch(() => undefined)
-  }, [matches.length, players.length, upsertMatch, upsertPlayer])
+    }).catch(() => undefined).finally(() => setFetching(false))
+  }, [upsertMatch, upsertPlayer])
 
   useEffect(() => {
     if (!selectedPlayerId && players[0]) setSelectedPlayerId(players[0].id)
@@ -82,6 +88,18 @@ export default function AnalyticsPage() {
       .sort((a, b) => b.playedAt.localeCompare(a.playedAt)),
     [effectivePlayerId, matches],
   )
+  // Only block on the fetch when there's nothing to show yet -- a revisit
+  // that already has cached players/matches renders immediately and just
+  // updates quietly once the refetch resolves, instead of flashing back to a
+  // loading screen every time.
+  if (fetching && players.length === 0 && matches.length === 0) {
+    return (
+      <div className="analytics-page">
+        <p className="empty-state">Loading analytics…</p>
+      </div>
+    )
+  }
+
   const periodMatches = singleMatch ? [singleMatch] : period === 'all' ? playerMatches : playerMatches.slice(0, Number(period))
   const recentResults = playerMatches
     .filter((match) => match.status === 'completed' && match.state.winner)

@@ -30,6 +30,7 @@ import {
 
 import { fileToResizedDataUrl } from '../../utils/imageResize'
 import { useData } from '../../context/DataContext'
+import { adaptBackendPlayer } from '../../utils/backendMatch'
 
 import './PlayerSetupPage.css'
 
@@ -54,8 +55,8 @@ type ActivePlayerFilter = {
 
 export function PlayerSetupPage() {
   // The roster talks to the backend; DataContext is the separate local store
-  // that the analytics/dashboard pages read. Keep it in sync on delete.
-  const { removePlayer, matches } = useData()
+  // that the analytics/dashboard pages read. Keep it in sync on create/delete.
+  const { removePlayer, upsertPlayer, matches } = useData()
 
   const [players, setPlayers] = useState<Player[]>([])
   const [form, setForm] = useState(emptyForm)
@@ -168,7 +169,7 @@ export function PlayerSetupPage() {
       setSubmitting(true)
       setError('')
 
-      await createPlayer({
+      const createdPlayer = await createPlayer({
         first_name: firstName,
         last_name: lastName,
         age,
@@ -180,6 +181,11 @@ export function PlayerSetupPage() {
         photo:
           form.photo.trim() || null,
       })
+
+      // Seed the new player into the shared store immediately -- otherwise
+      // Dashboard/Analytics/Player Analytics won't see it until they happen
+      // to force their own refetch or the page is reloaded.
+      upsertPlayer(adaptBackendPlayer(createdPlayer))
 
       setForm(emptyForm)
 
