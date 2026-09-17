@@ -27,12 +27,13 @@
   margin-bottom: 20px;
 }
 
+/* Photo-left, details-right -- same placement as the player profile card on
+   the player page (Pages/players/PlayerAnalyticsPage.css's .player-photo). */
 .compare-picker-card {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 18px;
+  text-align: left;
   border-top: 3px solid transparent;
 }
 
@@ -45,16 +46,17 @@
 }
 
 .compare-picker-photo {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
+  flex-shrink: 0;
+  width: 108px;
+  height: 144px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--color-bg-alt);
   color: var(--color-text-muted);
-  font-size: 22px;
+  font-size: 30px;
   font-weight: 700;
 }
 
@@ -74,6 +76,15 @@
   object-fit: cover;
 }
 
+.compare-picker-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
 .compare-picker-select {
   width: 100%;
   max-width: 220px;
@@ -84,8 +95,6 @@
   background: var(--color-bg-alt);
   font-size: 15px;
   font-weight: 700;
-  text-align: center;
-  text-align-last: center;
 }
 
 .compare-picker-caption {
@@ -159,7 +168,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 8px;
   font-size: 12px;
   color: var(--color-text-muted);
@@ -208,6 +217,16 @@
 @media (max-width: 700px) {
   .compare-picker-row {
     grid-template-columns: 1fr;
+  }
+
+  .compare-picker-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .compare-picker-body {
+    align-items: center;
   }
 }
 
@@ -405,44 +424,47 @@
   background: var(--compare-b);
 }
 
-/* --- Trends --- */
-.compare-trend-forms {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
+.compare-radar-toggle {
   margin-bottom: 16px;
 }
 
-.compare-trend-form {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.compare-radar-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
 }
 
-.compare-trend-form-name {
+.compare-radar-wrap-single {
+  max-width: 280px;
+}
+
+.compare-radar-single-name {
+  margin: 26px 0 0;
+  text-align: center;
   font-size: 13px;
   font-weight: 800;
 }
 
-/* Shared row-of-chips layout for FormResultChip -- also used on the player
-   profile page; the chips themselves rely on this for spacing (each crown
-   overflows its own chip box, so without a gap they visually overlap). */
-.player-form-strip {
+@media (max-width: 700px) {
+  .compare-radar-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Performance Evolution (reuses .performance-evolution-* from
+   PlayerAnalyticsPage.css -- tabs, axis labels, chart-wrap -- bundled
+   globally, so only the two-series-specific pieces live here). --- */
+.compare-evolution-range {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-muted);
 }
 
-.compare-trend-chart {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.compare-trend-grid {
-  stroke: var(--color-border-soft);
-  stroke-width: 1;
+.compare-evolution-legend {
+  margin-top: 14px;
 }
 
 .compare-trend-line-a {
@@ -466,6 +488,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
+  margin-bottom: 20px;
 }
 
 .compare-split-row > .card {

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Card } from '../../Components/dashboard/Card'
-import { FormResultChip } from '../../Components/common/FormResultChip'
 import { GenderIcon } from '../../Components/common/GenderIcon'
 import { HelpButton } from '../../Components/common/HelpButton'
 import PageHelp from '../../routes/PageHelp'
 import { useData } from '../../context/DataContext'
 import { computePlayerForm } from '../../utils/playerForm'
-import { computePerformanceProfile, computePointStats, type PerformanceProfile, type PointStats } from '../../utils/pointStats'
+import { computePerformanceProfile, computePointClassificationStats, computePointStats, type PerformanceProfile, type PointStats } from '../../utils/pointStats'
+import { bucketPerformanceSeries, type PerformanceSeriesEntry } from '../../utils/performanceSeries'
 import { opponentHistoryForPlayer, opponentKey, type OpponentHistoryEntry } from '../../utils/opponentHistory'
 import { initials } from '../../utils/initials'
 import { fullName } from '../../utils/playerName'
@@ -64,7 +64,7 @@ interface SubjectSummary {
   pointStats: PointStats
   profile: PerformanceProfile
   netPlay: number
-  formResults: boolean[]
+  breakPointWinPercentage: number
   recordLabel: string
   tone: string
 }
@@ -100,13 +100,7 @@ function summarizeSubject(subject: CompareSubject, matches: Match[], getPlayer: 
   const pointStats = computePointStats(pointLog)
   const profile = computePerformanceProfile(pointLog)
   const netPlay = totals.games > 0 ? Math.round((totals.gamesWon / totals.games) * 100) : 0
-
-  const formResults = decided
-    .slice()
-    .sort((a, b) => (a.playedAt < b.playedAt ? 1 : -1))
-    .slice(0, 5)
-    .map((m) => (isSideA(m) && m.state.winner === 'A') || (!isSideA(m) && m.state.winner === 'B'))
-    .reverse()
+  const breakPointWinPercentage = computePointClassificationStats(pointLog).breakPointWinPercentage
 
   const rosterForm = subject.kind === 'roster' ? computePlayerForm(subject.id, matches) : null
   const recordLabel = rosterForm
@@ -142,7 +136,7 @@ function summarizeSubject(subject: CompareSubject, matches: Match[], getPlayer: 
     pointStats,
     profile,
     netPlay,
-    formResults,
+    breakPointWinPercentage,
     recordLabel,
     tone,
   }
@@ -155,23 +149,6 @@ function evolutionSeries(subjectMatchList: Match[]): PerformanceProfile[] {
     .slice()
     .reverse()
     .map((m) => computePerformanceProfile(m.pointLog ?? []))
-}
-
-// Resamples a series down to at most `buckets` points (averaged), so two
-// subjects with very different match counts can still be plotted as
-// comparable career-progress trend lines (0% -> 100% through their record,
-// not lined up match-for-match).
-function resampleTrend(profiles: PerformanceProfile[], buckets = 8): number[] {
-  if (profiles.length === 0) return []
-  if (profiles.length <= buckets) return profiles.map((p) => p.overall)
-
-  const bucketSize = Math.ceil(profiles.length / buckets)
-  const out: number[] = []
-  for (let start = 0; start < profiles.length; start += bucketSize) {
-    const slice = profiles.slice(start, start + bucketSize)
-    out.push(Math.round(slice.reduce((sum, p) => sum + p.overall, 0) / slice.length))
-  }
-  return out
 }
 
 // Matches recorded directly between these two subjects. Two roster players
@@ -317,30 +294,188 @@ function ComparisonRadar({ axes, nameA, nameB }: { axes: RadarAxis[]; nameA: str
   )
 }
 
-const TREND_WIDTH = 520
-const TREND_HEIGHT = 160
-const TREND_PAD_X = 12
-const TREND_PAD_TOP = 14
-const TREND_PAD_BOTTOM = 14
-
-function TrendChart({ seriesA, seriesB }: { seriesA: number[]; seriesB: number[] }) {
-  const y = (value: number) => TREND_PAD_TOP + (1 - Math.max(0, Math.min(100, value)) / 100) * (TREND_HEIGHT - TREND_PAD_TOP - TREND_PAD_BOTTOM)
-  const line = (series: number[]) =>
-    series
-      .map((value, i) => {
-        const x = series.length > 1 ? TREND_PAD_X + (i / (series.length - 1)) * (TREND_WIDTH - TREND_PAD_X * 2) : TREND_WIDTH / 2
-        return `${x},${y(value)}`
-      })
-      .join(' ')
+// One shape at a time -- same geometry as ComparisonRadar, just a single
+// polygon so the two players' shapes can be read on their own instead of
+// overlaid.
+function SingleRadar({ axes, which, name }: { axes: RadarAxis[]; which: 'a' | 'b'; name: string }) {
+  const total = axes.length
+  const shapePoints = axes
+    .map((axis, i) => {
+      const { x, y } = radarPoint(i, total, (RADAR_RADIUS * Math.max(0, Math.min(100, axis[which]))) / 100)
+      return `${x},${y}`
+    })
+    .join(' ')
 
   return (
-    <svg className="compare-trend-chart" viewBox={`0 0 ${TREND_WIDTH} ${TREND_HEIGHT}`} role="img" aria-label="Overall performance trend for both subjects">
-      {[0, 50, 100].map((tick) => (
-        <line key={tick} className="compare-trend-grid" x1={TREND_PAD_X} x2={TREND_WIDTH - TREND_PAD_X} y1={y(tick)} y2={y(tick)} />
-      ))}
-      {seriesA.length > 1 && <polyline className="compare-trend-line-a" points={line(seriesA)} />}
-      {seriesB.length > 1 && <polyline className="compare-trend-line-b" points={line(seriesB)} />}
-    </svg>
+    <div className="compare-radar-wrap compare-radar-wrap-single">
+      <svg viewBox={`0 0 ${RADAR_SIZE} ${RADAR_SIZE}`} className="compare-radar-svg">
+        {RADAR_RINGS.map((ring) => (
+          <polygon
+            key={ring}
+            className="compare-radar-ring"
+            points={axes.map((_, i) => { const { x, y } = radarPoint(i, total, (RADAR_RADIUS * ring) / 100); return `${x},${y}` }).join(' ')}
+          />
+        ))}
+
+        {axes.map((axis, i) => {
+          const { x, y } = radarPoint(i, total, RADAR_RADIUS)
+          return <line key={axis.label} className="compare-radar-axis" x1={RADAR_CENTER} y1={RADAR_CENTER} x2={x} y2={y} />
+        })}
+
+        <polygon className={`compare-radar-shape-${which}`} points={shapePoints} />
+
+        {axes.map((axis, i) => {
+          const { x, y } = radarPoint(i, total, (RADAR_RADIUS * Math.max(0, Math.min(100, axis[which]))) / 100)
+          return <circle key={axis.label} className={`compare-radar-dot-${which}`} cx={x} cy={y} r={3.5} />
+        })}
+      </svg>
+
+      <div className="compare-radar-labels">
+        {axes.map((axis, i) => {
+          const { x, y } = radarPoint(i, total, RADAR_LABEL_RADIUS)
+          return (
+            <div key={axis.label} className="compare-radar-label" style={{ left: `${(x / RADAR_SIZE) * 100}%`, top: `${(y / RADAR_SIZE) * 100}%` }}>
+              <span className="compare-radar-label-title">{axis.label}</span>
+              <span className={`compare-radar-label-values compare-${which}-text`}>{axis[which]}%</span>
+            </div>
+          )
+        })}
+      </div>
+
+      <p className={`compare-radar-single-name compare-${which}-text`}>{name}</p>
+    </div>
+  )
+}
+
+type MetricKey = keyof PerformanceProfile
+
+const EVO_METRICS: { key: MetricKey; label: string }[] = [
+  { key: 'overall', label: 'Overall' },
+  { key: 'serving', label: 'Serving' },
+  { key: 'returning', label: 'Returning' },
+  { key: 'rally', label: 'Rally' },
+  { key: 'aggression', label: 'Aggression' },
+]
+
+const EVO_WIDTH = 560
+const EVO_HEIGHT = 200
+const EVO_PAD_X = 24
+const EVO_PAD_LEFT = 36
+const EVO_PAD_TOP = 16
+const EVO_PAD_BOTTOM = 16
+const EVO_BALL_SIZE = 14
+const EVO_Y_TICKS = [0, 25, 50, 75, 100]
+
+// The same Performance Evolution chart as the player page (metric tabs,
+// y-axis numbers, tennis-ball markers), plotting both sides on one chart.
+// Each side is bucketed independently onto its own 0-100% timeline (see
+// bucketPerformanceSeries), since the two subjects rarely have the same
+// number of recorded matches -- so the x-axis reads as career progress
+// rather than literal shared match numbers.
+function ComparisonEvolution({
+  pointsA,
+  pointsB,
+  nameA,
+  nameB,
+}: {
+  pointsA: PerformanceProfile[]
+  pointsB: PerformanceProfile[]
+  nameA: string
+  nameB: string
+}) {
+  const [metric, setMetric] = useState<MetricKey>('overall')
+  const seriesA = useMemo(() => bucketPerformanceSeries(pointsA), [pointsA])
+  const seriesB = useMemo(() => bucketPerformanceSeries(pointsB), [pointsB])
+  const metricLabel = EVO_METRICS.find((m) => m.key === metric)?.label ?? 'Overall'
+
+  const y = (value: number) => EVO_PAD_TOP + (1 - Math.max(0, Math.min(100, value)) / 100) * (EVO_HEIGHT - EVO_PAD_TOP - EVO_PAD_BOTTOM)
+  const xFor = (series: PerformanceSeriesEntry[], index: number) =>
+    series.length > 1
+      ? EVO_PAD_LEFT + (index / (series.length - 1)) * (EVO_WIDTH - EVO_PAD_LEFT - EVO_PAD_X)
+      : (EVO_PAD_LEFT + EVO_WIDTH - EVO_PAD_X) / 2
+  const lineFor = (series: PerformanceSeriesEntry[]) =>
+    series.map((entry, i) => `${xFor(series, i)},${y(entry.profile[metric])}`).join(' ')
+
+  const hasAny = seriesA.length > 0 || seriesB.length > 0
+
+  return (
+    <>
+      <div className="performance-evolution-tabs" role="tablist">
+        {EVO_METRICS.map((m) => (
+          <button
+            key={m.key}
+            type="button"
+            role="tab"
+            aria-selected={metric === m.key}
+            className={metric === m.key ? 'active' : ''}
+            onClick={() => setMetric(m.key)}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+
+      {!hasAny ? (
+        <p className="empty-state">No recorded points yet to chart a trend from.</p>
+      ) : (
+        <div className="performance-evolution-chart-wrap">
+          <svg
+            className="performance-evolution-chart"
+            viewBox={`0 0 ${EVO_WIDTH} ${EVO_HEIGHT}`}
+            role="img"
+            aria-label={`${metricLabel} trend for both`}
+          >
+            {EVO_Y_TICKS.map((tick) => (
+              <line key={tick} className="chart-grid-line" x1={EVO_PAD_LEFT} x2={EVO_WIDTH - EVO_PAD_X} y1={y(tick)} y2={y(tick)} />
+            ))}
+
+            {EVO_Y_TICKS.map((tick) => (
+              <text key={tick} className="performance-evolution-axis-label" x={EVO_PAD_LEFT - 8} y={y(tick)} textAnchor="end" dominantBaseline="middle">
+                {tick}
+              </text>
+            ))}
+
+            {seriesA.length > 1 && <polyline className="compare-trend-line-a" points={lineFor(seriesA)} />}
+            {seriesB.length > 1 && <polyline className="compare-trend-line-b" points={lineFor(seriesB)} />}
+
+            {seriesA.map((entry, i) => (
+              <image
+                key={`a-${entry.label}`}
+                href="/tennisball-a.png"
+                x={xFor(seriesA, i) - EVO_BALL_SIZE / 2}
+                y={y(entry.profile[metric]) - EVO_BALL_SIZE / 2}
+                width={EVO_BALL_SIZE}
+                height={EVO_BALL_SIZE}
+              >
+                <title>{`${nameA} -- ${entry.title}: ${entry.profile[metric]}%`}</title>
+              </image>
+            ))}
+            {seriesB.map((entry, i) => (
+              <image
+                key={`b-${entry.label}`}
+                href="/tennisball-b.png"
+                x={xFor(seriesB, i) - EVO_BALL_SIZE / 2}
+                y={y(entry.profile[metric]) - EVO_BALL_SIZE / 2}
+                width={EVO_BALL_SIZE}
+                height={EVO_BALL_SIZE}
+              >
+                <title>{`${nameB} -- ${entry.title}: ${entry.profile[metric]}%`}</title>
+              </image>
+            ))}
+          </svg>
+
+          <div className="compare-evolution-range">
+            <span>Oldest</span>
+            <span>Most recent</span>
+          </div>
+        </div>
+      )}
+
+      <div className="compare-radar-legend compare-evolution-legend">
+        <span><i className="compare-legend-dot compare-legend-dot-a" />{nameA}</span>
+        <span><i className="compare-legend-dot compare-legend-dot-b" />{nameB}</span>
+      </div>
+    </>
   )
 }
 
@@ -404,47 +539,49 @@ function PlayerPickerCard({
         {summary?.photo ? <img src={summary.photo} alt={summary.name} /> : <span>{summary ? initials(summary.name) : '?'}</span>}
       </div>
 
-      <div className="compare-mode-toggle">
-        <span className="compare-mode-toggle-thumb" data-mode={mode} aria-hidden="true" />
-        <button type="button" className={mode === 'roster' ? 'active' : ''} onClick={() => onModeChange('roster')}>
-          Our players
-        </button>
-        <button
-          type="button"
-          className={mode === 'opponent' ? 'active' : ''}
-          disabled={!canUseOpponents}
-          title={canUseOpponents ? undefined : "Pick a roster player on the other side first"}
-          onClick={() => canUseOpponents && onModeChange('opponent')}
-        >
-          Opponents
-        </button>
-      </div>
+      <div className="compare-picker-body">
+        <div className="compare-mode-toggle">
+          <span className="compare-mode-toggle-thumb" data-mode={mode} aria-hidden="true" />
+          <button type="button" className={mode === 'roster' ? 'active' : ''} onClick={() => onModeChange('roster')}>
+            Our players
+          </button>
+          <button
+            type="button"
+            className={mode === 'opponent' ? 'active' : ''}
+            disabled={!canUseOpponents}
+            title={canUseOpponents ? undefined : "Pick a roster player on the other side first"}
+            onClick={() => canUseOpponents && onModeChange('opponent')}
+          >
+            Opponents
+          </button>
+        </div>
 
-      {mode === 'roster' ? (
-        <select className="compare-picker-select" value={rosterValue} onChange={(e) => onRosterChange(e.target.value)}>
-          {rosterOptions.map((p) => (
-            <option key={p.id} value={p.id}>{fullName(p)}</option>
-          ))}
-        </select>
-      ) : (
-        <>
-          <select className="compare-picker-select" value={opponentValue} onChange={(e) => onOpponentChange(e.target.value)}>
-            {opponentOptions.map((o) => (
-              <option key={o.key} value={o.key}>{o.name} ({o.matchCount})</option>
+        {mode === 'roster' ? (
+          <select className="compare-picker-select" value={rosterValue} onChange={(e) => onRosterChange(e.target.value)}>
+            {rosterOptions.map((p) => (
+              <option key={p.id} value={p.id}>{fullName(p)}</option>
             ))}
           </select>
-          <p className="compare-picker-caption">{opponentCaption}</p>
-        </>
-      )}
+        ) : (
+          <>
+            <select className="compare-picker-select" value={opponentValue} onChange={(e) => onOpponentChange(e.target.value)}>
+              {opponentOptions.map((o) => (
+                <option key={o.key} value={o.key}>{o.name} ({o.matchCount})</option>
+              ))}
+            </select>
+            <p className="compare-picker-caption">{opponentCaption}</p>
+          </>
+        )}
 
-      {summary && (
-        <div className="compare-picker-meta">
-          {summary.sex && <GenderIcon sex={summary.sex} size={14} />}
-          {summary.age ? <span>{summary.age}yo</span> : null}
-          {summary.handedness ? <span>{summary.handedness}</span> : null}
-          <span className={`compare-form-badge compare-form-badge-${summary.tone}`}>{summary.recordLabel}</span>
-        </div>
-      )}
+        {summary && (
+          <div className="compare-picker-meta">
+            {summary.sex && <GenderIcon sex={summary.sex} size={14} />}
+            {summary.age ? <span>{summary.age}yo</span> : null}
+            {summary.handedness ? <span>{summary.handedness}</span> : null}
+            <span className={`compare-form-badge compare-form-badge-${summary.tone}`}>{summary.recordLabel}</span>
+          </div>
+        )}
+      </div>
     </Card>
   )
 }
@@ -466,6 +603,7 @@ export default function PlayerComparisonPage() {
   const [modeB, setModeB] = useState<Mode>('roster')
   const [opponentA, setOpponentA] = useState('')
   const [opponentB, setOpponentB] = useState('')
+  const [radarCombined, setRadarCombined] = useState(false)
 
   useEffect(() => {
     if (players.length === 0) return
@@ -531,9 +669,6 @@ export default function PlayerComparisonPage() {
   const h2hWinsA = summaryA ? h2hDecided.filter((m) => (summaryA.isSideA(m) && m.state.winner === 'A') || (!summaryA.isSideA(m) && m.state.winner === 'B')).length : 0
   const h2hWinsB = h2hDecided.length - h2hWinsA
 
-  const trendA = summaryA ? resampleTrend(evolutionSeries(summaryA.matches)) : []
-  const trendB = summaryB ? resampleTrend(evolutionSeries(summaryB.matches)) : []
-
   const rows: CompareRowDef[] = summaryA && summaryB ? [
     { label: 'Win rate', aValue: Math.round(summaryA.winRate * 100), bValue: Math.round(summaryB.winRate * 100), format: (v) => `${v}%` },
     { label: 'Games won %', aValue: summaryA.netPlay, bValue: summaryB.netPlay, format: (v) => `${v}%` },
@@ -555,7 +690,7 @@ export default function PlayerComparisonPage() {
     { label: 'Serving', a: summaryA.profile.serving, b: summaryB.profile.serving },
     { label: 'Returning', a: summaryA.profile.returning, b: summaryB.profile.returning },
     { label: 'Rally', a: summaryA.profile.rally, b: summaryB.profile.rally },
-    { label: 'Consistency', a: summaryA.profile.consistency, b: summaryB.profile.consistency },
+    { label: 'Break Points', a: summaryA.breakPointWinPercentage, b: summaryB.breakPointWinPercentage },
     { label: 'Aggression', a: summaryA.profile.aggression, b: summaryB.profile.aggression },
     { label: 'Net Play', a: summaryA.netPlay, b: summaryB.netPlay },
   ] : []
@@ -655,50 +790,56 @@ export default function PlayerComparisonPage() {
 
               <Card className="compare-radar-card">
                 <div className="help-head">
-                  <h3 className="heading-icon">Performance shape</h3>
-                  <HelpButton title="Performance shape">
-                    <p>Serving, returning, rally tolerance, consistency, aggression and net play, plotted for both on one 0-100 scale -- overlap shows where they're evenly matched, gaps show the edge.</p>
+                  <h3 className="heading-icon">Performance</h3>
+                  <HelpButton title="Performance">
+                    <p>Serving, returning, rally tolerance, break points won, aggression and net play, plotted on one 0-100 scale.</p>
+                    <p>Shown as two separate shapes by default; combine them into one overlaid shape to see at a glance where they overlap and where they don't.</p>
                   </HelpButton>
                 </div>
                 {bothDetailed ? (
-                  <ComparisonRadar axes={radarAxes} nameA={summaryA.name} nameB={summaryB.name} />
+                  <>
+                    <button type="button" className="btn-ghost compare-radar-toggle" onClick={() => setRadarCombined((v) => !v)}>
+                      {radarCombined ? 'Show separately' : 'Combine into one shape'}
+                    </button>
+
+                    {radarCombined ? (
+                      <ComparisonRadar axes={radarAxes} nameA={summaryA.name} nameB={summaryB.name} />
+                    ) : (
+                      <div className="compare-radar-split">
+                        <SingleRadar axes={radarAxes} which="a" name={summaryA.name} />
+                        <SingleRadar axes={radarAxes} which="b" name={summaryB.name} />
+                      </div>
+                    )}
+                  </>
                 ) : (
                   <p className="empty-state">
-                    Performance shape needs point-by-point data, which MatchPoint only records for roster players --
-                    pick two roster players to compare shapes.
+                    Performance needs point-by-point data, which MatchPoint only records for roster players --
+                    pick two roster players to compare.
                   </p>
                 )}
               </Card>
 
               <Card className="compare-trend-card">
                 <div className="help-head">
-                  <h3 className="heading-icon">Recent trends</h3>
-                  <HelpButton title="Recent trends">
-                    <p>Each line tracks that side's own Overall performance figure across their recorded matches, oldest to most recent, resampled onto the same 0-100% timeline so different match counts can still be compared.</p>
+                  <h3 className="heading-icon">Performance Evolution</h3>
+                  <HelpButton title="Performance Evolution">
+                    <p>Tracks each side's own figure across their recorded matches, oldest to most recent, so you can see whether training is translating into results.</p>
+                    <p>Switch metrics with the tabs above the chart. Each side is bucketed onto its own timeline, since they rarely have the same number of recorded matches.</p>
                   </HelpButton>
                 </div>
 
-                <div className="compare-trend-forms">
-                  <div className="compare-trend-form">
-                    <span className="compare-a-text compare-trend-form-name">{summaryA.name}</span>
-                    <div className="player-form-strip">
-                      {summaryA.formResults.length > 0 ? summaryA.formResults.map((won, i) => <FormResultChip key={i} result={won ? 'W' : 'L'} size={22} />) : <span className="empty-state">No form yet</span>}
-                    </div>
-                  </div>
-                  <div className="compare-trend-form">
-                    <span className="compare-b-text compare-trend-form-name">{summaryB.name}</span>
-                    <div className="player-form-strip">
-                      {summaryB.formResults.length > 0 ? summaryB.formResults.map((won, i) => <FormResultChip key={i} result={won ? 'W' : 'L'} size={22} />) : <span className="empty-state">No form yet</span>}
-                    </div>
-                  </div>
-                </div>
-
                 {!bothDetailed ? (
-                  <p className="compare-note">The Overall trend line needs point-by-point data, so it's hidden while comparing an opponent -- form above still reflects match results either way.</p>
-                ) : trendA.length === 0 && trendB.length === 0 ? (
-                  <p className="empty-state">Not enough recorded points yet to chart a trend.</p>
+                  <p className="compare-note">
+                    Performance Evolution needs point-by-point data, which MatchPoint only records for roster players
+                    -- pick two roster players to see a trend.
+                  </p>
                 ) : (
-                  <TrendChart seriesA={trendA} seriesB={trendB} />
+                  <ComparisonEvolution
+                    pointsA={evolutionSeries(summaryA.matches)}
+                    pointsB={evolutionSeries(summaryB.matches)}
+                    nameA={summaryA.name}
+                    nameB={summaryB.name}
+                  />
                 )}
               </Card>
 
