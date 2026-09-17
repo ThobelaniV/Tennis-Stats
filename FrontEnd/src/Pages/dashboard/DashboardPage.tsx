@@ -53,6 +53,7 @@ import {
 import {
   CalendarIcon,
   BellIcon,
+  InfoIcon,
   MedalIcon,
   PlayersIcon,
   TrophyIcon
@@ -563,6 +564,13 @@ export function DashboardPage() {
     useState(false);
 
 
+  const [
+    helpOpen,
+    setHelpOpen
+  ] =
+    useState(false);
+
+
   return (
 
     <div className="page">
@@ -592,6 +600,13 @@ export function DashboardPage() {
 
 
         <div className="dashboard-header-actions">
+          <Link
+            className="btn-primary"
+            to="/match/new"
+          >
+            + New Match
+          </Link>
+
           <div className="dashboard-notifications">
             <button
               type="button"
@@ -645,12 +660,49 @@ export function DashboardPage() {
             )}
           </div>
 
-          <Link
-            className="btn-primary"
-            to="/match/new"
-          >
-            + New Match
-          </Link>
+          <div className="dashboard-help">
+            <button
+              type="button"
+              className="notification-button"
+              aria-label={
+                helpOpen
+                  ? "Hide dashboard help"
+                  : "Open dashboard help"
+              }
+              aria-expanded={helpOpen}
+              onClick={() => setHelpOpen(open => !open)}
+            >
+              <InfoIcon size={21} />
+            </button>
+
+            {helpOpen && (
+              <div className="notification-popover" role="note">
+                <div className="notification-popover-header">
+                  <strong>Dashboard navigation</strong>
+                  <button
+                    type="button"
+                    className="notification-close"
+                    aria-label="Close help"
+                    onClick={() => setHelpOpen(false)}
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <div className="dashboard-help-body">
+                  <p>
+                    Use the sidebar to move between Dashboard, Players, Matches and Analytics.
+                  </p>
+                  <p>
+                    Select upcoming, live or recent match cards to open their details or scoring screen.
+                  </p>
+                  <p>
+                    Use the notification bell for upcoming-match reminders and player facts.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
       </header>
@@ -699,16 +751,16 @@ export function DashboardPage() {
             <div className="dashboard-gender-players">
               <span className="dashboard-gender-player-group" title={`${malePlayers} male players`}>
                 {Array.from({ length: malePlayers }).map((_, index) => (
-                  <span key={`male-${index}`} className="dashboard-gender-icon dashboard-gender-icon-male" aria-label="male player">
-                    🩳
+                  <span key={`male-${index}`} className="dashboard-gender-icon" aria-label="male player">
+                    <GenderIcon sex="Male" size={14} />
                   </span>
                 ))}
               </span>
 
               <span className="dashboard-gender-player-group" title={`${femalePlayers} female players`}>
                 {Array.from({ length: femalePlayers }).map((_, index) => (
-                  <span key={`female-${index}`} className="dashboard-gender-icon dashboard-gender-icon-female" aria-label="female player">
-                    👗
+                  <span key={`female-${index}`} className="dashboard-gender-icon" aria-label="female player">
+                    <GenderIcon sex="Female" size={14} />
                   </span>
                 ))}
               </span>

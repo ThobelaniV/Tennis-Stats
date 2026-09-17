@@ -97,6 +97,12 @@ function getPageHelp(pathname: string): PageHelpContent {
 
 export default function PageHelp() {
   const { pathname } = useLocation()
+
+  // The dashboard has its own inline circular help button in its header
+  // action row (DashboardPage.tsx), so the global floating one would just
+  // duplicate it there.
+  if (pathname === '/dashboard') return null
+
   const content = getPageHelp(pathname)
 
   return (
