@@ -11,7 +11,6 @@ const METRICS: { key: MetricKey; label: string }[] = [
   { key: 'serving', label: 'Serving' },
   { key: 'returning', label: 'Returning' },
   { key: 'rally', label: 'Rally' },
-  { key: 'consistency', label: 'Consistency' },
   { key: 'aggression', label: 'Aggression' },
 ]
 
@@ -68,9 +67,13 @@ function buildSeries(points: PerformanceProfile[]): SeriesEntry[] {
 const WIDTH = 560
 const HEIGHT = 200
 const PAD_X = 24
+// Left padding is wider than the right so there's room for the y-axis
+// number labels without them overlapping the first plotted point.
+const PAD_LEFT = 36
 const PAD_TOP = 16
 const PAD_BOTTOM = 16
 const BALL_SIZE = 16
+const Y_TICKS = [0, 25, 50, 75, 100]
 
 // Line-and-marker chart of how one performance figure has trended across a
 // player's recorded matches, oldest to most recent -- the "Performance
@@ -81,7 +84,7 @@ export default function PerformanceEvolution({ points }: { points: PerformancePr
   const metricLabel = METRICS.find((m) => m.key === metric)?.label ?? 'Overall'
 
   const x = (index: number) =>
-    series.length > 1 ? PAD_X + (index / (series.length - 1)) * (WIDTH - PAD_X * 2) : WIDTH / 2
+    series.length > 1 ? PAD_LEFT + (index / (series.length - 1)) * (WIDTH - PAD_LEFT - PAD_X) : (PAD_LEFT + WIDTH - PAD_X) / 2
   const y = (value: number) =>
     PAD_TOP + (1 - Math.max(0, Math.min(100, value)) / 100) * (HEIGHT - PAD_TOP - PAD_BOTTOM)
 
@@ -133,15 +136,28 @@ export default function PerformanceEvolution({ points }: { points: PerformancePr
             role="img"
             aria-label={`${metricLabel} trend across recorded matches`}
           >
-            {[0, 25, 50, 75, 100].map((tick) => (
+            {Y_TICKS.map((tick) => (
               <line
                 key={tick}
                 className="chart-grid-line"
-                x1={PAD_X}
+                x1={PAD_LEFT}
                 x2={WIDTH - PAD_X}
                 y1={y(tick)}
                 y2={y(tick)}
               />
+            ))}
+
+            {Y_TICKS.map((tick) => (
+              <text
+                key={tick}
+                className="performance-evolution-axis-label"
+                x={PAD_LEFT - 8}
+                y={y(tick)}
+                textAnchor="end"
+                dominantBaseline="middle"
+              >
+                {tick}
+              </text>
             ))}
 
             {series.length > 1 && <polyline className="performance-evolution-line" points={linePoints} />}
@@ -163,7 +179,7 @@ export default function PerformanceEvolution({ points }: { points: PerformancePr
           <div
             className="performance-evolution-labels"
             style={{
-              padding: series.length > 1 ? `0 ${(PAD_X / WIDTH) * 100}%` : 0,
+              padding: series.length > 1 ? `0 ${(PAD_X / WIDTH) * 100}% 0 ${(PAD_LEFT / WIDTH) * 100}%` : 0,
               justifyContent: series.length > 1 ? 'space-between' : 'center',
             }}
           >

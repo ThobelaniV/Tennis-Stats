@@ -10,7 +10,8 @@ import { getPlayers } from '../../services/playerService'
 import { adaptBackendMatch, adaptBackendPlayer } from '../../utils/backendMatch'
 import { computePerformanceProfile, computePointStats, type PointStats } from '../../utils/pointStats'
 import { fullName } from '../../utils/playerName'
-import { teamAName, teamBName } from '../../utils/matchDisplay'
+import { playerBName, teamAName, teamBName } from '../../utils/matchDisplay'
+import { opponentHistoryForPlayer, opponentKey } from '../../utils/opponentHistory'
 import './AnalyticsPage.css'
 
 type Point = { serveOutcome: string; rallyOutcome?: string; rallyLength?: number }
@@ -60,6 +61,7 @@ export default function AnalyticsPage() {
   const { players, matches, getPlayer, upsertPlayer, upsertMatch } = useData()
   const [selectedPlayerId, setSelectedPlayerId] = useState('')
   const [period, setPeriod] = useState<'5' | '10' | 'all'>('5')
+  const [opponentFilter, setOpponentFilter] = useState('all')
   const [note, setNote] = useState('')
   const [fetching, setFetching] = useState(true)
 
@@ -89,6 +91,13 @@ export default function AnalyticsPage() {
       .sort((a, b) => b.playedAt.localeCompare(a.playedAt)),
     [effectivePlayerId, matches],
   )
+
+  // Reset the opponent filter when switching players -- a previously-picked
+  // opponent almost certainly doesn't apply to the newly selected player.
+  useEffect(() => {
+    setOpponentFilter('all')
+  }, [effectivePlayerId])
+
   // Only block on the fetch when there's nothing to show yet -- a revisit
   // that already has cached players/matches renders immediately and just
   // updates quietly once the refetch resolves, instead of flashing back to a
@@ -101,8 +110,20 @@ export default function AnalyticsPage() {
     )
   }
 
-  const periodMatches = singleMatch ? [singleMatch] : period === 'all' ? playerMatches : playerMatches.slice(0, Number(period))
-  const recentResults = playerMatches
+  // Every opponent this player has faced, for the head-to-head filter below.
+  const opponentHistory = opponentHistoryForPlayer(effectivePlayerId, matches, getPlayer)
+  const opponentFilteredMatches = opponentFilter === 'all'
+    ? playerMatches
+    : playerMatches.filter((match) => {
+        const identity = match.playerAId === effectivePlayerId
+          ? playerBName(match, getPlayer)
+          : fullName(getPlayer(match.playerAId))
+        return opponentKey(identity) === opponentFilter
+      })
+  const selectedOpponentName = opponentHistory.find((entry) => entry.key === opponentFilter)?.name
+
+  const periodMatches = singleMatch ? [singleMatch] : period === 'all' ? opponentFilteredMatches : opponentFilteredMatches.slice(0, Number(period))
+  const recentResults = opponentFilteredMatches
     .filter((match) => match.status === 'completed' && match.state.winner)
     .slice(0, 5)
     .map((match) => match.state.winner === (match.playerAId === effectivePlayerId ? 'A' : 'B'))
@@ -131,11 +152,11 @@ export default function AnalyticsPage() {
   const performanceSeries: ChartPoint[] = (points.length ? points : [{ serveOutcome: '' }]).map((point, index) => ({ winners: point.rallyOutcome === 'WON' || point.serveOutcome === 'ACE' ? index + 1 : Math.max(0, index - 1), errors: point.rallyOutcome === 'LOST' || point.serveOutcome === 'DOUBLE_FAULT' ? index + 1 : Math.max(0, index - 2), net: (point.rallyOutcome === 'WON' || point.serveOutcome === 'ACE' ? 1 : -1) + (index % 3) })).slice(-24)
 
   return <div className="analytics-page">
-    <header className="analytics-header analytics-dashboard-header"><div>{singleMatch && <Link className="analytics-back-link" to="/matches">← Back to matches</Link>}<p className="analytics-eyebrow">MATCHSTATS / COACH VIEW</p><h1>Player Analytics</h1><p>Performance insights to help you coach smarter.</p></div><div className="analytics-controls"><label>Player<select value={effectivePlayerId} onChange={(event) => { setSelectedPlayerId(event.target.value); if (singleMatch) navigate('/analytics') }}>{players.map((player) => <option key={player.id} value={player.id}>{fullName(player)}</option>)}</select></label><label>Match<select value={singleMatch?.id ?? 'all'} onChange={(event) => event.target.value === 'all' ? navigate('/analytics') : navigate(`/analytics/${event.target.value}`)}><option value="all">All selected matches</option>{playerMatches.map((match) => <option key={match.id} value={match.id}>{teamAName(match, getPlayer)} vs {teamBName(match, getPlayer)}</option>)}</select></label><label>Date<select value={periodMatches[0]?.playedAt ?? 'all'} onChange={() => undefined}><option value="all">Selected period</option>{periodMatches.slice(0, 1).map((match) => <option key={match.id} value={match.playedAt}>{new Date(match.playedAt).toLocaleDateString()}</option>)}</select></label><PageHelp /></div></header>
+    <header className="analytics-header analytics-dashboard-header"><div>{singleMatch && <Link className="analytics-back-link" to="/matches">← Back to matches</Link>}<p className="analytics-eyebrow">MATCHSTATS / COACH VIEW</p><h1>Player Analytics</h1><p>Performance insights to help you coach smarter.</p></div><div className="analytics-controls"><label>Player<select value={effectivePlayerId} onChange={(event) => { setSelectedPlayerId(event.target.value); if (singleMatch) navigate('/analytics') }}>{players.map((player) => <option key={player.id} value={player.id}>{fullName(player)}</option>)}</select></label>{opponentHistory.length > 0 && <label>Opponent<select value={opponentFilter} onChange={(event) => setOpponentFilter(event.target.value)}><option value="all">All opponents</option>{opponentHistory.map((entry) => <option key={entry.key} value={entry.key}>{entry.name} ({entry.matchCount})</option>)}</select></label>}<label>Match<select value={singleMatch?.id ?? 'all'} onChange={(event) => event.target.value === 'all' ? navigate('/analytics') : navigate(`/analytics/${event.target.value}`)}><option value="all">All selected matches</option>{playerMatches.map((match) => <option key={match.id} value={match.id}>{teamAName(match, getPlayer)} vs {teamBName(match, getPlayer)}</option>)}</select></label><label>Date<select value={periodMatches[0]?.playedAt ?? 'all'} onChange={() => undefined}><option value="all">Selected period</option>{periodMatches.slice(0, 1).map((match) => <option key={match.id} value={match.playedAt}>{new Date(match.playedAt).toLocaleDateString()}</option>)}</select></label><PageHelp /></div></header>
     <div className="analytics-period-tabs" role="tablist">{(['5', '10', 'all'] as const).map((value) => <button key={value} className={period === value ? 'active' : ''} onClick={() => setPeriod(value)}>{value === 'all' ? 'All matches' : `Last ${value}`}</button>)}</div>
     <section className="analytics-recent-form" aria-label="Last five match results">
       <div>
-        <strong>Last 5 matches</strong>
+        <strong>{selectedOpponentName ? `Last 5 vs ${selectedOpponentName}` : 'Last 5 matches'}</strong>
         <span>{recentResults.length ? `${recentWinRate}% win rate` : 'No completed matches'}</span>
       </div>
       <div className="analytics-match-balls">
