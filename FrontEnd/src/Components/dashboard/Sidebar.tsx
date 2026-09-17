@@ -2,7 +2,7 @@ import { useEffect, useState, type ChangeEvent } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { initials } from '../../utils/initials'
-import { AnalyticsIcon, DashboardIcon, MatchesIcon, PlayersIcon } from './icons'
+import { AnalyticsIcon, CompareIcon, DashboardIcon, MatchesIcon, PlayersIcon } from './icons'
 import './Sidebar.css'
 
 // Main navigation items for the app sidebar.
@@ -12,6 +12,7 @@ const links = [
   { to: '/matches', label: 'Matches', icon: MatchesIcon },
   { to: '/match/new', label: 'New Match', icon: MatchesIcon },
   { to: '/analytics', label: 'Analytics', icon: AnalyticsIcon },
+  { to: '/compare', label: 'Compare', icon: CompareIcon },
 ]
 
 export function Sidebar() {

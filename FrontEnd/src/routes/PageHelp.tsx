@@ -74,6 +74,17 @@ function getPageHelp(pathname: string): PageHelpContent {
     }
   }
 
+  if (pathname === '/compare') {
+    return {
+      title: 'Player comparison navigation',
+      steps: [
+        'Pick two players from the roster to compare -- the second list hides whoever is already selected in the first.',
+        'Head-to-head only counts matches recorded directly between these two players.',
+        'Scroll down for a side-by-side stat breakdown, performance shape, recent trends and recent games.',
+      ],
+    }
+  }
+
   if (pathname.startsWith('/analytics')) {
     return {
       title: 'Analytics navigation',

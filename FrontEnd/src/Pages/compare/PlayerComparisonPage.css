@@ -1,0 +1,479 @@
+.compare-page {
+  --compare-a: #8455d6;
+  --compare-a-soft: #efe8fb;
+  --compare-b: #2f9bd6;
+  --compare-b-soft: #e6f4fc;
+  max-width: 1160px;
+}
+
+.compare-a-text {
+  color: var(--compare-a);
+}
+
+.compare-b-text {
+  color: var(--compare-b);
+}
+
+.compare-page > .card {
+  margin-bottom: 20px;
+}
+
+/* --- Player picker row --- */
+.compare-picker-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.compare-picker-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  border-top: 3px solid transparent;
+}
+
+.compare-picker-a {
+  border-top-color: var(--compare-a);
+}
+
+.compare-picker-b {
+  border-top-color: var(--compare-b);
+}
+
+.compare-picker-photo {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-alt);
+  color: var(--color-text-muted);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.compare-picker-a .compare-picker-photo {
+  background: var(--compare-a-soft);
+  color: var(--compare-a);
+}
+
+.compare-picker-b .compare-picker-photo {
+  background: var(--compare-b-soft);
+  color: var(--compare-b);
+}
+
+.compare-picker-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.compare-picker-select {
+  width: 100%;
+  max-width: 220px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-alt);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  text-align-last: center;
+}
+
+.compare-picker-caption {
+  margin: 0;
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+/* Sliding "our players / opponents" source toggle. */
+.compare-mode-toggle {
+  position: relative;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 30px;
+  background: var(--color-bg-alt);
+}
+
+.compare-mode-toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  height: calc(100% - 6px);
+  border-radius: 30px;
+  background: var(--compare-a);
+  transition: transform 0.2s ease;
+}
+
+.compare-picker-b .compare-mode-toggle-thumb {
+  background: var(--compare-b);
+}
+
+.compare-mode-toggle-thumb[data-mode='opponent'] {
+  transform: translateX(100%);
+}
+
+.compare-mode-toggle button {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  padding: 6px 14px;
+  border-radius: 30px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.compare-mode-toggle button.active {
+  color: white;
+}
+
+.compare-mode-toggle button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.compare-note {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-alt);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.compare-picker-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.compare-form-badge {
+  padding: 3px 10px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--color-bg-alt);
+  color: var(--color-text-muted);
+}
+
+.compare-form-badge-hot,
+.compare-form-badge-good {
+  background: var(--color-success-soft);
+  color: #2f6e12;
+}
+
+.compare-form-badge-mixed {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.compare-form-badge-cold {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.compare-vs-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--compare-a), var(--compare-b));
+  color: white;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  justify-self: center;
+}
+
+@media (max-width: 700px) {
+  .compare-picker-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Head-to-head --- */
+.compare-h2h-score {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  font-size: 44px;
+  font-weight: 800;
+  margin: 4px 0 14px;
+}
+
+.compare-h2h-score-sep {
+  color: var(--color-text-muted);
+  font-size: 24px;
+}
+
+.compare-h2h-list {
+  max-height: 220px;
+}
+
+/* --- Overview rows --- */
+.compare-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.compare-row {
+  display: grid;
+  grid-template-columns: 64px 1fr 64px;
+  align-items: center;
+  gap: 12px;
+}
+
+.compare-row-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.compare-row-value-a {
+  text-align: right;
+}
+
+.compare-row-value-b {
+  text-align: left;
+}
+
+.compare-row-value.winning.compare-row-value-a {
+  color: var(--compare-a);
+}
+
+.compare-row-value.winning.compare-row-value-b {
+  color: var(--compare-b);
+}
+
+.compare-row-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.compare-row-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.compare-row-bar {
+  display: flex;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--color-bg-alt);
+  gap: 2px;
+}
+
+.compare-row-bar-a,
+.compare-row-bar-b {
+  min-width: 3px;
+  border-radius: 999px;
+}
+
+.compare-row-bar-a {
+  background: var(--compare-a);
+}
+
+.compare-row-bar-b {
+  background: var(--compare-b);
+}
+
+/* --- Radar --- */
+.compare-radar-wrap {
+  position: relative;
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+.compare-radar-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.compare-radar-ring {
+  fill: none;
+  stroke: var(--color-border-soft);
+  stroke-width: 1;
+}
+
+.compare-radar-axis {
+  stroke: var(--color-border-soft);
+  stroke-width: 1;
+}
+
+.compare-radar-shape-a {
+  fill: rgba(132, 85, 214, 0.16);
+  stroke: var(--compare-a);
+  stroke-width: 2;
+}
+
+.compare-radar-shape-b {
+  fill: rgba(47, 155, 214, 0.14);
+  stroke: var(--compare-b);
+  stroke-width: 2;
+}
+
+.compare-radar-dot-a {
+  fill: var(--compare-a);
+}
+
+.compare-radar-dot-b {
+  fill: var(--compare-b);
+}
+
+.compare-radar-labels {
+  position: absolute;
+  inset: 0;
+}
+
+.compare-radar-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.compare-radar-label-title {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.compare-radar-label-values {
+  display: block;
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+.compare-radar-legend {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 26px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.compare-radar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.compare-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.compare-legend-dot-a {
+  background: var(--compare-a);
+}
+
+.compare-legend-dot-b {
+  background: var(--compare-b);
+}
+
+/* --- Trends --- */
+.compare-trend-forms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.compare-trend-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.compare-trend-form-name {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* Shared row-of-chips layout for FormResultChip -- also used on the player
+   profile page; the chips themselves rely on this for spacing (each crown
+   overflows its own chip box, so without a gap they visually overlap). */
+.player-form-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.compare-trend-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.compare-trend-grid {
+  stroke: var(--color-border-soft);
+  stroke-width: 1;
+}
+
+.compare-trend-line-a {
+  fill: none;
+  stroke: var(--compare-a);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.compare-trend-line-b {
+  fill: none;
+  stroke: var(--compare-b);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* --- Recent games split row --- */
+.compare-split-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.compare-split-row > .card {
+  margin-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .compare-split-row {
+    grid-template-columns: 1fr;
+  }
+}
