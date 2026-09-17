@@ -1,4 +1,5 @@
 from sqlalchemy import Boolean, Column, Integer, String
+from sqlalchemy.orm import relationship
 
 from app.config.database import Base
 
@@ -9,28 +10,34 @@ class User(Base):
     id = Column(
         Integer,
         primary_key=True,
-        index=True,
+        index=True
     )
 
     name = Column(
         String(150),
-        nullable=False,
+        nullable=False
     )
 
     email = Column(
         String(255),
         unique=True,
         index=True,
-        nullable=False,
+        nullable=False
     )
 
     hashed_password = Column(
         String(255),
-        nullable=False,
+        nullable=False
     )
 
     is_active = Column(
         Boolean,
         nullable=False,
-        default=True,
+        default=True
+    )
+
+    players = relationship(
+        "Player",
+        back_populates="user",
+        cascade="all, delete-orphan"
     )

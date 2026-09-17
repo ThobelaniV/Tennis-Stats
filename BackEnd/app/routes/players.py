@@ -1,8 +1,9 @@
 from fastapi import APIRouter, Depends, status
-
 from sqlalchemy.orm import Session
 
+from app.config.auth import get_current_user
 from app.config.database import get_db
+from app.models.user import User
 
 from app.schemas.player import (
     PlayerCreate,
@@ -24,9 +25,13 @@ router = APIRouter(
     response_model=list[PlayerResponse]
 )
 def get_players(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return player_service.get_players(db)
+    return player_service.get_players(
+        db,
+        current_user.id
+    )
 
 
 @router.post(
@@ -36,11 +41,13 @@ def get_players(
 )
 def create_player(
     player: PlayerCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     return player_service.create_player(
         db,
-        player
+        player,
+        current_user.id
     )
 
 
@@ -50,11 +57,13 @@ def create_player(
 )
 def get_player(
     player_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     return player_service.get_player(
         db,
-        player_id
+        player_id,
+        current_user.id
     )
 
 
@@ -65,12 +74,14 @@ def get_player(
 def update_player(
     player_id: int,
     player: PlayerUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     return player_service.update_player(
         db,
         player_id,
-        player
+        player,
+        current_user.id
     )
 
 
@@ -79,9 +90,11 @@ def update_player(
 )
 def delete_player(
     player_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     return player_service.delete_player(
         db,
-        player_id
+        player_id,
+        current_user.id
     )

@@ -5,7 +5,9 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
+from app.config.auth import get_current_user
 from app.config.database import get_db
+from app.models.user import User
 
 from app.schemas.coach_note import (
     CoachNoteCreate,
@@ -25,10 +27,12 @@ router = APIRouter(
     response_model=list[CoachNoteResponse]
 )
 def get_all_notes(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     return coach_note_service.get_all_notes(
-        db
+        db,
+        current_user.id
     )
 
 
@@ -38,11 +42,13 @@ def get_all_notes(
 )
 def get_note(
     note_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     return coach_note_service.get_note(
         db,
-        note_id
+        note_id,
+        current_user.id
     )
 
 
@@ -52,11 +58,13 @@ def get_note(
 )
 def get_player_notes(
     player_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     return coach_note_service.get_player_notes(
         db,
-        player_id
+        player_id,
+        current_user.id
     )
 
 
@@ -66,11 +74,13 @@ def get_player_notes(
 )
 def get_match_notes(
     match_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     return coach_note_service.get_match_notes(
         db,
-        match_id
+        match_id,
+        current_user.id
     )
 
 
@@ -81,11 +91,13 @@ def get_match_notes(
 )
 def create_note(
     note: CoachNoteCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     return coach_note_service.create_note(
         db,
-        note
+        note,
+        current_user.id
     )
 
 
@@ -96,12 +108,14 @@ def create_note(
 def update_note(
     note_id: int,
     note: CoachNoteCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     return coach_note_service.update_note(
         db,
         note_id,
-        note
+        note,
+        current_user.id
     )
 
 
@@ -110,9 +124,11 @@ def update_note(
 )
 def delete_note(
     note_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     return coach_note_service.delete_note(
         db,
-        note_id
+        note_id,
+        current_user.id
     )

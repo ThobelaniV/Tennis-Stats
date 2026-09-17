@@ -1,4 +1,8 @@
-import { API_URL } from "./api";
+import {
+  authFetch,
+  parseApiResponse,
+} from "./api";
+
 
 /* =========================================================
    LIVE MATCH STATE TYPES
@@ -9,10 +13,16 @@ export interface LiveStatePoint {
   rallyOutcome?: string;
   rallyLength?: number;
   shotType?: "FOREHAND" | "BACKHAND" | "NET_VOLLEY";
-  rallyEnd?: "WINNER" | "OPPONENT_HIT_NET" | "OPPONENT_HIT_OUT" | "PLAYER_HIT_NET" | "PLAYER_HIT_OUT";
+  rallyEnd?:
+    | "WINNER"
+    | "OPPONENT_HIT_NET"
+    | "OPPONENT_HIT_OUT"
+    | "PLAYER_HIT_NET"
+    | "PLAYER_HIT_OUT";
   breakPoint?: boolean;
   server?: "A" | "B";
 }
+
 
 export interface LiveState {
   sets?: Array<{
@@ -39,6 +49,7 @@ export interface LiveState {
 
   point_log?: LiveStatePoint[];
 }
+
 
 /* =========================================================
    MATCH
@@ -71,14 +82,9 @@ export interface Match {
 
   status: string;
 
-  /*
-   * Stores the unfinished/live tennis score state.
-   *
-   * This allows a match to be restored after refreshing
-   * the browser or opening it again later.
-   */
   live_state: LiveState | null;
 }
+
 
 /* =========================================================
    CREATE MATCH
@@ -112,18 +118,11 @@ export interface CreateMatchData {
   live_state?: LiveState | null;
 }
 
+
 /* =========================================================
    UPDATE MATCH
    ========================================================= */
 
-/*
- * Matches the backend's MatchUpdate schema.
- *
- * Every field is optional.
- *
- * Fields that are not supplied are left unchanged by
- * the backend.
- */
 export interface UpdateMatchData {
   player_id?: number;
 
@@ -152,23 +151,21 @@ export interface UpdateMatchData {
   live_state?: LiveState | null;
 }
 
+
 /* =========================================================
    GET ALL MATCHES
    ========================================================= */
 
 export async function getMatches(): Promise<Match[]> {
-  const response = await fetch(
-    `${API_URL}/matches`
+  const response = await authFetch(
+    "/matches"
   );
 
-  if (!response.ok) {
-    throw new Error(
-      "Failed to fetch matches"
-    );
-  }
-
-  return response.json();
+  return parseApiResponse<Match[]>(
+    response
+  );
 }
+
 
 /* =========================================================
    GET ONE MATCH
@@ -177,18 +174,15 @@ export async function getMatches(): Promise<Match[]> {
 export async function getMatch(
   matchId: number
 ): Promise<Match> {
-  const response = await fetch(
-    `${API_URL}/matches/${matchId}`
+  const response = await authFetch(
+    `/matches/${matchId}`
   );
 
-  if (!response.ok) {
-    throw new Error(
-      "Failed to fetch match"
-    );
-  }
-
-  return response.json();
+  return parseApiResponse<Match>(
+    response
+  );
 }
+
 
 /* =========================================================
    CREATE MATCH
@@ -197,115 +191,61 @@ export async function getMatch(
 export async function createMatch(
   match: CreateMatchData
 ): Promise<Match> {
-  const response = await fetch(
-    `${API_URL}/matches`,
+  const response = await authFetch(
+    "/matches",
     {
       method: "POST",
-
-      headers: {
-        "Content-Type":
-          "application/json",
-      },
-
       body: JSON.stringify(match),
     }
   );
 
-  if (!response.ok) {
-    const error =
-      await response.text();
-
-    console.error(
-      "Match creation failed:",
-      error
-    );
-
-    throw new Error(
-      "Failed to create match"
-    );
-  }
-
-  return response.json();
+  return parseApiResponse<Match>(
+    response
+  );
 }
+
 
 /* =========================================================
    UPDATE MATCH
    ========================================================= */
 
-/*
- * The backend's MatchUpdate schema is a true
- * partial update.
- *
- * Only fields included in the request are changed.
- */
 export async function updateMatch(
   matchId: number,
   match: UpdateMatchData
 ): Promise<Match> {
-  const response = await fetch(
-    `${API_URL}/matches/${matchId}`,
+  const response = await authFetch(
+    `/matches/${matchId}`,
     {
       method: "PUT",
-
-      headers: {
-        "Content-Type":
-          "application/json",
-      },
-
       body: JSON.stringify(match),
     }
   );
 
-  if (!response.ok) {
-    const error =
-      await response.text();
-
-    console.error(
-      "Match update failed:",
-      error
-    );
-
-    throw new Error(
-      "Failed to update match"
-    );
-  }
-
-  return response.json();
+  return parseApiResponse<Match>(
+    response
+  );
 }
+
 
 /* =========================================================
    DELETE MATCH
    ========================================================= */
 
-/*
- * A 404 means the match is already gone.
- *
- * That is acceptable for callers such as player cleanup.
- */
 export async function deleteMatch(
   matchId: number
 ): Promise<void> {
-  const response = await fetch(
-    `${API_URL}/matches/${matchId}`,
+  const response = await authFetch(
+    `/matches/${matchId}`,
     {
       method: "DELETE",
     }
   );
 
-  if (
-    !response.ok &&
-    response.status !== 404
-  ) {
-    const error =
-      await response.text();
-
-    console.error(
-      "Match deletion failed:",
-      error
-    );
-
-    throw new Error(
-      "Failed to delete match"
-    );
+  if (response.status === 404) {
+    return;
   }
+
+  await parseApiResponse<{
+    message: string;
+  }>(response);
 }

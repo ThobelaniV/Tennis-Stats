@@ -13,20 +13,26 @@ from app.schemas.training_focus import (
 )
 
 
-def get_all(db: Session):
+def get_all(
+    db: Session,
+    user_id: int
+):
     return training_focus_repository.get_all(
-        db
+        db,
+        user_id
     )
 
 
 def get_by_id(
     db: Session,
-    focus_id: int
+    focus_id: int,
+    user_id: int
 ):
     focus = (
         training_focus_repository.get_by_id(
             db,
-            focus_id
+            focus_id,
+            user_id
         )
     )
 
@@ -41,11 +47,13 @@ def get_by_id(
 
 def get_player_focus(
     db: Session,
-    player_id: int
+    player_id: int,
+    user_id: int
 ):
     player = player_repository.get_player_by_id(
         db,
-        player_id
+        player_id,
+        user_id
     )
 
     if player is None:
@@ -56,17 +64,20 @@ def get_player_focus(
 
     return training_focus_repository.get_by_player(
         db,
-        player_id
+        player_id,
+        user_id
     )
 
 
 def create_focus(
     db: Session,
-    focus: TrainingFocusCreate
+    focus: TrainingFocusCreate,
+    user_id: int
 ):
     player = player_repository.get_player_by_id(
         db,
-        focus.player_id
+        focus.player_id,
+        user_id
     )
 
     if player is None:
@@ -79,7 +90,8 @@ def create_focus(
 
         match = match_repository.get_match_by_id(
             db,
-            focus.match_id
+            focus.match_id,
+            user_id
         )
 
         if match is None:
@@ -111,8 +123,21 @@ def create_focus(
 def update_focus(
     db: Session,
     focus_id: int,
-    focus: TrainingFocusUpdate
+    focus: TrainingFocusUpdate,
+    user_id: int
 ):
+    existing_focus = training_focus_repository.get_by_id(
+        db,
+        focus_id,
+        user_id
+    )
+
+    if existing_focus is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Training focus not found"
+        )
+
     focus_data = {
         "title": focus.title,
         "description": focus.description,
@@ -123,6 +148,7 @@ def update_focus(
         training_focus_repository.update(
             db,
             focus_id,
+            user_id,
             focus_data
         )
     )
@@ -138,12 +164,14 @@ def update_focus(
 
 def delete_focus(
     db: Session,
-    focus_id: int
+    focus_id: int,
+    user_id: int
 ):
     deleted = (
         training_focus_repository.delete(
             db,
-            focus_id
+            focus_id,
+            user_id
         )
     )
 

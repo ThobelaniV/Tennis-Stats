@@ -33,10 +33,6 @@ def calculate_statistics(points):
 
     for point in points:
 
-        # -------------------------
-        # SERVES
-        # -------------------------
-
         if point.serve_number == 1:
 
             first_serve_points += 1
@@ -63,19 +59,11 @@ def calculate_statistics(points):
             ):
                 second_serve_points_won += 1
 
-        # -------------------------
-        # ACE / DOUBLE FAULT
-        # -------------------------
-
         if point.serve_result == "ACE":
             aces += 1
 
         if point.serve_result == "DOUBLE_FAULT":
             double_faults += 1
-
-        # -------------------------
-        # RALLY RESULTS
-        # -------------------------
 
         if point.rally_outcome is not None:
 
@@ -83,10 +71,6 @@ def calculate_statistics(points):
 
             if point.rally_outcome == "WON":
                 rally_wins += 1
-
-        # -------------------------
-        # RALLY LENGTH
-        # -------------------------
 
         if point.rally_length is not None:
 
@@ -106,10 +90,6 @@ def calculate_statistics(points):
             else:
                 ten_plus += 1
 
-    # -------------------------
-    # FIRST SERVE %
-    # -------------------------
-
     if total_points > 0:
 
         first_serve_percentage = (
@@ -120,10 +100,6 @@ def calculate_statistics(points):
     else:
 
         first_serve_percentage = 0.0
-
-    # -------------------------
-    # FIRST SERVE POINTS WON %
-    # -------------------------
 
     if first_serve_points > 0:
 
@@ -136,10 +112,6 @@ def calculate_statistics(points):
 
         first_serve_points_won_percentage = 0.0
 
-    # -------------------------
-    # SECOND SERVE POINTS WON %
-    # -------------------------
-
     if second_serve_points > 0:
 
         second_serve_points_won_percentage = (
@@ -151,10 +123,6 @@ def calculate_statistics(points):
 
         second_serve_points_won_percentage = 0.0
 
-    # -------------------------
-    # RALLY WIN %
-    # -------------------------
-
     if rally_points > 0:
 
         rally_win_percentage = (
@@ -165,10 +133,6 @@ def calculate_statistics(points):
     else:
 
         rally_win_percentage = 0.0
-
-    # -------------------------
-    # AVG RALLY LENGTH
-    # -------------------------
 
     if len(rally_lengths) > 0:
 
@@ -241,12 +205,14 @@ def calculate_statistics(points):
 
 def get_match_analytics(
     db: Session,
-    match_id: int
+    match_id: int,
+    user_id: int
 ):
 
     match = match_repository.get_match_by_id(
         db,
-        match_id
+        match_id,
+        user_id
     )
 
     if match is None:
@@ -258,7 +224,8 @@ def get_match_analytics(
 
     points = point_repository.get_points_by_match(
         db,
-        match_id
+        match_id,
+        user_id
     )
 
     stats = calculate_statistics(
@@ -302,12 +269,14 @@ def get_match_analytics(
 
 def get_player_analytics(
     db: Session,
-    player_id: int
+    player_id: int,
+    user_id: int
 ):
 
     player = player_repository.get_player_by_id(
         db,
-        player_id
+        player_id,
+        user_id
     )
 
     if player is None:
@@ -319,7 +288,8 @@ def get_player_analytics(
 
     matches = match_repository.get_matches_by_player(
         db,
-        player_id
+        player_id,
+        user_id
     )
 
     all_points = []
@@ -329,7 +299,8 @@ def get_player_analytics(
         match_points = (
             point_repository.get_points_by_match(
                 db,
-                match.id
+                match.id,
+                user_id
             )
         )
 
