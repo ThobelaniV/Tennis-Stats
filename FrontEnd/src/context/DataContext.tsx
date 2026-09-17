@@ -41,6 +41,7 @@ interface DataContextValue {
 
   getMatch: (id: string) => Match | undefined
   updateMatch: (id: string, patch: Partial<Match>) => void
+  removeMatch: (id: string) => void
 
   upsertMatch: (match: Match) => void
   upsertPlayer: (player: Player) => void
@@ -540,6 +541,18 @@ export function DataProvider({
         match.id === id,
     )
 
+  const removeMatch = (
+    id: string,
+  ) => {
+    setMatches(
+      (prev) =>
+        prev.filter(
+          (match) =>
+            match.id !== id,
+        ),
+    )
+  }
+
   const updateMatch = (
     id: string,
     patch: Partial<Match>,
@@ -637,6 +650,7 @@ export function DataProvider({
 
         getMatch,
         updateMatch,
+        removeMatch,
 
         upsertMatch,
         upsertPlayer,
