@@ -19,17 +19,10 @@ import {
 import "./MatchPage.css";
 
 
-function hasMatchDatePassed(match: Match): boolean {
-    if (match.status !== "SCHEDULED" || !match.match_date) {
-        return false;
-    }
-
-    return new Date(
-        `${match.match_date}T${match.start_time || "23:59:59"}`
-    ).getTime() < Date.now();
-}
-
-
+// A SCHEDULED match whose start time passes without ever going LIVE is
+// announced and deleted outright by MatchReminders (mounted once for the
+// whole app in AppRouter) -- it doesn't linger here under a "cancelled"
+// status, so this page has nothing extra to compute for that case.
 function MatchesPage() {
 
     const navigate = useNavigate();
@@ -71,28 +64,7 @@ function MatchesPage() {
                         getPlayers()
                     ]);
 
-                const overdueMatches = matchData.filter(
-                    hasMatchDatePassed
-                );
-
-                const cancelledMatches =
-                    await Promise.all(
-                        overdueMatches.map(match =>
-                            updateMatch(match.id, {
-                                status: "CANCELLED",
-                            })
-                        )
-                    );
-
-                const cancelledById = new Map(
-                    cancelledMatches.map(match => [match.id, match])
-                );
-
-                setMatches(
-                    matchData.map(match =>
-                        cancelledById.get(match.id) ?? match
-                    )
-                );
+                setMatches(matchData);
                 setPlayers(playerData);
 
             } catch (err) {
@@ -147,14 +119,6 @@ function MatchesPage() {
 
                     return firstDate - secondDate;
                 });
-
-        }
-
-        if (selectedFilter === "Cancelled") {
-
-            return matches.filter(
-                match => match.status === "CANCELLED"
-            );
 
         }
 
@@ -323,7 +287,6 @@ function MatchesPage() {
                         "All Matches",
                         "Recent",
                         "Upcoming",
-                        "Cancelled",
                         "Wins",
                         "Losses"
                     ].map(filter => (
@@ -472,16 +435,13 @@ function MatchCard({
     const isUpcoming =
         match.status === "SCHEDULED";
 
-    const isCancelled =
-        match.status === "CANCELLED";
-
     const isLive =
         match.status === "LIVE";
 
 
     // A live match card resumes live scoring; a finished one opens its
     // analytics. Upcoming cards aren't clickable (only their Start button is).
-    const openCard = isUpcoming || isCancelled
+    const openCard = isUpcoming
         ? undefined
         : isLive
             ? () => onOpenLive(match.id)
@@ -502,9 +462,7 @@ function MatchCard({
 
         <div
             className={
-                isCancelled
-                    ? "match-card match-card-static match-card-cancelled"
-                    : isUpcoming
+                isUpcoming
                     ? "match-card match-card-static"
                     : "match-card"
             }
@@ -597,9 +555,7 @@ function MatchCard({
 
                 <span
                     className={
-                        isCancelled
-                            ? "result cancelled"
-                            : isUpcoming
+                        isUpcoming
                             ? "result upcoming"
                             : isCompleted
                                 ? outcome === "loss"
@@ -610,9 +566,7 @@ function MatchCard({
                 >
 
                     {
-                        isCancelled
-                            ? "CANCELLED"
-                            : isUpcoming
+                        isUpcoming
                             ? "UPCOMING"
                             : isCompleted
                                 ? outcome === "win"
@@ -632,7 +586,7 @@ function MatchCard({
 
             <div
                 className={
-                    isCancelled || isUpcoming
+                    isUpcoming
                         ? "match-footer match-footer-upcoming"
                         : "match-footer"
                 }

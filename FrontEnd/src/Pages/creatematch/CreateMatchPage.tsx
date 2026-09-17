@@ -53,6 +53,18 @@ const emptyFormData: MatchFormData = {
 };
 
 
+// Local YYYY-MM-DD for today, used both as the date input's floor and to
+// reject a past date on submit (the "min" attribute alone doesn't stop a
+// typed-in or otherwise bypassed value).
+function todayDateString(): string {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
+
+
 function CreateMatchPage() {
 
     const navigate = useNavigate();
@@ -136,6 +148,20 @@ function CreateMatchPage() {
 
             setError(
                 "Please select a player and enter an opponent."
+            );
+
+            return;
+
+        }
+
+
+        if (
+            formData.date &&
+            formData.date < todayDateString()
+        ) {
+
+            setError(
+                "The match date can't be in the past."
             );
 
             return;
@@ -479,6 +505,7 @@ function CreateMatchPage() {
 
                                 <input
                                     type="date"
+                                    min={todayDateString()}
                                     value={formData.date}
                                     onChange={event =>
                                         handleChange(

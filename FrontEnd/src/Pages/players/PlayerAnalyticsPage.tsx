@@ -598,11 +598,15 @@ export function PlayerAnalyticsPage() {
                   ? 'tag tag-upcoming'
                   : 'tag tag-live'
 
+              // A completed game goes straight to its analytics -- not the
+              // bare "match complete" summary screen (/matches/:id, which is
+              // LiveMatchPage's completed branch). A live match still resumes
+              // live scoring there.
+              const gameLink = isCompleted ? `/analytics/${m.id}` : `/matches/${m.id}`
+
               return (
                 <li key={m.id}>
-                  {/* /matches/:id resolves to LiveMatchPage, which shows either the live
-                      scoring screen or a completed-match summary depending on status. */}
-                  <Link to={`/matches/${m.id}`} className="game-row">
+                  <Link to={gameLink} className="game-row">
                     <div className="game-main">
                       <span className={resultClass}>{resultLabel}</span>
                       <span className="game-opponent">vs {opponentName}</span>
