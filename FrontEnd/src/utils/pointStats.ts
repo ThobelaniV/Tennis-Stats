@@ -137,6 +137,36 @@ export function computePointStats(rawPoints: PointData[]): PointStats {
   }
 }
 
+export interface PerformanceProfile {
+  serving: number
+  returning: number
+  rally: number
+  consistency: number
+  aggression: number
+  overall: number
+}
+
+// The same five figures plotted on the Performance radar (see
+// AnalyticsPage's radarMetrics), collapsed into one shared formula so every
+// place that shows a "Serving"/"Consistency"/etc. figure -- a single match's
+// radar or a trend across many matches (PerformanceEvolution) -- reads the
+// same number for the same points, instead of two near-identical formulas
+// drifting apart. `faults` deliberately counts every point in the log, not
+// just this player's serves, matching the original radar calculation.
+export function computePerformanceProfile(points: PointData[]): PerformanceProfile {
+  const stats = computePointStats(points)
+  const faults = points.filter((p) => p.serveOutcome === 'SECOND_SERVE' || p.serveOutcome === 'DOUBLE_FAULT').length
+
+  const serving = stats.firstServePercentage
+  const returning = stats.secondServePointsWonPercentage
+  const rally = stats.rallyWinPercentage
+  const consistency = Math.max(0, 100 - faults * 4)
+  const aggression = Math.min(100, stats.aces * 12 + stats.rallyWinPercentage / 2)
+  const overall = Math.round((serving + returning + rally + consistency + aggression) / 5)
+
+  return { serving, returning, rally, consistency, aggression, overall }
+}
+
 export function computePointClassificationStats(rawPoints: PointData[]): PointClassificationBreakdown {
   const points = rawPoints.filter((p) => (p.server ?? 'A') === 'A')
   if (points.length === 0) return zeroClassificationBreakdown

@@ -88,6 +88,17 @@ export function AnalyticsIcon(props: IconProps) {
   )
 }
 
+export function CompareIcon(props: IconProps) {
+  return (
+    <OutlineIcon {...props}>
+      <circle cx="8" cy="8" r="4.5" />
+      <circle cx="16" cy="16" r="4.5" />
+      <line x1="8" y1="12.5" x2="8" y2="15" />
+      <line x1="16" y1="8.5" x2="16" y2="11" />
+    </OutlineIcon>
+  )
+}
+
 export function NotesIcon(props: IconProps) {
   return (
     <OutlineIcon {...props}>

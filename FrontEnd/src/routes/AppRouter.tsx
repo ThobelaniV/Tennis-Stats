@@ -12,6 +12,7 @@ import MatchesPage from '../Pages/matches/MatchPage'
 import CreateMatchPage from '../Pages/creatematch/CreateMatchPage'
 import LiveMatchPage from '../Pages/liveMatch/LiveMatchPage'
 import AnalyticsPage from '../Pages/analytics/AnalyticsPage'
+import PlayerComparisonPage from '../Pages/compare/PlayerComparisonPage'
 import './AppShell.css'
 
 function AppShell({ children }: { children: React.ReactNode }) {
@@ -52,6 +53,7 @@ export function AppRouter() {
                 <Route path="/analytics" element={<AnalyticsPage />} />
                 {/* Clicking a match card navigates here to show that one match's analytics */}
                 <Route path="/analytics/:matchId" element={<AnalyticsPage />} />
+                <Route path="/compare" element={<PlayerComparisonPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </AppShell>

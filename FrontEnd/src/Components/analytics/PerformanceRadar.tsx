@@ -1,8 +1,11 @@
+import type { ReactNode } from "react";
 import { HelpButton } from "../common/HelpButton";
 
 export type RadarMetric = {
   label: string;
-  symbol: string;
+  // An emoji glyph, or an icon image (e.g. <img src="/serving.png" />) for
+  // metrics that have one of the app's icon assets.
+  symbol: ReactNode;
   // 0-100. Every metric plotted here is a percentage so the axes are directly
   // comparable on one scale, rather than mixing in raw counts like aces.
   value: number;
