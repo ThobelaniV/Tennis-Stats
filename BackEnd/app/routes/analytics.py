@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from app.config.auth import get_current_user
 from app.config.database import get_db
+from app.models.user import User
 
 from app.schemas.analytics import (
     MatchAnalyticsResponse,
@@ -22,11 +24,13 @@ router = APIRouter(
 )
 def get_match_analytics(
     match_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     return analytics_service.get_match_analytics(
         db,
-        match_id
+        match_id,
+        current_user.id
     )
 
 
@@ -36,9 +40,11 @@ def get_match_analytics(
 )
 def get_player_analytics(
     player_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     return analytics_service.get_player_analytics(
         db,
-        player_id
+        player_id,
+        current_user.id
     )

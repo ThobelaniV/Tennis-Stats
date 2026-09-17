@@ -1,20 +1,38 @@
 from sqlalchemy.orm import Session
 
+from app.models.player import Player
 from app.models.training_focus import TrainingFocus
 
 
-def get_all(db: Session):
-    return db.query(TrainingFocus).all()
+def get_all(
+    db: Session,
+    user_id: int
+):
+    return (
+        db.query(TrainingFocus)
+        .join(
+            Player,
+            TrainingFocus.player_id == Player.id
+        )
+        .filter(Player.user_id == user_id)
+        .all()
+    )
 
 
 def get_by_id(
     db: Session,
-    focus_id: int
+    focus_id: int,
+    user_id: int
 ):
     return (
         db.query(TrainingFocus)
+        .join(
+            Player,
+            TrainingFocus.player_id == Player.id
+        )
         .filter(
-            TrainingFocus.id == focus_id
+            TrainingFocus.id == focus_id,
+            Player.user_id == user_id
         )
         .first()
     )
@@ -22,12 +40,18 @@ def get_by_id(
 
 def get_by_player(
     db: Session,
-    player_id: int
+    player_id: int,
+    user_id: int
 ):
     return (
         db.query(TrainingFocus)
+        .join(
+            Player,
+            TrainingFocus.player_id == Player.id
+        )
         .filter(
-            TrainingFocus.player_id == player_id
+            TrainingFocus.player_id == player_id,
+            Player.user_id == user_id
         )
         .all()
     )
@@ -51,11 +75,13 @@ def create(
 def update(
     db: Session,
     focus_id: int,
+    user_id: int,
     focus_data: dict
 ):
     focus = get_by_id(
         db,
-        focus_id
+        focus_id,
+        user_id
     )
 
     if focus is None:
@@ -76,11 +102,13 @@ def update(
 
 def delete(
     db: Session,
-    focus_id: int
+    focus_id: int,
+    user_id: int
 ):
     focus = get_by_id(
         db,
-        focus_id
+        focus_id,
+        user_id
     )
 
     if focus is None:

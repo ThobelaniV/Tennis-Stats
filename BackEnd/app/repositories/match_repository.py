@@ -1,30 +1,49 @@
 from sqlalchemy.orm import Session
 
 from app.models.match import Match
+from app.models.player import Player
 
 
-def get_all_matches(db: Session):
-    return db.query(Match).all()
+def get_all_matches(
+    db: Session,
+    user_id: int
+):
+    return (
+        db.query(Match)
+        .join(Player, Match.player_id == Player.id)
+        .filter(Player.user_id == user_id)
+        .all()
+    )
 
 
 def get_match_by_id(
     db: Session,
-    match_id: int
+    match_id: int,
+    user_id: int
 ):
     return (
         db.query(Match)
-        .filter(Match.id == match_id)
+        .join(Player, Match.player_id == Player.id)
+        .filter(
+            Match.id == match_id,
+            Player.user_id == user_id
+        )
         .first()
     )
 
 
 def get_matches_by_player(
     db: Session,
-    player_id: int
+    player_id: int,
+    user_id: int
 ):
     return (
         db.query(Match)
-        .filter(Match.player_id == player_id)
+        .join(Player, Match.player_id == Player.id)
+        .filter(
+            Match.player_id == player_id,
+            Player.user_id == user_id
+        )
         .all()
     )
 
@@ -45,11 +64,13 @@ def create_match(
 def update_match(
     db: Session,
     match_id: int,
+    user_id: int,
     match_data: dict
 ):
     match = get_match_by_id(
         db,
-        match_id
+        match_id,
+        user_id
     )
 
     if match is None:
@@ -66,11 +87,13 @@ def update_match(
 
 def delete_match(
     db: Session,
-    match_id: int
+    match_id: int,
+    user_id: int
 ):
     match = get_match_by_id(
         db,
-        match_id
+        match_id,
+        user_id
     )
 
     if match is None:

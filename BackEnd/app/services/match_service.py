@@ -11,19 +11,25 @@ from app.schemas.match import (
 )
 
 
-def get_matches(db: Session):
+def get_matches(
+    db: Session,
+    user_id: int
+):
     return match_repository.get_all_matches(
-        db
+        db,
+        user_id
     )
 
 
 def get_match(
     db: Session,
-    match_id: int
+    match_id: int,
+    user_id: int
 ):
     match = match_repository.get_match_by_id(
         db,
-        match_id
+        match_id,
+        user_id
     )
 
     if match is None:
@@ -37,11 +43,13 @@ def get_match(
 
 def create_match(
     db: Session,
-    match: MatchCreate
+    match: MatchCreate,
+    user_id: int
 ):
     player = player_repository.get_player_by_id(
         db,
-        match.player_id
+        match.player_id,
+        user_id
     )
 
     if player is None:
@@ -63,11 +71,13 @@ def create_match(
 def update_match(
     db: Session,
     match_id: int,
-    match: MatchUpdate
+    match: MatchUpdate,
+    user_id: int
 ):
     existing_match = match_repository.get_match_by_id(
         db,
-        match_id
+        match_id,
+        user_id
     )
 
     if existing_match is None:
@@ -83,7 +93,8 @@ def update_match(
     if "player_id" in match_data:
         player = player_repository.get_player_by_id(
             db,
-            match_data["player_id"]
+            match_data["player_id"],
+            user_id
         )
 
         if player is None:
@@ -101,19 +112,28 @@ def update_match(
     updated_match = match_repository.update_match(
         db,
         match_id,
+        user_id,
         match_data
     )
+
+    if updated_match is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Match not found"
+        )
 
     return updated_match
 
 
 def delete_match(
     db: Session,
-    match_id: int
+    match_id: int,
+    user_id: int
 ):
     deleted = match_repository.delete_match(
         db,
-        match_id
+        match_id,
+        user_id
     )
 
     if not deleted:

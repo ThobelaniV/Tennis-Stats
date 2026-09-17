@@ -9,19 +9,25 @@ from app.repositories import (
 from app.schemas.coach_note import CoachNoteCreate
 
 
-def get_all_notes(db: Session):
+def get_all_notes(
+    db: Session,
+    user_id: int
+):
     return coach_note_repository.get_all_notes(
-        db
+        db,
+        user_id
     )
 
 
 def get_note(
     db: Session,
-    note_id: int
+    note_id: int,
+    user_id: int
 ):
     note = coach_note_repository.get_note_by_id(
         db,
-        note_id
+        note_id,
+        user_id
     )
 
     if note is None:
@@ -35,11 +41,13 @@ def get_note(
 
 def get_player_notes(
     db: Session,
-    player_id: int
+    player_id: int,
+    user_id: int
 ):
     player = player_repository.get_player_by_id(
         db,
-        player_id
+        player_id,
+        user_id
     )
 
     if player is None:
@@ -50,17 +58,20 @@ def get_player_notes(
 
     return coach_note_repository.get_notes_by_player(
         db,
-        player_id
+        player_id,
+        user_id
     )
 
 
 def get_match_notes(
     db: Session,
-    match_id: int
+    match_id: int,
+    user_id: int
 ):
     match = match_repository.get_match_by_id(
         db,
-        match_id
+        match_id,
+        user_id
     )
 
     if match is None:
@@ -71,17 +82,20 @@ def get_match_notes(
 
     return coach_note_repository.get_notes_by_match(
         db,
-        match_id
+        match_id,
+        user_id
     )
 
 
 def create_note(
     db: Session,
-    note: CoachNoteCreate
+    note: CoachNoteCreate,
+    user_id: int
 ):
     player = player_repository.get_player_by_id(
         db,
-        note.player_id
+        note.player_id,
+        user_id
     )
 
     if player is None:
@@ -94,7 +108,8 @@ def create_note(
 
         match = match_repository.get_match_by_id(
             db,
-            note.match_id
+            note.match_id,
+            user_id
         )
 
         if match is None:
@@ -125,11 +140,25 @@ def create_note(
 def update_note(
     db: Session,
     note_id: int,
-    note: CoachNoteCreate
+    note: CoachNoteCreate,
+    user_id: int
 ):
+    existing_note = coach_note_repository.get_note_by_id(
+        db,
+        note_id,
+        user_id
+    )
+
+    if existing_note is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Coach note not found"
+        )
+
     player = player_repository.get_player_by_id(
         db,
-        note.player_id
+        note.player_id,
+        user_id
     )
 
     if player is None:
@@ -142,7 +171,8 @@ def update_note(
 
         match = match_repository.get_match_by_id(
             db,
-            note.match_id
+            note.match_id,
+            user_id
         )
 
         if match is None:
@@ -168,6 +198,7 @@ def update_note(
         coach_note_repository.update_note(
             db,
             note_id,
+            user_id,
             note_data
         )
     )
@@ -183,12 +214,14 @@ def update_note(
 
 def delete_note(
     db: Session,
-    note_id: int
+    note_id: int,
+    user_id: int
 ):
     deleted = (
         coach_note_repository.delete_note(
             db,
-            note_id
+            note_id,
+            user_id
         )
     )
 
