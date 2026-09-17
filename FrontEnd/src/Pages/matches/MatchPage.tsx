@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import {
     getMatches,
@@ -16,6 +16,8 @@ import {
     getOpponentSticker
 } from "../../utils/opponentSticker";
 
+import PageHelp from "../../routes/PageHelp";
+
 import "./MatchPage.css";
 
 
@@ -26,10 +28,19 @@ import "./MatchPage.css";
 function MatchesPage() {
 
     const navigate = useNavigate();
+    const location = useLocation();
+
+    // Create Match hands us { filter: "Upcoming" } via navigate(..., { state })
+    // so the coach lands straight on the match they just scheduled instead of
+    // "All Matches".
+    const requestedFilter =
+        (location.state as { filter?: string } | null)?.filter;
 
     const [matches, setMatches] = useState<Match[]>([]);
     const [players, setPlayers] = useState<Player[]>([]);
-    const [selectedFilter, setSelectedFilter] = useState("All Matches");
+    const [selectedFilter, setSelectedFilter] = useState(
+        requestedFilter ?? "All Matches"
+    );
 
     // Who won each completed match, read straight off the backend's persisted
     // live_state (the match row itself doesn't carry a winner column).
@@ -269,12 +280,18 @@ function MatchesPage() {
                 </div>
 
 
-                <button
-                    className="create-match-button"
-                    onClick={createMatch}
-                >
-                    + Create Match
-                </button>
+                <div className="matches-header-actions">
+
+                    <button
+                        className="create-match-button"
+                        onClick={createMatch}
+                    >
+                        + Create Match
+                    </button>
+
+                    <PageHelp />
+
+                </div>
 
             </div>
 

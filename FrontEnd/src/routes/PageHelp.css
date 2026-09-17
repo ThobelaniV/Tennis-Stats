@@ -1,21 +1,15 @@
+/* Inline anchor for the button wherever a page places it in its own header
+   -- see PageHelp.tsx. The popover still drops down from that spot. */
 .page-help {
-  position: fixed;
-  z-index: 1001;
-  top: 18px;
-  right: 24px;
+  position: relative;
+  flex-shrink: 0;
 }
 
 .page-help .help-panel {
   position: absolute;
-  top: 28px;
+  z-index: 20;
+  top: 44px;
   right: 0;
   width: min(360px, calc(100vw - 40px));
   box-shadow: var(--shadow-card);
-}
-
-@media (max-width: 900px) {
-  .page-help {
-    top: 14px;
-    right: 18px;
-  }
 }

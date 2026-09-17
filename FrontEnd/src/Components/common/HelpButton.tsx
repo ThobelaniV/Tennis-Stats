@@ -7,9 +7,13 @@ type HelpButtonProps = {
   children: ReactNode;
 };
 
-// A small "?" toggle that reveals an explanatory panel. Drop it next to a
-// card heading inside a `.help-head` wrapper so the panel drops to a new
-// line below the title.
+// A small circular help-icon toggle that reveals an explanatory panel. Drop
+// it next to a card heading inside a `.help-head` wrapper so the panel drops
+// to a new line below the title, or float it on its own (see PageHelp) --
+// same look either way, matching the dashboard's own help button. The icon
+// itself is FrontEnd/public/help.png, painted with currentColor via a mask
+// (see .app-icon-help in theme.css) so it recolours on hover/open exactly
+// like the app's other PNG icons.
 export function HelpButton({ title, children }: HelpButtonProps) {
   const [open, setOpen] = useState(false);
 
@@ -24,7 +28,7 @@ export function HelpButton({ title, children }: HelpButtonProps) {
         }
         onClick={() => setOpen((value) => !value)}
       >
-        Help 🆘
+        <span className="app-icon app-icon-help" style={{ width: 18, height: 18 }} aria-hidden="true" />
       </button>
 
       {open && (

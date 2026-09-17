@@ -53,7 +53,6 @@ import {
 import {
   CalendarIcon,
   BellIcon,
-  InfoIcon,
   MedalIcon,
   PlayersIcon,
   TrophyIcon
@@ -672,7 +671,7 @@ export function DashboardPage() {
               aria-expanded={helpOpen}
               onClick={() => setHelpOpen(open => !open)}
             >
-              <InfoIcon size={21} />
+              <span className="app-icon app-icon-help" style={{ width: 21, height: 21 }} aria-hidden="true" />
             </button>
 
             {helpOpen && (

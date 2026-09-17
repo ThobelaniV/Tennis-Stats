@@ -185,15 +185,6 @@ export function MedalIcon(props: IconProps) {
   )
 }
 
-export function InfoIcon(props: IconProps) {
-  return (
-    <OutlineIcon {...props}>
-      <line x1="12" y1="10.5" x2="12" y2="16" />
-      <circle cx="12" cy="7" r="1" fill="currentColor" stroke="none" />
-    </OutlineIcon>
-  )
-}
-
 export function StopwatchIcon(props: IconProps) {
   return (
     <OutlineIcon {...props}>

@@ -95,14 +95,13 @@ function getPageHelp(pathname: string): PageHelpContent {
   }
 }
 
+// Renders the page-specific help button. Not mounted globally -- each page
+// places this itself inline in its own header (same corner, same row as the
+// title), so the button sits in the same structural spot on every page
+// instead of floating fixed over the viewport. The dashboard has its own
+// bespoke version built directly into DashboardPage.tsx and doesn't use this.
 export default function PageHelp() {
   const { pathname } = useLocation()
-
-  // The dashboard has its own inline circular help button in its header
-  // action row (DashboardPage.tsx), so the global floating one would just
-  // duplicate it there.
-  if (pathname === '/dashboard') return null
-
   const content = getPageHelp(pathname)
 
   return (
