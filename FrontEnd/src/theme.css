@@ -136,3 +136,8 @@ button {
   -webkit-mask-image: url(/icons/matches.png);
   mask-image: url(/icons/matches.png);
 }
+
+.app-icon-help {
+  -webkit-mask-image: url(/help.png);
+  mask-image: url(/help.png);
+}

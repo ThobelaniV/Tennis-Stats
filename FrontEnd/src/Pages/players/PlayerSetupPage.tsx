@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom'
 import { Card } from '../../Components/dashboard/Card'
 import { PlayersIcon, TrashIcon } from '../../Components/dashboard/icons'
 import { GenderIcon } from '../../Components/common/GenderIcon'
+import PageHelp from '../../routes/PageHelp'
 
 import {
   createPlayer,
@@ -357,6 +358,8 @@ export function PlayerSetupPage() {
             Add the players you coach or track.
           </p>
         </div>
+
+        <PageHelp />
       </header>
 
 

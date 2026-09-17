@@ -12,7 +12,6 @@ import MatchesPage from '../Pages/matches/MatchPage'
 import CreateMatchPage from '../Pages/creatematch/CreateMatchPage'
 import LiveMatchPage from '../Pages/liveMatch/LiveMatchPage'
 import AnalyticsPage from '../Pages/analytics/AnalyticsPage'
-import PageHelp from './PageHelp'
 import './AppShell.css'
 
 function AppShell({ children }: { children: React.ReactNode }) {
@@ -21,7 +20,6 @@ function AppShell({ children }: { children: React.ReactNode }) {
       <MatchReminders />
       <Sidebar />
       <main className="app-content">
-        <PageHelp />
         {children}
       </main>
     </div>

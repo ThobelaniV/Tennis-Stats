@@ -88,6 +88,12 @@
     font-size: 18px;
 }
 
+.matches-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
 
 /* ==========================================
    CREATE MATCH BUTTON

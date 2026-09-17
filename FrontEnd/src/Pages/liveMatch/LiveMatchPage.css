@@ -106,6 +106,13 @@
   border-bottom: 1px solid var(--color-border-soft);
 }
 
+.lm-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
 .lm-topbar-left {
   display: flex;
   align-items: center;

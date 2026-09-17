@@ -15,6 +15,8 @@ import ScoreBoard from "../../Components/liveMatch/ScoreBoard";
 import PointButtons from "../../Components/liveMatch/PointButtons";
 import MatchControls from "../../Components/liveMatch/MatchControls";
 
+import PageHelp from "../../routes/PageHelp";
+
 import { useData } from "../../context/DataContext";
 
 import { GenderIcon } from "../../Components/common/GenderIcon";
@@ -2564,11 +2566,17 @@ const LiveMatchPage = () => {
 
         </div>
 
-        <MatchControls
-          onQuickNotes={() => setQuickNotesOpen(true)}
-          onCancelMatch={handleCancelMatch}
-          onEndMatch={handleEndMatch}
-        />
+        <div className="lm-topbar-right">
+
+          <MatchControls
+            onQuickNotes={() => setQuickNotesOpen(true)}
+            onCancelMatch={handleCancelMatch}
+            onEndMatch={handleEndMatch}
+          />
+
+          <PageHelp />
+
+        </div>
 
       </header>
 

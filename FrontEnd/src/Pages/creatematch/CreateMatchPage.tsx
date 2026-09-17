@@ -20,6 +20,8 @@ import {
 
 import { adaptBackendMatch } from "../../utils/backendMatch";
 
+import PageHelp from "../../routes/PageHelp";
+
 import "./CreateMatchPage.css";
 
 
@@ -250,7 +252,9 @@ function CreateMatchPage() {
             upsertMatch(adaptBackendMatch(createdMatch));
 
 
-            navigate("/matches");
+            navigate("/matches", {
+                state: { filter: "Upcoming" },
+            });
 
 
         } catch (err) {
@@ -287,6 +291,8 @@ function CreateMatchPage() {
                 <h1>
                     Create New Match
                 </h1>
+
+                <PageHelp />
 
             </header>
 

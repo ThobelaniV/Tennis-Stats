@@ -6,6 +6,7 @@ import { EditableNote } from '../../Components/common/EditableNote'
 import { FormResultChip } from '../../Components/common/FormResultChip'
 import { GenderIcon } from '../../Components/common/GenderIcon'
 import PerformanceRadar from '../../Components/analytics/PerformanceRadar'
+import PageHelp from '../../routes/PageHelp'
 import { useData } from '../../context/DataContext'
 import { computePlayerStats } from '../../utils/playerStats'
 import { computePlayerForm } from '../../utils/playerForm'
@@ -395,6 +396,8 @@ export function PlayerAnalyticsPage() {
           <Link className="btn-ghost" to="/players">
             Back to roster
           </Link>
+
+          <PageHelp />
         </div>
       </header>
 

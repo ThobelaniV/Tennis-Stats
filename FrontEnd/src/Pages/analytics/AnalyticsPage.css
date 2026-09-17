@@ -424,9 +424,14 @@
 
 .analytics-controls {
   display: flex;
+  align-items: flex-end;
   gap: 10px;
   flex-wrap: wrap;
   justify-content: flex-end;
+}
+
+.analytics-controls .page-help {
+  align-self: flex-end;
 }
 
 .analytics-controls label {
@@ -642,6 +647,12 @@
 
 .chart-title-row p {
   margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.chart-title-detail {
+  margin: -4px 0 0;
   color: var(--muted);
   font-size: 11px;
 }
