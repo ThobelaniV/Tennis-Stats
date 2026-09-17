@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../context/AuthContext";
+import { useData } from "../../context/DataContext";
 
 import {
     getPlayers,
@@ -16,6 +17,10 @@ import {
     OPPONENT_STICKERS,
     saveOpponentSticker
 } from "../../utils/opponentSticker";
+
+import { adaptBackendMatch } from "../../utils/backendMatch";
+
+import PageHelp from "../../routes/PageHelp";
 
 import "./CreateMatchPage.css";
 
@@ -50,10 +55,23 @@ const emptyFormData: MatchFormData = {
 };
 
 
+// Local YYYY-MM-DD for today, used both as the date input's floor and to
+// reject a past date on submit (the "min" attribute alone doesn't stop a
+// typed-in or otherwise bypassed value).
+function todayDateString(): string {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
+
+
 function CreateMatchPage() {
 
     const navigate = useNavigate();
     const { user } = useAuth();
+    const { upsertMatch } = useData();
 
     const [players, setPlayers] = useState<Player[]>([]);
 
@@ -139,6 +157,20 @@ function CreateMatchPage() {
         }
 
 
+        if (
+            formData.date &&
+            formData.date < todayDateString()
+        ) {
+
+            setError(
+                "The match date can't be in the past."
+            );
+
+            return;
+
+        }
+
+
         const isDoubles =
             formData.format === "Doubles";
 
@@ -213,8 +245,16 @@ function CreateMatchPage() {
 
             saveOpponentSticker(createdMatch.id, formData.opponentSticker);
 
+            // Seed the new match into the shared store immediately -- otherwise
+            // Dashboard/Analytics/Player Analytics won't see it until they
+            // happen to force their own refetch (e.g. a Dashboard visit) or
+            // the page is reloaded.
+            upsertMatch(adaptBackendMatch(createdMatch));
 
-            navigate("/matches");
+
+            navigate("/matches", {
+                state: { filter: "Upcoming" },
+            });
 
 
         } catch (err) {
@@ -251,6 +291,8 @@ function CreateMatchPage() {
                 <h1>
                     Create New Match
                 </h1>
+
+                <PageHelp />
 
             </header>
 
@@ -469,6 +511,7 @@ function CreateMatchPage() {
 
                                 <input
                                     type="date"
+                                    min={todayDateString()}
                                     value={formData.date}
                                     onChange={event =>
                                         handleChange(

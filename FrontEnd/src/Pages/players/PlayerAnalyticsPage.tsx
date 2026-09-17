@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { Card } from '../../Components/dashboard/Card'
 import { StatTile } from '../../Components/dashboard/StatTile'
@@ -6,6 +6,7 @@ import { EditableNote } from '../../Components/common/EditableNote'
 import { FormResultChip } from '../../Components/common/FormResultChip'
 import { GenderIcon } from '../../Components/common/GenderIcon'
 import PerformanceRadar from '../../Components/analytics/PerformanceRadar'
+import PageHelp from '../../routes/PageHelp'
 import { useData } from '../../context/DataContext'
 import { computePlayerStats } from '../../utils/playerStats'
 import { computePlayerForm } from '../../utils/playerForm'
@@ -62,8 +63,7 @@ export function PlayerAnalyticsPage() {
 
   // The roster page talks to the FastAPI backend, so a player opened from there
   // isn't in the local DataContext store yet. Pull the player (and their
-  // matches) across once so the rest of this page can render unchanged.
-  const hydratedFor = useRef<string | null>(null)
+  // matches) across so the rest of this page can render unchanged.
   const [hydrationFailed, setHydrationFailed] = useState(false)
 
   // Falls back to initials if the stored photo can't be loaded.
@@ -86,10 +86,14 @@ export function PlayerAnalyticsPage() {
     })
   }, [player])
 
+  // Refetch this player (and their matches) fresh from the backend on every
+  // visit rather than only the first time they're missing from DataContext --
+  // otherwise a match played or edited elsewhere since this player was last
+  // cached wouldn't show up here until a full page reload.
   useEffect(() => {
-    if (!playerId || player) return
-    if (hydratedFor.current === playerId) return
-    hydratedFor.current = playerId
+    if (!playerId) return
+
+    let cancelled = false
 
     ;(async () => {
       try {
@@ -98,6 +102,8 @@ export function PlayerAnalyticsPage() {
           getMatchesApi(),
         ])
 
+        if (cancelled) return
+
         upsertPlayer(adaptBackendPlayer(backendPlayer))
 
         backendMatches
@@ -105,11 +111,14 @@ export function PlayerAnalyticsPage() {
           .forEach((m) => upsertMatch(adaptBackendMatch(m)))
       } catch (err) {
         console.error('Failed to load player analytics:', err)
-        hydratedFor.current = null
-        setHydrationFailed(true)
+        if (!cancelled) setHydrationFailed(true)
       }
     })()
-  }, [playerId, player, upsertPlayer, upsertMatch])
+
+    return () => {
+      cancelled = true
+    }
+  }, [playerId, upsertPlayer, upsertMatch])
 
   // Player-level coaching content now lives on the backend (coach_notes /
   // training_focus), not on the player record.
@@ -387,6 +396,8 @@ export function PlayerAnalyticsPage() {
           <Link className="btn-ghost" to="/players">
             Back to roster
           </Link>
+
+          <PageHelp />
         </div>
       </header>
 
@@ -590,11 +601,15 @@ export function PlayerAnalyticsPage() {
                   ? 'tag tag-upcoming'
                   : 'tag tag-live'
 
+              // A completed game goes straight to its analytics -- not the
+              // bare "match complete" summary screen (/matches/:id, which is
+              // LiveMatchPage's completed branch). A live match still resumes
+              // live scoring there.
+              const gameLink = isCompleted ? `/analytics/${m.id}` : `/matches/${m.id}`
+
               return (
                 <li key={m.id}>
-                  {/* /matches/:id resolves to LiveMatchPage, which shows either the live
-                      scoring screen or a completed-match summary depending on status. */}
-                  <Link to={`/matches/${m.id}`} className="game-row">
+                  <Link to={gameLink} className="game-row">
                     <div className="game-main">
                       <span className={resultClass}>{resultLabel}</span>
                       <span className="game-opponent">vs {opponentName}</span>

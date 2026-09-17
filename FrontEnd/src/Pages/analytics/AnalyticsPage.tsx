@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import PerformanceRadar from '../../Components/analytics/PerformanceRadar'
 import { NotesIcon } from '../../Components/dashboard/icons'
 import { EditableNote } from '../../Components/common/EditableNote'
+import PageHelp from '../../routes/PageHelp'
 import { useData } from '../../context/DataContext'
 import { getMatches } from '../../services/matchService'
 import { getPlayers } from '../../services/playerService'
@@ -60,14 +61,20 @@ export default function AnalyticsPage() {
   const [selectedPlayerId, setSelectedPlayerId] = useState('')
   const [period, setPeriod] = useState<'5' | '10' | 'all'>('5')
   const [note, setNote] = useState('')
+  const [fetching, setFetching] = useState(true)
 
+  // Refetch on every visit rather than only when the shared store happens to
+  // be empty -- a match or player created elsewhere (CreateMatchPage,
+  // PlayerSetupPage) has usually already populated DataContext by the time
+  // someone reaches Analytics, so the old "only fetch if empty" guard almost
+  // never fired and analytics could go stale until a full page reload.
   useEffect(() => {
-    if (players.length > 0 && matches.length > 0) return
+    setFetching(true)
     Promise.all([getPlayers(), getMatches()]).then(([backendPlayers, backendMatches]) => {
       backendPlayers.forEach((player) => upsertPlayer(adaptBackendPlayer(player)))
       backendMatches.forEach((match) => upsertMatch(adaptBackendMatch(match)))
-    }).catch(() => undefined)
-  }, [matches.length, players.length, upsertMatch, upsertPlayer])
+    }).catch(() => undefined).finally(() => setFetching(false))
+  }, [upsertMatch, upsertPlayer])
 
   useEffect(() => {
     if (!selectedPlayerId && players[0]) setSelectedPlayerId(players[0].id)
@@ -82,6 +89,18 @@ export default function AnalyticsPage() {
       .sort((a, b) => b.playedAt.localeCompare(a.playedAt)),
     [effectivePlayerId, matches],
   )
+  // Only block on the fetch when there's nothing to show yet -- a revisit
+  // that already has cached players/matches renders immediately and just
+  // updates quietly once the refetch resolves, instead of flashing back to a
+  // loading screen every time.
+  if (fetching && players.length === 0 && matches.length === 0) {
+    return (
+      <div className="analytics-page">
+        <p className="empty-state">Loading analytics…</p>
+      </div>
+    )
+  }
+
   const periodMatches = singleMatch ? [singleMatch] : period === 'all' ? playerMatches : playerMatches.slice(0, Number(period))
   const recentResults = playerMatches
     .filter((match) => match.status === 'completed' && match.state.winner)
@@ -111,7 +130,7 @@ export default function AnalyticsPage() {
   const performanceSeries: ChartPoint[] = (points.length ? points : [{ serveOutcome: '' }]).map((point, index) => ({ winners: point.rallyOutcome === 'WON' || point.serveOutcome === 'ACE' ? index + 1 : Math.max(0, index - 1), errors: point.rallyOutcome === 'LOST' || point.serveOutcome === 'DOUBLE_FAULT' ? index + 1 : Math.max(0, index - 2), net: (point.rallyOutcome === 'WON' || point.serveOutcome === 'ACE' ? 1 : -1) + (index % 3) })).slice(-24)
 
   return <div className="analytics-page">
-    <header className="analytics-header analytics-dashboard-header"><div>{singleMatch && <Link className="analytics-back-link" to="/matches">← Back to matches</Link>}<p className="analytics-eyebrow">MATCHSTATS / COACH VIEW</p><h1>Player Analytics</h1><p>Performance insights to help you coach smarter.</p></div><div className="analytics-controls"><label>Player<select value={effectivePlayerId} onChange={(event) => { setSelectedPlayerId(event.target.value); if (singleMatch) navigate('/analytics') }}>{players.map((player) => <option key={player.id} value={player.id}>{fullName(player)}</option>)}</select></label><label>Match<select value={singleMatch?.id ?? 'all'} onChange={(event) => event.target.value === 'all' ? navigate('/analytics') : navigate(`/analytics/${event.target.value}`)}><option value="all">All selected matches</option>{playerMatches.map((match) => <option key={match.id} value={match.id}>{teamAName(match, getPlayer)} vs {teamBName(match, getPlayer)}</option>)}</select></label><label>Date<select value={periodMatches[0]?.playedAt ?? 'all'} onChange={() => undefined}><option value="all">Selected period</option>{periodMatches.slice(0, 1).map((match) => <option key={match.id} value={match.playedAt}>{new Date(match.playedAt).toLocaleDateString()}</option>)}</select></label></div></header>
+    <header className="analytics-header analytics-dashboard-header"><div>{singleMatch && <Link className="analytics-back-link" to="/matches">← Back to matches</Link>}<p className="analytics-eyebrow">MATCHSTATS / COACH VIEW</p><h1>Player Analytics</h1><p>Performance insights to help you coach smarter.</p></div><div className="analytics-controls"><label>Player<select value={effectivePlayerId} onChange={(event) => { setSelectedPlayerId(event.target.value); if (singleMatch) navigate('/analytics') }}>{players.map((player) => <option key={player.id} value={player.id}>{fullName(player)}</option>)}</select></label><label>Match<select value={singleMatch?.id ?? 'all'} onChange={(event) => event.target.value === 'all' ? navigate('/analytics') : navigate(`/analytics/${event.target.value}`)}><option value="all">All selected matches</option>{playerMatches.map((match) => <option key={match.id} value={match.id}>{teamAName(match, getPlayer)} vs {teamBName(match, getPlayer)}</option>)}</select></label><label>Date<select value={periodMatches[0]?.playedAt ?? 'all'} onChange={() => undefined}><option value="all">Selected period</option>{periodMatches.slice(0, 1).map((match) => <option key={match.id} value={match.playedAt}>{new Date(match.playedAt).toLocaleDateString()}</option>)}</select></label><PageHelp /></div></header>
     <div className="analytics-period-tabs" role="tablist">{(['5', '10', 'all'] as const).map((value) => <button key={value} className={period === value ? 'active' : ''} onClick={() => setPeriod(value)}>{value === 'all' ? 'All matches' : `Last ${value}`}</button>)}</div>
     <section className="analytics-recent-form" aria-label="Last five match results">
       <div>
@@ -126,7 +145,7 @@ export default function AnalyticsPage() {
       <section className="analytics-stat-grid">{[["Aces", stats.aces, '🎾', 'Free points'], ['1st Serve %', `${stats.firstServePercentage}%`, '↗', 'Serve control'], ['Faults', faults, '×', 'Serve pressure'], ['Double Faults', stats.doubleFaults, '!', 'Second serve'], ['Rally Won', rallyWon, '↔', 'Winning exchanges'], ['Rally Lost', rallyLost, '↕', 'Recovery target'], ['Total Points', stats.totalPoints, '•', 'Tracked points']].map(([label, value, icon, detail]) => <div className="analytics-stat-card" key={String(label)}><span className="analytics-stat-icon">{icon}</span><span className="analytics-stat-label">{label}</span><strong>{value}</strong><small>{detail}</small></div>)}</section>
       <section className="analytics-section-grid analytics-section-grid-wide"><article className="analytics-panel"><ChartTitle title="Performance Over Time" detail="Winners, errors and net points won across the match" /><PerformanceLineChart points={performanceSeries} /></article><article className="analytics-panel"><ChartTitle title="Rally Length Distribution" detail="Percentage of rallies by length" /><HorizontalBars items={rallyLengths} color="green" /></article></section>
       <section className="analytics-section-grid"><article className="analytics-panel"><ChartTitle title="Points Won by Shot Type" /><HorizontalBars items={shotTypes} /></article><article className="analytics-panel"><ChartTitle title="Shot Outcome Breakdown" /><OutcomeDonut values={outcomeValues} /></article></section>
-      <section className="analytics-section-grid analytics-section-grid-wide"><article className="analytics-panel performance-radar-panel"><ChartTitle title="Performance Shape" detail="Serving, returning, rally tolerance, consistency, aggression and net play" /><PerformanceRadar metrics={radarMetrics} /></article><article className="analytics-panel"><ChartTitle title="Shot Direction Heat Map" detail="Frequency and effectiveness by court zone" /><div className="court-grid"><ShotHeatMap side="Forehand" /><ShotHeatMap side="Backhand" /></div></article></section>
+      <section className="analytics-section-grid analytics-section-grid-wide"><article className="analytics-panel performance-radar-panel"><PerformanceRadar metrics={radarMetrics} detail="Serving, returning, rally tolerance, consistency, aggression and net play" /></article><article className="analytics-panel"><ChartTitle title="Shot Direction Heat Map" detail="Frequency and effectiveness by court zone" /><div className="court-grid"><ShotHeatMap side="Forehand" /><ShotHeatMap side="Backhand" /></div></article></section>
       <section className="coach-insights"><div className="coach-insights-heading"><div><p className="analytics-eyebrow">COACHING READOUT</p><h2>Coach Insights</h2></div><span className="insight-player">{selectedPlayer ? fullName(selectedPlayer) : 'Selected player'}</span></div><div className="insight-grid"><article><span className="insight-kicker insight-kicker-strength">Strengths</span><p>{stats.aces > 0 ? 'Serve pressure is creating free points through aces and first-serve control.' : 'Rally outcomes are being tracked consistently across the selected sample.'}</p></article><article><span className="insight-kicker insight-kicker-improve">Areas to Improve</span><p>{stats.doubleFaults > 0 ? 'Reduce second-serve risk and protect the first two shots after a missed serve.' : 'Build a larger sample of serve and rally outcomes to sharpen the diagnosis.'}</p></article><article><span className="insight-kicker insight-kicker-focus">Next Focus</span><p>{stats.rallyWinPercentage >= 50 ? 'Use cross-court rally patterns, then finish with a confident change of direction.' : 'Prioritise rally tolerance, spacing and a reliable neutral ball under pressure.'}</p></article></div></section>
       <EditableNote title="Coach notes" icon={NotesIcon} value={note} placeholder="Add a coaching observation for this dashboard." onSave={async (value) => setNote(value)} />
     </>}

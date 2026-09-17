@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Sidebar } from '../Components/dashboard/Sidebar'
+import { MatchReminders } from '../Components/notifications/MatchReminders'
 import { ProtectedRoute } from './ProtectedRoute'
 import { useAuth } from '../context/AuthContext'
 import LoginPage from '../Pages/login/LoginPage'
@@ -16,8 +17,11 @@ import './AppShell.css'
 function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="app-shell">
+      <MatchReminders />
       <Sidebar />
-      <main className="app-content">{children}</main>
+      <main className="app-content">
+        {children}
+      </main>
     </div>
   )
 }

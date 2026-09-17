@@ -1,8 +1,11 @@
-/* Heading row that carries a HelpButton -- the panel wraps to its own line */
+/* Heading row that carries a HelpButton -- the button sits in the card's
+   corner, on the same row as the title, and the panel wraps to its own line
+   below when open. */
 .help-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   margin-bottom: 8px;
 }
@@ -13,17 +16,14 @@
 }
 
 .help-toggle {
-  width: 20px;
-  height: 20px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-soft);
   background: var(--color-surface);
-  color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
+  color: var(--color-text);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -32,7 +32,7 @@
 }
 
 .help-toggle:hover {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-soft);
   color: var(--color-accent);
 }
 

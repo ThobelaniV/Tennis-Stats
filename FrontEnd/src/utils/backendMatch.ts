@@ -1,4 +1,4 @@
-import type { Handedness, Match, Player, Sex } from '../types'
+import type { Handedness, Match, Player, PointData, Sex } from '../types'
 import type { Match as BackendMatch } from '../services/matchService'
 import type { Player as BackendPlayer } from '../services/playerService'
 import { getOpponentSticker } from './opponentSticker'
@@ -16,12 +16,50 @@ function toFrontendStatus(status: string): Match['status'] {
   return 'upcoming'
 }
 
+// The completed/scored parts of a match (sets, winner, point log, aces/double
+// faults) live entirely in live_state, not on the match row itself. Every
+// caller of adaptBackendMatch (Dashboard, Analytics, Player Analytics) needs
+// this to render real scores and win/loss -- without it every match looks
+// like an unplayed 0-0 with no winner, which reads as a loss everywhere a
+// win is checked with `state.winner === 'A'`.
+function adaptBackendPointLog(match: BackendMatch): PointData[] {
+  const pointLog = match.live_state?.point_log
+
+  if (!pointLog) return []
+
+  return pointLog.map(
+    (point): PointData => ({
+      serveOutcome: point.serveOutcome,
+      rallyOutcome: point.rallyOutcome,
+      rallyLength: point.rallyLength,
+      shotType:
+        point.shotType === 'FOREHAND' || point.shotType === 'BACKHAND' || point.shotType === 'NET_VOLLEY'
+          ? point.shotType
+          : undefined,
+      rallyEnd:
+        point.rallyEnd === 'WINNER' ||
+        point.rallyEnd === 'OPPONENT_HIT_NET' ||
+        point.rallyEnd === 'OPPONENT_HIT_OUT' ||
+        point.rallyEnd === 'PLAYER_HIT_NET' ||
+        point.rallyEnd === 'PLAYER_HIT_OUT'
+          ? point.rallyEnd
+          : undefined,
+      breakPoint: typeof point.breakPoint === 'boolean' ? point.breakPoint : undefined,
+      server: point.server === 'A' || point.server === 'B' ? point.server : undefined,
+    }),
+  )
+}
+
 export function adaptBackendMatch(match: BackendMatch): Match {
   const surface = SURFACES.find((s) => s === match.court_surface) ?? 'Hard'
 
   const playedAt =
     match.played_at ??
     (match.match_date ? `${match.match_date}T00:00:00` : new Date().toISOString())
+
+  const liveState = match.live_state
+
+  const winner = liveState?.winner === 'A' || liveState?.winner === 'B' ? liveState.winner : undefined
 
   return {
     id: String(match.id),
@@ -31,7 +69,14 @@ export function adaptBackendMatch(match: BackendMatch): Match {
     partnerName: match.partner_name ?? undefined,
     opponentPartnerName: match.opponent_partner_name ?? undefined,
     status: toFrontendStatus(match.status),
-    state: { sets: [] },
+    state: {
+      sets: liveState?.sets?.map((set) => ({ a: set.a, b: set.b })) ?? [],
+      winner,
+    },
+    gamePoints: {
+      a: liveState?.game_points?.a ?? 0,
+      b: liveState?.game_points?.b ?? 0,
+    },
     surface,
     location: match.location ?? undefined,
     playedAt,
@@ -39,6 +84,14 @@ export function adaptBackendMatch(match: BackendMatch): Match {
     startTime: match.start_time ?? undefined,
     format: match.match_type === 'Doubles' ? 'Doubles' : 'Singles',
     bestOf: match.best_of === 5 ? 5 : 3,
+    stats: {
+      aces: liveState?.aces ?? 0,
+      doubleFaults: liveState?.double_faults ?? 0,
+    },
+    pointLog: adaptBackendPointLog(match),
+    currentServer: liveState?.current_server === 'B' ? 'B' : 'A',
+    serverPointsThisTurn: liveState?.server_points_this_turn === 1 ? 1 : 0,
+    serveAttempt: liveState?.serve_attempt === 2 ? 2 : 1,
   }
 }
 

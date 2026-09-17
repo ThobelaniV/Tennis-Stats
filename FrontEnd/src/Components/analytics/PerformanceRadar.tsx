@@ -10,12 +10,22 @@ export type RadarMetric = {
 
 type PerformanceRadarProps = {
   metrics: RadarMetric[];
+  // Optional descriptive line shown under the "Performance" heading -- pass
+  // this instead of wrapping the card in a separate title component, which
+  // would otherwise stack two headings ("Performance Shape" then
+  // "Performance") on top of each other.
+  detail?: string;
 };
 
-const SIZE = 280;
+// Sized so the label ring (LABEL_RADIUS) sits well inside the SIZE box even
+// without extra card padding -- the labels are absolutely positioned, so
+// they don't grow the card themselves, and the previous, larger radius let
+// the bottom label ("Consistency", straight down) render past the card's
+// edge into whatever came after it.
+const SIZE = 260;
 const CENTER = SIZE / 2;
-const RADIUS = 95;
-const LABEL_RADIUS = RADIUS + 40;
+const RADIUS = 80;
+const LABEL_RADIUS = RADIUS + 30;
 const RINGS = [25, 50, 75, 100];
 
 // Axis index 0 starts straight up, the rest go clockwise around the circle.
@@ -30,7 +40,7 @@ function pointOnAxis(index: number, total: number, radius: number) {
 // Star/radar chart: one axis per metric, all sharing a 0-100 scale, so the
 // filled shape gives an at-a-glance read on which parts of the game are
 // strong versus weak instead of scanning a list of separate numbers.
-const PerformanceRadar = ({ metrics }: PerformanceRadarProps) => {
+const PerformanceRadar = ({ metrics, detail }: PerformanceRadarProps) => {
   const total = metrics.length;
   const hasData = metrics.some((m) => m.value > 0);
 
@@ -56,6 +66,8 @@ const PerformanceRadar = ({ metrics }: PerformanceRadarProps) => {
           </p>
         </HelpButton>
       </div>
+
+      {detail && <p className="chart-title-detail">{detail}</p>}
 
       {!hasData ? (
         <p className="empty-state">Not enough recorded points yet to plot this.</p>
