@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../context/AuthContext";
+import { useData } from "../../context/DataContext";
 
 import {
     getPlayers,
@@ -16,6 +17,8 @@ import {
     OPPONENT_STICKERS,
     saveOpponentSticker
 } from "../../utils/opponentSticker";
+
+import { adaptBackendMatch } from "../../utils/backendMatch";
 
 import "./CreateMatchPage.css";
 
@@ -54,6 +57,7 @@ function CreateMatchPage() {
 
     const navigate = useNavigate();
     const { user } = useAuth();
+    const { upsertMatch } = useData();
 
     const [players, setPlayers] = useState<Player[]>([]);
 
@@ -212,6 +216,12 @@ function CreateMatchPage() {
             });
 
             saveOpponentSticker(createdMatch.id, formData.opponentSticker);
+
+            // Seed the new match into the shared store immediately -- otherwise
+            // Dashboard/Analytics/Player Analytics won't see it until they
+            // happen to force their own refetch (e.g. a Dashboard visit) or
+            // the page is reloaded.
+            upsertMatch(adaptBackendMatch(createdMatch));
 
 
             navigate("/matches");
