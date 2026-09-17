@@ -9,6 +9,7 @@ from app.config.exceptions import (
     unexpected_exception_handler,
 )
 
+from app.routes.auth import router as auth_router
 from app.routes.players import router as players_router
 from app.routes.matches import router as matches_router
 from app.routes.points import router as points_router
@@ -24,23 +25,23 @@ app = FastAPI(
 )
 
 
-# ---------------------------------------------------------
-# CORS
-# ---------------------------------------------------------
-
 origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
 ]
 
 
-frontend_url = os.getenv("FRONTEND_URL")
+frontend_url = os.getenv(
+    "FRONTEND_URL"
+)
 
 if frontend_url:
     frontend_url = frontend_url.rstrip("/")
 
     if frontend_url not in origins:
-        origins.append(frontend_url)
+        origins.append(
+            frontend_url
+        )
 
 
 app.add_middleware(
@@ -51,10 +52,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
-# ---------------------------------------------------------
-# Global Exception Handlers
-# ---------------------------------------------------------
 
 app.add_exception_handler(
     SQLAlchemyError,
@@ -67,21 +64,34 @@ app.add_exception_handler(
 )
 
 
-# ---------------------------------------------------------
-# API Routes
-# ---------------------------------------------------------
+app.include_router(
+    auth_router
+)
 
-app.include_router(players_router)
-app.include_router(matches_router)
-app.include_router(points_router)
-app.include_router(analytics_router)
-app.include_router(coach_notes_router)
-app.include_router(training_focus_router)
+app.include_router(
+    players_router
+)
 
+app.include_router(
+    matches_router
+)
 
-# ---------------------------------------------------------
-# System Routes
-# ---------------------------------------------------------
+app.include_router(
+    points_router
+)
+
+app.include_router(
+    analytics_router
+)
+
+app.include_router(
+    coach_notes_router
+)
+
+app.include_router(
+    training_focus_router
+)
+
 
 @app.get(
     "/",
