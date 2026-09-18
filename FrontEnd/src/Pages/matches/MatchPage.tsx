@@ -21,6 +21,7 @@ import {
 } from "../../Components/dashboard/icons";
 
 import PageHelp from "../../routes/PageHelp";
+import { FirstVisitTutorial } from "../../Components/common/FirstVisitTutorial";
 
 import "./MatchPage.css";
 
@@ -142,7 +143,9 @@ function MatchesPage() {
         if (selectedFilter === "Recent") {
 
             return matches
-                .slice()
+                .filter(
+                    match => match.status !== "SCHEDULED"
+                )
                 .sort((a, b) => {
                     if (!a.match_date) return 1;
                     if (!b.match_date) return -1;
@@ -333,6 +336,12 @@ function MatchesPage() {
 
             </div>
 
+            <FirstVisitTutorial
+                pageKey="matches"
+                title="Every match, filterable"
+                description="Browse all matches or filter to Recent, Upcoming, Wins or Losses. Open any card to continue live scoring or review that match's analytics, or switch to the calendar view to see matches by date."
+                screenshot="/tutorial/matches.png"
+            />
 
             <div className="filters">
 

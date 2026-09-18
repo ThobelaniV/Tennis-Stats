@@ -190,6 +190,14 @@ export interface Match {
 
   playerBName: string
 
+  /*
+   * Links to the backend's cached Opponent record for this
+   * guest opponent (see opponentHistory) -- undefined for a
+   * match created before that table existed, or one that
+   * hasn't been re-saved since.
+   */
+  opponentId?: string
+
   opponentSticker?: string
 
   /*

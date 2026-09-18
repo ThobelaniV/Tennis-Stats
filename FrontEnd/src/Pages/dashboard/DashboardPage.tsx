@@ -75,6 +75,8 @@ import {
   adaptBackendPlayer
 } from "../../utils/backendMatch";
 
+import { FirstVisitTutorial } from "../../Components/common/FirstVisitTutorial";
+
 import "./DashboardPage.css";
 
 
@@ -706,6 +708,12 @@ export function DashboardPage() {
 
       </header>
 
+      <FirstVisitTutorial
+        pageKey="dashboard"
+        title="Your coaching home base"
+        description="See your roster, overall win rate, upcoming matches and live scores at a glance, plus a leaderboard of your top performers and their recent results. Everything else in the app is one click away from here."
+        screenshot="/tutorial/dashboard.png"
+      />
 
       {/*
        * Backend loading status.
@@ -802,6 +810,7 @@ export function DashboardPage() {
             upcoming.length
           }
           to="/matches"
+          state={{ filter: "Upcoming" }}
           icon={
             CalendarIcon
           }

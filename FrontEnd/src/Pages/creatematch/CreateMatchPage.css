@@ -186,48 +186,6 @@
   font-weight: 600;
 }
 
-.opponent-history-list {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.opponent-history-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 30px;
-  background: white;
-  color: var(--color-text);
-  font-size: 14px;
-  cursor: pointer;
-  transition: 0.15s ease;
-}
-
-.opponent-history-chip:hover {
-  background: var(--color-bg-alt);
-}
-
-.opponent-history-chip.selected {
-  background: var(--color-accent-soft);
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-  font-weight: 600;
-}
-
-.opponent-history-count {
-  color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.opponent-history-chip.selected .opponent-history-count {
-  color: inherit;
-  opacity: 0.75;
-}
-
 .summary-card {
   background: white;
   border-radius: var(--radius-md);
@@ -268,6 +226,7 @@
   color: var(--color-accent);
   font-weight: 700;
   font-size: 13px;
+  text-align: center;
 }
 
 .summary-details {

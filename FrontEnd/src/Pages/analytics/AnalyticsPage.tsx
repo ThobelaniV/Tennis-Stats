@@ -4,6 +4,7 @@ import PerformanceRadar from '../../Components/analytics/PerformanceRadar'
 import { NotesIcon } from '../../Components/dashboard/icons'
 import { EditableNote } from '../../Components/common/EditableNote'
 import PageHelp from '../../routes/PageHelp'
+import { FirstVisitTutorial } from '../../Components/common/FirstVisitTutorial'
 import { useData } from '../../context/DataContext'
 import { getMatches } from '../../services/matchService'
 import { getPlayers } from '../../services/playerService'
@@ -160,6 +161,12 @@ export default function AnalyticsPage() {
 
   return <div className="analytics-page">
     <header className="analytics-header analytics-dashboard-header"><div>{singleMatch && <Link className="analytics-back-link" to="/matches">← Back to matches</Link>}<p className="analytics-eyebrow">MATCHSTATS / COACH VIEW</p><h1>Player Analytics</h1><p>Performance insights to help you coach smarter.</p></div><div className="analytics-controls"><label>Player<select value={effectivePlayerId} onChange={(event) => { setSelectedPlayerId(event.target.value); if (singleMatch) navigate('/analytics') }}>{players.map((player) => <option key={player.id} value={player.id}>{fullName(player)}</option>)}</select></label>{opponentHistory.length > 0 && <label>Opponent<select value={opponentFilter} onChange={(event) => setOpponentFilter(event.target.value)}><option value="all">All opponents</option>{opponentHistory.map((entry) => <option key={entry.key} value={entry.key}>{entry.name} ({entry.matchCount})</option>)}</select></label>}<label>Match<select value={singleMatch?.id ?? 'all'} onChange={(event) => event.target.value === 'all' ? navigate('/analytics') : navigate(`/analytics/${event.target.value}`)}><option value="all">All selected matches</option>{playerMatches.map((match) => <option key={match.id} value={match.id}>{teamAName(match, getPlayer)} vs {teamBName(match, getPlayer)}</option>)}</select></label><label>Date<select value={periodMatches[0]?.playedAt ?? 'all'} onChange={() => undefined}><option value="all">Selected period</option>{periodMatches.slice(0, 1).map((match) => <option key={match.id} value={match.playedAt}>{new Date(match.playedAt).toLocaleDateString()}</option>)}</select></label><PageHelp /></div></header>
+    <FirstVisitTutorial
+      pageKey="analytics"
+      title="Deep dive into one player or match"
+      description="Choose a player, an opponent or a specific match, then scroll through serve and rally breakdowns, shot outcomes, the performance shape radar and a coaching readout with strengths, areas to improve and next focus."
+      screenshot="/tutorial/analytics.png"
+    />
     <div className="analytics-period-tabs" role="tablist">{(['5', '10', 'all'] as const).map((value) => <button key={value} className={period === value ? 'active' : ''} onClick={() => setPeriod(value)}>{value === 'all' ? 'All matches' : `Last ${value}`}</button>)}</div>
     <section className="analytics-recent-form" aria-label="Last five match results">
       <div>

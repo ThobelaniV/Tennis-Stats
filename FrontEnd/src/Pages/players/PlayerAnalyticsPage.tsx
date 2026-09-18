@@ -4,6 +4,7 @@ import { Card } from '../../Components/dashboard/Card'
 import { StatTile } from '../../Components/dashboard/StatTile'
 import { EditableNote } from '../../Components/common/EditableNote'
 import { GenderIcon } from '../../Components/common/GenderIcon'
+import { FirstVisitTutorial } from '../../Components/common/FirstVisitTutorial'
 import PerformanceRadar from '../../Components/analytics/PerformanceRadar'
 import PerformanceEvolution from '../../Components/analytics/PerformanceEvolution'
 import PageHelp from '../../routes/PageHelp'
@@ -13,8 +14,7 @@ import { computePlayerForm } from '../../utils/playerForm'
 import { computePerformanceProfile, computePointStats } from '../../utils/pointStats'
 import { initials } from '../../utils/initials'
 import { fullName } from '../../utils/playerName'
-import { playerBName, teamAName, teamBName } from '../../utils/matchDisplay'
-import { opponentHistoryForPlayer, opponentKey } from '../../utils/opponentHistory'
+import { teamAName, teamBName } from '../../utils/matchDisplay'
 import { formatMatchScore } from '../../utils/tennisScoring'
 import { adaptBackendMatch, adaptBackendPlayer } from '../../utils/backendMatch'
 import { fileToResizedDataUrl } from '../../utils/imageResize'
@@ -72,13 +72,6 @@ export function PlayerAnalyticsPage() {
   useEffect(() => {
     setPhotoBroken(false)
   }, [player?.photo])
-
-  // Which opponent's games "Recent games" is narrowed to -- resets when the
-  // coach navigates to a different player's page.
-  const [opponentFilter, setOpponentFilter] = useState('all')
-  useEffect(() => {
-    setOpponentFilter('all')
-  }, [playerId])
 
   useEffect(() => {
     if (!player) return
@@ -330,19 +323,6 @@ export function PlayerAnalyticsPage() {
     .slice()
     .sort((a, b) => (a.playedAt < b.playedAt ? 1 : -1))
 
-  // Every opponent this player has faced, most recently played first, for
-  // the "Recent games" filter below -- same history Create Match offers
-  // when starting a new match against one of them.
-  const opponentHistory = opponentHistoryForPlayer(player.id, matches, getPlayer)
-  const visibleMatches =
-    opponentFilter === 'all'
-      ? playerMatches
-      : playerMatches.filter((m) => {
-          const identity =
-            m.playerAId === player.id ? playerBName(m, getPlayer) : fullName(getPlayer(m.playerAId))
-          return opponentKey(identity) === opponentFilter
-        })
-
   // Performance Journey: one figure per match, oldest -> newest, feeding the
   // Performance Evolution chart. playerMatches is newest-first, so reverse it.
   const evolutionPoints = playerMatches
@@ -427,6 +407,13 @@ export function PlayerAnalyticsPage() {
           <PageHelp />
         </div>
       </header>
+
+      <FirstVisitTutorial
+        pageKey="player-profile"
+        title="Everything about one player"
+        description="Profile details, a form guide, matches played, a performance-over-time chart and shape, recent games and on-court averages -- plus a spot for training notes and coaching observations."
+        screenshot="/tutorial/player-profile.png"
+      />
 
       {/* Profile + form sit side by side, above the stat tiles */}
       <div className="player-hero">
@@ -592,31 +579,13 @@ export function PlayerAnalyticsPage() {
             <MedalIcon size={18} />
             Recent games
           </h3>
-
-          {opponentHistory.length > 0 && (
-            <select
-              className="opponent-filter-select"
-              value={opponentFilter}
-              onChange={(e) => setOpponentFilter(e.target.value)}
-              aria-label="Filter recent games by opponent"
-            >
-              <option value="all">All opponents</option>
-              {opponentHistory.map((entry) => (
-                <option key={entry.key} value={entry.key}>
-                  {entry.name} ({entry.matchCount})
-                </option>
-              ))}
-            </select>
-          )}
         </div>
 
         {playerMatches.length === 0 ? (
           <p className="empty-state">No matches recorded yet for this player.</p>
-        ) : visibleMatches.length === 0 ? (
-          <p className="empty-state">No matches recorded against this opponent yet.</p>
         ) : (
           <ul className="recent-games-list">
-            {visibleMatches.map((m) => {
+            {playerMatches.map((m) => {
               const isPlayerA = m.playerAId === player.id
               // teamAName/teamBName fold in each side's doubles partner (e.g.
               // "Novak Djokovic / Daniil Medvedev") when the match is Doubles.

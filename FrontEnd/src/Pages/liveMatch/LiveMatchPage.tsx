@@ -16,6 +16,7 @@ import PointButtons from "../../Components/liveMatch/PointButtons";
 import MatchControls from "../../Components/liveMatch/MatchControls";
 
 import PageHelp from "../../routes/PageHelp";
+import { FirstVisitTutorial } from "../../Components/common/FirstVisitTutorial";
 
 import { useData } from "../../context/DataContext";
 
@@ -2583,6 +2584,12 @@ const LiveMatchPage = () => {
 
       </header>
 
+      <FirstVisitTutorial
+        pageKey="live-match"
+        title="Score a match point by point"
+        description="Tap what happened on each point -- ace, fault, rally won or lost, then the shot type and rally length. The scoreboard, stats and each player's form update live as you go, right through to match point."
+        screenshot="/tutorial/live-match.png"
+      />
 
       {quickNotesOpen && (
         <section className="lm-quick-notes" aria-label="Quick coach notes">
