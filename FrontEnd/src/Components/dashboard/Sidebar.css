@@ -17,13 +17,18 @@
   justify-content: center;
   margin-bottom: 14px;
   padding-top: 4px;
+  background: transparent;
 }
 
 .sidebar-brand-logo {
   display: block;
-  width: 100%;
-  max-width: 220px;
+  width: 150px;
+  max-width: 100%;
+  aspect-ratio: 1;
   height: auto;
+  border-radius: 50%;
+  object-fit: cover;
+  background: transparent;
 }
 
 .profile-card {
