@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Sidebar } from '../Components/dashboard/Sidebar'
 import { MatchReminders } from '../Components/notifications/MatchReminders'
 import { ProtectedRoute } from './ProtectedRoute'
@@ -15,9 +16,24 @@ import AnalyticsPage from '../Pages/analytics/AnalyticsPage'
 import PlayerComparisonPage from '../Pages/compare/PlayerComparisonPage'
 import './AppShell.css'
 
+// React Router doesn't reset scroll position on navigation the way a full
+// page load would, so following a link while scrolled down a long page
+// (e.g. a match row on the Compare page) landed wherever the new page
+// happened to be scrolled to instead of the top.
+function ScrollToTop() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  return null
+}
+
 function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="app-shell">
+      <ScrollToTop />
       <MatchReminders />
       <Sidebar />
       <main className="app-content">

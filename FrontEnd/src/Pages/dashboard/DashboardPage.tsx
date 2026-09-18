@@ -802,6 +802,7 @@ export function DashboardPage() {
             upcoming.length
           }
           to="/matches"
+          state={{ filter: "Upcoming" }}
           icon={
             CalendarIcon
           }

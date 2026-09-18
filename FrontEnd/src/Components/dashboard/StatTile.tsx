@@ -7,6 +7,7 @@ export function StatTile({
   label,
   value,
   to,
+  state,
   icon: Icon,
   onClick,
   active,
@@ -15,6 +16,10 @@ export function StatTile({
   label: string
   value?: string | number | ReactNode
   to?: string
+  // Passed straight through to the Link, e.g. { filter: 'Upcoming' } so the
+  // Matches page can land on a specific filter (same pattern Create Match
+  // uses after creating a match).
+  state?: unknown
   icon?: ComponentType<IconProps>
   onClick?: () => void
   active?: boolean
@@ -62,7 +67,7 @@ export function StatTile({
 
   if (to) {
     return (
-      <Link className="stat-tile stat-tile-link" to={to}>
+      <Link className="stat-tile stat-tile-link" to={to} state={state}>
         {content}
       </Link>
     )

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { Card } from '../../Components/dashboard/Card'
 import { GenderIcon } from '../../Components/common/GenderIcon'
 import { HelpButton } from '../../Components/common/HelpButton'
@@ -538,10 +539,13 @@ function MiniGameRow({ match, isSideA, getPlayer }: { match: Match; isSideA: (m:
   const won = isCompleted && match.state.winner === (sideA ? 'A' : 'B')
   const label = isCompleted ? (won ? 'Win' : 'Loss') : isUpcoming ? 'Upcoming' : 'Live'
   const cls = isCompleted ? (won ? 'tag tag-win' : 'tag tag-loss') : isUpcoming ? 'tag tag-upcoming' : 'tag tag-live'
+  // A completed game goes straight to its analytics -- same as the player
+  // page's recent games list. A live/upcoming match still resumes there.
+  const gameLink = isCompleted ? `/analytics/${match.id}` : `/matches/${match.id}`
 
   return (
     <li>
-      <div className="game-row">
+      <Link to={gameLink} className="game-row">
         <div className="game-main">
           <span className={cls}>{label}</span>
           <span className="game-opponent">vs {opponentLabel}</span>
@@ -550,7 +554,7 @@ function MiniGameRow({ match, isSideA, getPlayer }: { match: Match; isSideA: (m:
         <div className="game-meta">
           <span>{new Date(match.playedAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}</span>
         </div>
-      </div>
+      </Link>
     </li>
   )
 }
