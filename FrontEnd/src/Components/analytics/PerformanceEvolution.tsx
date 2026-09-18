@@ -3,6 +3,7 @@ import { Card } from '../dashboard/Card'
 import { HelpButton } from '../common/HelpButton'
 import { AnalyticsIcon } from '../dashboard/icons'
 import type { PerformanceProfile } from '../../utils/pointStats'
+import { bucketPerformanceSeries } from '../../utils/performanceSeries'
 
 type MetricKey = keyof PerformanceProfile
 
@@ -13,56 +14,6 @@ const METRICS: { key: MetricKey; label: string }[] = [
   { key: 'rally', label: 'Rally' },
   { key: 'aggression', label: 'Aggression' },
 ]
-
-// A coach can have anywhere from one match to a hundred+ on record for a
-// player -- plotting every single one would make the axis unreadable, so
-// past this many matches, nearby matches are grouped into this many
-// evenly-sized buckets (each bucket's value averaged) instead. The scale
-// adapts on its own; nothing here needs configuring per player.
-const MAX_POINTS_ON_AXIS = 12
-
-type SeriesEntry = { label: string; title: string; profile: PerformanceProfile }
-
-function average(slice: PerformanceProfile[], key: MetricKey) {
-  return Math.round(slice.reduce((sum, p) => sum + p[key], 0) / slice.length)
-}
-
-function buildSeries(points: PerformanceProfile[]): SeriesEntry[] {
-  const total = points.length
-  if (total === 0) return []
-
-  if (total <= MAX_POINTS_ON_AXIS) {
-    return points.map((profile, index) => ({
-      label: `M${index + 1}`,
-      title: `Match ${index + 1}`,
-      profile,
-    }))
-  }
-
-  const bucketSize = Math.ceil(total / MAX_POINTS_ON_AXIS)
-  const entries: SeriesEntry[] = []
-
-  for (let start = 0; start < total; start += bucketSize) {
-    const slice = points.slice(start, start + bucketSize)
-    const end = start + slice.length
-    const grouped = slice.length > 1
-
-    entries.push({
-      label: grouped ? `M${start + 1}-${end}` : `M${end}`,
-      title: grouped ? `Matches ${start + 1}-${end} (averaged)` : `Match ${end}`,
-      profile: {
-        overall: average(slice, 'overall'),
-        serving: average(slice, 'serving'),
-        returning: average(slice, 'returning'),
-        rally: average(slice, 'rally'),
-        consistency: average(slice, 'consistency'),
-        aggression: average(slice, 'aggression'),
-      },
-    })
-  }
-
-  return entries
-}
 
 const WIDTH = 560
 const HEIGHT = 200
@@ -80,7 +31,7 @@ const Y_TICKS = [0, 25, 50, 75, 100]
 // Journey" a coach can use to see whether training is showing up in results.
 export default function PerformanceEvolution({ points }: { points: PerformanceProfile[] }) {
   const [metric, setMetric] = useState<MetricKey>('overall')
-  const series = useMemo(() => buildSeries(points), [points])
+  const series = useMemo(() => bucketPerformanceSeries(points), [points])
   const metricLabel = METRICS.find((m) => m.key === metric)?.label ?? 'Overall'
 
   const x = (index: number) =>
