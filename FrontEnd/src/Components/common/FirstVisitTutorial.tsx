@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import './FirstVisitTutorial.css'
 
 const STORAGE_KEY = 'matchpoint_tutorial_seen'
@@ -49,7 +50,11 @@ export function FirstVisitTutorial({ pageKey, title, description, screenshot }: 
     setVisible(false)
   }
 
-  return (
+  // Rendered straight onto <body> rather than in place -- a page ancestor
+  // (.app-content) uses backdrop-filter, which creates its own containing
+  // block for `position: fixed` descendants. Left in place, the "fixed"
+  // popup would only stay pinned to that scrolling box, not the viewport.
+  return createPortal(
     <div className="page-tutorial-backdrop" onClick={dismiss}>
       <div className="page-tutorial" role="note" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="page-tutorial-close" onClick={dismiss} aria-label="Dismiss tutorial">
@@ -69,6 +74,7 @@ export function FirstVisitTutorial({ pageKey, title, description, screenshot }: 
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

@@ -143,7 +143,9 @@ function MatchesPage() {
         if (selectedFilter === "Recent") {
 
             return matches
-                .slice()
+                .filter(
+                    match => match.status !== "SCHEDULED"
+                )
                 .sort((a, b) => {
                     if (!a.match_date) return 1;
                     if (!b.match_date) return -1;

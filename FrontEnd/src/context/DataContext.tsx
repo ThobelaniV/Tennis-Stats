@@ -317,6 +317,11 @@ function mapBackendMatch(
     playerAId:
       String(match.player_id),
 
+    opponentId:
+      match.opponent_id != null
+        ? String(match.opponent_id)
+        : undefined,
+
     playerBName:
       match.opponent_name,
 

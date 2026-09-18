@@ -60,6 +60,8 @@ export interface Match {
 
   player_id: number;
 
+  opponent_id: number | null;
+
   opponent_name: string;
 
   partner_name: string | null;
@@ -93,6 +95,12 @@ export interface Match {
 export interface CreateMatchData {
   player_id: number;
 
+  // Links this match to an already-known cached Opponent record (see
+  // opponentService) instead of leaving the backend to resolve/create one
+  // purely by matching opponent_name -- set it whenever the coach picked a
+  // previous opponent rather than typing a fresh name.
+  opponent_id?: number | null;
+
   opponent_name: string;
 
   partner_name?: string | null;
@@ -125,6 +133,8 @@ export interface CreateMatchData {
 
 export interface UpdateMatchData {
   player_id?: number;
+
+  opponent_id?: number | null;
 
   opponent_name?: string;
 

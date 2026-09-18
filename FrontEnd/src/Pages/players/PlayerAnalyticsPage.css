@@ -297,19 +297,6 @@
   white-space: nowrap;
 }
 
-.opponent-filter-select {
-  min-width: 150px;
-  max-width: 100%;
-  padding: 8px 30px 8px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-alt);
-  color: var(--color-text);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-}
-
 /* Age/Height/Handedness/Sex grid on the profile card */
 .profile-details {
   display: grid;
@@ -510,12 +497,6 @@
 
 .page:has(.player-hero) .performance-evolution-line {
   stroke: var(--player-lilac);
-}
-
-.page:has(.player-hero) .opponent-filter-select {
-  border-color: #e9e4f2;
-  background: #fbfaff;
-  color: var(--player-ink);
 }
 
 .page:has(.player-hero) .player-attr-gender {
