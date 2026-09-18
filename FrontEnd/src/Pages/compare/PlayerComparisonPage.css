@@ -231,22 +231,8 @@
 }
 
 /* --- Head-to-head --- */
-.compare-h2h-score {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 10px;
-  font-size: 44px;
-  font-weight: 800;
-  margin: 4px 0 14px;
-}
-
-.compare-h2h-score-sep {
-  color: var(--color-text-muted);
-  font-size: 24px;
-}
-
 .compare-h2h-list {
+  margin-top: 18px;
   max-height: 220px;
 }
 
