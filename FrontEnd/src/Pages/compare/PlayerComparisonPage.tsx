@@ -4,6 +4,7 @@ import { Card } from '../../Components/dashboard/Card'
 import { GenderIcon } from '../../Components/common/GenderIcon'
 import { HelpButton } from '../../Components/common/HelpButton'
 import PageHelp from '../../routes/PageHelp'
+import { FirstVisitTutorial } from '../../Components/common/FirstVisitTutorial'
 import { useData } from '../../context/DataContext'
 import { computePlayerForm } from '../../utils/playerForm'
 import { computePerformanceProfile, computePointStats, type PerformanceProfile, type PointStats } from '../../utils/pointStats'
@@ -778,6 +779,13 @@ export default function PlayerComparisonPage() {
         </div>
         <PageHelp />
       </header>
+
+      <FirstVisitTutorial
+        pageKey="compare"
+        title="Put two players side by side"
+        description="Pick two roster players -- or switch either side to one of their past opponents -- for head-to-head results, a stat-by-stat overview, an overlaid performance shape, and trend lines across their recorded matches."
+        screenshot="/tutorial/compare.png"
+      />
 
       {players.length < 2 ? (
         <Card>

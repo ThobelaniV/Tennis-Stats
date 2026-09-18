@@ -4,6 +4,7 @@ import { Card } from '../../Components/dashboard/Card'
 import { StatTile } from '../../Components/dashboard/StatTile'
 import { EditableNote } from '../../Components/common/EditableNote'
 import { GenderIcon } from '../../Components/common/GenderIcon'
+import { FirstVisitTutorial } from '../../Components/common/FirstVisitTutorial'
 import PerformanceRadar from '../../Components/analytics/PerformanceRadar'
 import PerformanceEvolution from '../../Components/analytics/PerformanceEvolution'
 import PageHelp from '../../routes/PageHelp'
@@ -427,6 +428,13 @@ export function PlayerAnalyticsPage() {
           <PageHelp />
         </div>
       </header>
+
+      <FirstVisitTutorial
+        pageKey="player-profile"
+        title="Everything about one player"
+        description="Profile details, a form guide, matches played, a performance-over-time chart and shape, recent games and on-court averages -- plus a spot for training notes and coaching observations."
+        screenshot="/tutorial/player-profile.png"
+      />
 
       {/* Profile + form sit side by side, above the stat tiles */}
       <div className="player-hero">

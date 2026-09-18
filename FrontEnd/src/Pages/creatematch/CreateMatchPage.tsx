@@ -23,6 +23,7 @@ import { adaptBackendMatch } from "../../utils/backendMatch";
 import { opponentHistoryForPlayer, opponentKey } from "../../utils/opponentHistory";
 
 import PageHelp from "../../routes/PageHelp";
+import { FirstVisitTutorial } from "../../Components/common/FirstVisitTutorial";
 
 import "./CreateMatchPage.css";
 
@@ -314,6 +315,12 @@ function CreateMatchPage() {
 
             </header>
 
+            <FirstVisitTutorial
+                pageKey="create-match"
+                title="Schedule a new match"
+                description="Pick a player and format, then enter the opponent -- reuse one of their previous opponents with one click, or type a new name. Add the date, time, surface and court, then create the match."
+                screenshot="/tutorial/create-match.png"
+            />
 
             <main className="match-layout">
 

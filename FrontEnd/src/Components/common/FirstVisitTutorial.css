@@ -1,0 +1,101 @@
+.page-tutorial-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(17, 16, 27, 0.55);
+}
+
+.page-tutorial {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  width: 100%;
+  max-height: 90vh;
+  overflow: hidden auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent-soft);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.page-tutorial-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-bg-alt);
+  color: var(--color-text-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.page-tutorial-close:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.page-tutorial-image {
+  flex: none;
+  max-height: 220px;
+  overflow: hidden;
+  background: var(--color-bg-alt);
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+.page-tutorial-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.page-tutorial-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 18px;
+}
+
+.page-tutorial-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 30px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.page-tutorial-body h3 {
+  margin: 2px 0 0;
+  font-size: 18px;
+}
+
+.page-tutorial-body p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.page-tutorial-dismiss {
+  margin-top: 8px;
+  padding: 8px 18px;
+  font-size: 13px;
+}

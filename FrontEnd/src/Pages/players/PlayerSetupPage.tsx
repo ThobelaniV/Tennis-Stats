@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom'
 import { Card } from '../../Components/dashboard/Card'
 import { PlayersIcon, TrashIcon } from '../../Components/dashboard/icons'
 import { GenderIcon } from '../../Components/common/GenderIcon'
+import { FirstVisitTutorial } from '../../Components/common/FirstVisitTutorial'
 import PageHelp from '../../routes/PageHelp'
 
 import {
@@ -362,6 +363,12 @@ export function PlayerSetupPage() {
         <PageHelp />
       </header>
 
+      <FirstVisitTutorial
+        pageKey="players"
+        title="Your roster"
+        description="Add a player with the form below -- name, age, handedness, sex and an optional photo. Click any player card to open their full profile: form guide, performance stats, recent games and coaching notes."
+        screenshot="/tutorial/players.png"
+      />
 
       <Card>
         <form
