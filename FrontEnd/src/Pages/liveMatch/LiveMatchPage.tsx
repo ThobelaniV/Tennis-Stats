@@ -4,6 +4,8 @@ import {
   useState
 } from "react";
 
+import { createPortal } from "react-dom";
+
 import {
   Link,
   Navigate,
@@ -551,6 +553,20 @@ const LiveMatchPage = () => {
 
 
   /*
+   * Lets the coach pick who serves first on a fresh
+   * match, instead of always defaulting to A. Shown
+   * once, before the first point is recorded; dismissed
+   * either by a pick or by scoring starting some other
+   * way (e.g. after a page reload mid-match).
+   */
+  const [
+    serverPromptDismissed,
+    setServerPromptDismissed
+  ] =
+    useState(false);
+
+
+  /*
    * Restore backend state after asynchronous
    * hydration.
    */
@@ -710,6 +726,22 @@ const LiveMatchPage = () => {
   const isComplete =
     match.status ===
     "completed";
+
+
+  const showServerPrompt =
+    pointLog.length === 0 &&
+    !isComplete &&
+    !serverPromptDismissed;
+
+
+  function chooseFirstServer(
+    side: Side
+  ) {
+
+    setCurrentServer(side);
+    setServerPromptDismissed(true);
+
+  }
 
 
   const currentSet =
@@ -2546,26 +2578,19 @@ const LiveMatchPage = () => {
             LIVE
           </span>
 
-          <span className="lm-pill">
-            {match.format ?? "Singles"}
-          </span>
-
-          <span className="lm-pill">
-            {match.surface} court
-          </span>
-
-          <span className="lm-pill">
-            Best of {match.bestOf ?? 3}
+          <span className="lm-facts">
+            <span
+              className={`lm-surface-dot lm-surface-${match.surface.toLowerCase()}`}
+              aria-hidden="true"
+            />
+            <span className="lm-facts-text">
+              {match.surface} · {match.format ?? "Singles"} · Best of {match.bestOf ?? 3}
+              {match.location ? ` · ${match.location}` : ""}
+            </span>
           </span>
 
           {playingTiebreak && (
-            <span className="lm-pill">Tiebreak</span>
-          )}
-
-          {match.location && (
-            <span className="lm-pill">
-              {match.location}
-            </span>
+            <span className="lm-tiebreak-pill">Tiebreak</span>
           )}
 
         </div>
@@ -2590,6 +2615,32 @@ const LiveMatchPage = () => {
         description="Tap what happened on each point -- ace, fault, rally won or lost, then the shot type and rally length. The scoreboard, stats and each player's form update live as you go, right through to match point."
         screenshot="/tutorial/live-match.png"
       />
+
+      {showServerPrompt && createPortal(
+        <div className="lm-server-prompt-backdrop">
+          <div className="lm-server-prompt" role="dialog" aria-label="Choose who serves first">
+            <h2>Who's serving first?</h2>
+            <p>Pick a side to start the first game.</p>
+            <div className="lm-server-prompt-options">
+              <button
+                type="button"
+                className="lm-server-prompt-option"
+                onClick={() => chooseFirstServer("A")}
+              >
+                {playerAName}
+              </button>
+              <button
+                type="button"
+                className="lm-server-prompt-option"
+                onClick={() => chooseFirstServer("B")}
+              >
+                {opponentName}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
 
       {quickNotesOpen && (
         <section className="lm-quick-notes" aria-label="Quick coach notes">
@@ -2658,14 +2709,8 @@ const LiveMatchPage = () => {
           form={playerForm}
         />
 
-        {/* CENTRE -- VS strip + the point controls */}
+        {/* CENTRE -- the point controls */}
         <div className="lm-mid">
-
-          <div className="lm-vs-row">
-            <span className="lm-vs-rule" />
-            <span className="lm-vs">VS</span>
-            <span className="lm-vs-rule" />
-          </div>
 
           <PointButtons
             currentServer={currentServer}
@@ -2708,7 +2753,7 @@ const LiveMatchPage = () => {
 
         <button
           type="button"
-          className="undo-button"
+          className="undo-button undo-button-minimal"
           onClick={handleUndo}
           disabled={history.length === 0}
         >

@@ -107,6 +107,63 @@
   color: var(--color-text);
 }
 
+/* ---- "Who's serving first?" prompt, shown once before the first point ---- */
+.lm-server-prompt-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 960;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(17, 16, 27, 0.55);
+}
+
+.lm-server-prompt {
+  width: min(420px, 100%);
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent-soft);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: 26px;
+  text-align: center;
+}
+
+.lm-server-prompt h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.lm-server-prompt p {
+  margin: 0 0 20px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.lm-server-prompt-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lm-server-prompt-option {
+  padding: 14px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-alt);
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.lm-server-prompt-option:hover {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
 /* ---- Top bar: LIVE + match facts on the left, controls on the right ---- */
 .lm-topbar {
   flex: 0 0 auto;
@@ -156,14 +213,45 @@
   50% { opacity: 0.25; }
 }
 
-.lm-pill {
-  padding: 4px 10px;
+.lm-facts {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 10px;
   border-radius: 999px;
   background: var(--color-bg-alt);
   border: 1px solid var(--color-border-soft);
+}
+
+.lm-surface-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.lm-surface-hard { background: #4a7fc7; }
+.lm-surface-clay { background: #c1652f; }
+.lm-surface-grass { background: #3f8f4f; }
+.lm-surface-carpet { background: #8a5fb0; }
+
+.lm-facts-text {
   font-size: 12px;
   font-weight: 700;
+  color: var(--color-text-muted);
   white-space: nowrap;
+}
+
+.lm-tiebreak-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  animation: lm-pulse 1.8s ease-in-out infinite;
 }
 
 .lm-topbar .match-controls {
@@ -401,37 +489,14 @@
   color: var(--color-text-muted);
 }
 
-/* ---- Centre column: VS strip above the single button block ---- */
+/* ---- Centre column: the point-control block ---- */
 .lm-mid {
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 16px;
-}
-
-.lm-vs-row {
-  flex: 0 0 auto;
-  width: 100%;
-  max-width: 480px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.lm-vs-rule {
-  flex: 1 1 auto;
-  height: 1px;
-  background: var(--color-border);
-}
-
-.lm-vs {
-  font-size: clamp(18px, 2.2vw, 28px);
-  font-weight: 900;
-  letter-spacing: 0.14em;
-  padding: 4px 18px;
-  border-radius: 999px;
-  border: 2px dashed var(--color-border);
 }
 
 /* ---- Point controls (single, centred) ---- */
@@ -834,6 +899,21 @@
 .undo-button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.undo-button-minimal {
+  padding: 4px 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.undo-button-minimal:not(:disabled):hover {
+  color: var(--color-accent);
+  background: var(--color-bg-alt);
 }
 
 /* =========================================================

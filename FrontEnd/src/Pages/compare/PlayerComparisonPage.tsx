@@ -6,6 +6,7 @@ import { HelpButton } from '../../Components/common/HelpButton'
 import PageHelp from '../../routes/PageHelp'
 import { FirstVisitTutorial } from '../../Components/common/FirstVisitTutorial'
 import { useData } from '../../context/DataContext'
+import { getOpponents, type Opponent } from '../../services/opponentService'
 import { computePlayerForm } from '../../utils/playerForm'
 import { computePerformanceProfile, computePointStats, type PerformanceProfile, type PointStats } from '../../utils/pointStats'
 import { bucketPerformanceSeries, type PerformanceSeriesEntry } from '../../utils/performanceSeries'
@@ -27,7 +28,7 @@ import './PlayerComparisonPage.css'
 // a roster player does.
 type CompareSubject =
   | { kind: 'roster'; id: string; player: Player }
-  | { kind: 'opponent'; key: string; name: string }
+  | { kind: 'opponent'; key: string; name: string; opponentId?: string }
 
 function subjectMatches(subject: CompareSubject, matches: Match[], getPlayer: (id: string) => Player | undefined) {
   if (subject.kind === 'roster') {
@@ -74,7 +75,15 @@ interface SubjectSummary {
 // recorded for the roster player running live scoring -- an opponent's own
 // serving/rally numbers were never captured, so those figures stay at zero
 // and hasDetailedStats flags that to the UI instead of showing a fake 0%.
-function summarizeSubject(subject: CompareSubject, matches: Match[], getPlayer: (id: string) => Player | undefined): SubjectSummary {
+// Handedness is the one exception: it lives on the backend's cached
+// Opponent record (opponentById), not on the match, so a subject only has
+// it once that record has been fetched and this match resolved to one.
+function summarizeSubject(
+  subject: CompareSubject,
+  matches: Match[],
+  getPlayer: (id: string) => Player | undefined,
+  opponentById: Map<string, Opponent>,
+): SubjectSummary {
   const { list, isSideA } = subjectMatches(subject, matches, getPlayer)
   const decided = list.filter((m) => m.status === 'completed' && m.state.winner)
   const wins = decided.filter((m) => (isSideA(m) && m.state.winner === 'A') || (!isSideA(m) && m.state.winner === 'B')).length
@@ -123,7 +132,12 @@ function summarizeSubject(subject: CompareSubject, matches: Match[], getPlayer: 
     photo: subject.kind === 'roster' ? subject.player.photo : undefined,
     age: subject.kind === 'roster' ? subject.player.age : undefined,
     height: subject.kind === 'roster' ? subject.player.height : undefined,
-    handedness: subject.kind === 'roster' ? subject.player.handedness : undefined,
+    handedness:
+      subject.kind === 'roster'
+        ? subject.player.handedness
+        : subject.opponentId
+          ? (opponentById.get(subject.opponentId)?.handedness ?? undefined)
+          : undefined,
     sex: subject.kind === 'roster' ? subject.player.sex : undefined,
     hasDetailedStats,
     matches: list,
@@ -649,6 +663,19 @@ function PlayerPickerCard({
 export default function PlayerComparisonPage() {
   const { players, matches, getPlayer } = useData()
 
+  // Cached Opponent records (handedness, notes) -- the only piece of an
+  // opponent subject's summary that doesn't already come from the match
+  // list itself. Fetched once; if the request fails (or the backend hasn't
+  // been redeployed with this endpoint yet) opponents just show without a
+  // handedness badge, same as before this existed.
+  const [opponents, setOpponents] = useState<Opponent[]>([])
+  useEffect(() => {
+    getOpponents()
+      .then(setOpponents)
+      .catch(() => undefined)
+  }, [])
+  const opponentById = useMemo(() => new Map(opponents.map((o) => [String(o.id), o])), [opponents])
+
   // rosterA/rosterB are always a roster player id, regardless of which mode
   // each side is displaying -- they're the "anchor" the other side's
   // Opponents list is derived from, so switching a side to Opponents mode
@@ -703,7 +730,7 @@ export default function PlayerComparisonPage() {
         : undefined
       : (() => {
           const entry = opponentOptionsForA.find((o) => o.key === opponentA)
-          return entry ? { kind: 'opponent', key: entry.key, name: entry.name } : undefined
+          return entry ? { kind: 'opponent', key: entry.key, name: entry.name, opponentId: entry.opponentId } : undefined
         })()
 
   const subjectB: CompareSubject | undefined =
@@ -713,11 +740,11 @@ export default function PlayerComparisonPage() {
         : undefined
       : (() => {
           const entry = opponentOptionsForB.find((o) => o.key === opponentB)
-          return entry ? { kind: 'opponent', key: entry.key, name: entry.name } : undefined
+          return entry ? { kind: 'opponent', key: entry.key, name: entry.name, opponentId: entry.opponentId } : undefined
         })()
 
-  const summaryA = subjectA ? summarizeSubject(subjectA, matches, getPlayer) : undefined
-  const summaryB = subjectB ? summarizeSubject(subjectB, matches, getPlayer) : undefined
+  const summaryA = subjectA ? summarizeSubject(subjectA, matches, getPlayer, opponentById) : undefined
+  const summaryB = subjectB ? summarizeSubject(subjectB, matches, getPlayer, opponentById) : undefined
   const bothDetailed = Boolean(summaryA?.hasDetailedStats && summaryB?.hasDetailedStats)
 
   const h2h = subjectA && subjectB ? headToHead(subjectA, subjectB, matches, getPlayer) : []
