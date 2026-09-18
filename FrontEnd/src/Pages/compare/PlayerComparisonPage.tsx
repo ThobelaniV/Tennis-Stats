@@ -1,18 +1,18 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Card } from '../../Components/dashboard/Card'
 import { GenderIcon } from '../../Components/common/GenderIcon'
 import { HelpButton } from '../../Components/common/HelpButton'
 import PageHelp from '../../routes/PageHelp'
 import { useData } from '../../context/DataContext'
 import { computePlayerForm } from '../../utils/playerForm'
-import { computePerformanceProfile, computePointClassificationStats, computePointStats, type PerformanceProfile, type PointStats } from '../../utils/pointStats'
+import { computePerformanceProfile, computePointStats, type PerformanceProfile, type PointStats } from '../../utils/pointStats'
 import { bucketPerformanceSeries, type PerformanceSeriesEntry } from '../../utils/performanceSeries'
 import { opponentHistoryForPlayer, opponentKey, type OpponentHistoryEntry } from '../../utils/opponentHistory'
 import { initials } from '../../utils/initials'
 import { fullName } from '../../utils/playerName'
 import { playerBName } from '../../utils/matchDisplay'
 import { formatMatchScore } from '../../utils/tennisScoring'
-import type { Match, Player } from '../../types'
+import type { Match, Player, PointData } from '../../types'
 import './PlayerComparisonPage.css'
 
 /* =========================================================
@@ -64,7 +64,6 @@ interface SubjectSummary {
   pointStats: PointStats
   profile: PerformanceProfile
   netPlay: number
-  breakPointWinPercentage: number
   recordLabel: string
   tone: string
 }
@@ -100,7 +99,6 @@ function summarizeSubject(subject: CompareSubject, matches: Match[], getPlayer: 
   const pointStats = computePointStats(pointLog)
   const profile = computePerformanceProfile(pointLog)
   const netPlay = totals.games > 0 ? Math.round((totals.gamesWon / totals.games) * 100) : 0
-  const breakPointWinPercentage = computePointClassificationStats(pointLog).breakPointWinPercentage
 
   const rosterForm = subject.kind === 'roster' ? computePlayerForm(subject.id, matches) : null
   const recordLabel = rosterForm
@@ -136,7 +134,6 @@ function summarizeSubject(subject: CompareSubject, matches: Match[], getPlayer: 
     pointStats,
     profile,
     netPlay,
-    breakPointWinPercentage,
     recordLabel,
     tone,
   }
@@ -179,6 +176,54 @@ function headToHead(a: CompareSubject, b: CompareSubject, matches: Match[], getP
     .sort((x, y) => (x.playedAt < y.playedAt ? 1 : -1))
 }
 
+// Per-side stats scoped to just the head-to-head matches (not each side's
+// full match history) -- same figures the Overview card shows, but only
+// counting what happened when these two actually played each other. Aces,
+// double faults and the point log are only ever recorded for whichever
+// side owns a given match (isSideA), so a match contributes its point data
+// to exactly one side, never both.
+function summarizeHeadToHead(h2hMatches: Match[], isSideA: (m: Match) => boolean) {
+  let gamesTotal = 0
+  let gamesWonA = 0
+  let gamesWonB = 0
+  let acesA = 0
+  let acesB = 0
+  let doubleFaultsA = 0
+  let doubleFaultsB = 0
+  const pointsA: PointData[] = []
+  const pointsB: PointData[] = []
+
+  for (const m of h2hMatches) {
+    const aIsSideA = isSideA(m)
+    const gamesA = m.state.sets.reduce((sum, set) => sum + set.a, 0)
+    const gamesB = m.state.sets.reduce((sum, set) => sum + set.b, 0)
+    gamesTotal += gamesA + gamesB
+    gamesWonA += aIsSideA ? gamesA : gamesB
+    gamesWonB += aIsSideA ? gamesB : gamesA
+
+    if (aIsSideA) {
+      acesA += m.stats?.aces ?? 0
+      doubleFaultsA += m.stats?.doubleFaults ?? 0
+      pointsA.push(...(m.pointLog ?? []))
+    } else {
+      acesB += m.stats?.aces ?? 0
+      doubleFaultsB += m.stats?.doubleFaults ?? 0
+      pointsB.push(...(m.pointLog ?? []))
+    }
+  }
+
+  return {
+    netPlayA: gamesTotal > 0 ? Math.round((gamesWonA / gamesTotal) * 100) : 0,
+    netPlayB: gamesTotal > 0 ? Math.round((gamesWonB / gamesTotal) * 100) : 0,
+    acesA,
+    acesB,
+    doubleFaultsA,
+    doubleFaultsB,
+    pointStatsA: computePointStats(pointsA),
+    pointStatsB: computePointStats(pointsB),
+  }
+}
+
 /* =========================================================
    PRESENTATIONAL PIECES
    ========================================================= */
@@ -215,7 +260,7 @@ function CompareRow({ row }: { row: CompareRowDef }) {
   )
 }
 
-type RadarAxis = { label: string; a: number; b: number }
+type RadarAxis = { label: string; symbol: ReactNode; a: number; b: number }
 
 // Sized so the label ring sits well inside the box even without extra
 // wrapper padding -- labels here carry two lines (title + both players'
@@ -277,7 +322,10 @@ function ComparisonRadar({ axes, nameA, nameB }: { axes: RadarAxis[]; nameA: str
           const { x, y } = radarPoint(i, total, RADAR_LABEL_RADIUS)
           return (
             <div key={axis.label} className="compare-radar-label" style={{ left: `${(x / RADAR_SIZE) * 100}%`, top: `${(y / RADAR_SIZE) * 100}%` }}>
-              <span className="compare-radar-label-title">{axis.label}</span>
+              <span className="compare-radar-label-title">
+                <span className="radar-label-symbol" aria-hidden="true">{axis.symbol}</span>
+                {axis.label}
+              </span>
               <span className="compare-radar-label-values">
                 <b className="compare-a-text">{axis.a}%</b> · <b className="compare-b-text">{axis.b}%</b>
               </span>
@@ -335,7 +383,10 @@ function SingleRadar({ axes, which, name }: { axes: RadarAxis[]; which: 'a' | 'b
           const { x, y } = radarPoint(i, total, RADAR_LABEL_RADIUS)
           return (
             <div key={axis.label} className="compare-radar-label" style={{ left: `${(x / RADAR_SIZE) * 100}%`, top: `${(y / RADAR_SIZE) * 100}%` }}>
-              <span className="compare-radar-label-title">{axis.label}</span>
+              <span className="compare-radar-label-title">
+                <span className="radar-label-symbol" aria-hidden="true">{axis.symbol}</span>
+                {axis.label}
+              </span>
               <span className={`compare-radar-label-values compare-${which}-text`}>{axis[which]}%</span>
             </div>
           )
@@ -668,6 +719,23 @@ export default function PlayerComparisonPage() {
   const h2hDecided = h2h.filter((m) => m.status === 'completed' && m.state.winner)
   const h2hWinsA = summaryA ? h2hDecided.filter((m) => (summaryA.isSideA(m) && m.state.winner === 'A') || (!summaryA.isSideA(m) && m.state.winner === 'B')).length : 0
   const h2hWinsB = h2hDecided.length - h2hWinsA
+  const h2hStats = summaryA && summaryB ? summarizeHeadToHead(h2h, summaryA.isSideA) : null
+
+  const h2hRows: CompareRowDef[] = h2hStats ? [
+    { label: 'Head-to-head wins', aValue: h2hWinsA, bValue: h2hWinsB, format: (v) => String(v) },
+    { label: 'Games won %', aValue: h2hStats.netPlayA, bValue: h2hStats.netPlayB, format: (v) => `${v}%` },
+    ...(bothDetailed
+      ? [
+          { label: 'Aces', aValue: h2hStats.acesA, bValue: h2hStats.acesB, format: (v: number) => String(v) },
+          { label: 'Double faults', aValue: h2hStats.doubleFaultsA, bValue: h2hStats.doubleFaultsB, format: (v: number) => String(v), lowerIsBetter: true },
+          { label: '1st serve %', aValue: h2hStats.pointStatsA.firstServePercentage, bValue: h2hStats.pointStatsB.firstServePercentage, format: (v: number) => `${v}%` },
+          { label: '1st serve points won', aValue: h2hStats.pointStatsA.firstServePointsWonPercentage, bValue: h2hStats.pointStatsB.firstServePointsWonPercentage, format: (v: number) => `${v}%` },
+          { label: '2nd serve points won', aValue: h2hStats.pointStatsA.secondServePointsWonPercentage, bValue: h2hStats.pointStatsB.secondServePointsWonPercentage, format: (v: number) => `${v}%` },
+          { label: 'Rally win %', aValue: h2hStats.pointStatsA.rallyWinPercentage, bValue: h2hStats.pointStatsB.rallyWinPercentage, format: (v: number) => `${v}%` },
+          { label: 'Avg rally length', aValue: h2hStats.pointStatsA.averageRallyLength, bValue: h2hStats.pointStatsB.averageRallyLength, format: (v: number) => v.toFixed(1), neutral: true },
+        ]
+      : []),
+  ] : []
 
   const rows: CompareRowDef[] = summaryA && summaryB ? [
     { label: 'Win rate', aValue: Math.round(summaryA.winRate * 100), bValue: Math.round(summaryB.winRate * 100), format: (v) => `${v}%` },
@@ -687,12 +755,12 @@ export default function PlayerComparisonPage() {
   ] : []
 
   const radarAxes: RadarAxis[] = summaryA && summaryB ? [
-    { label: 'Serving', a: summaryA.profile.serving, b: summaryB.profile.serving },
-    { label: 'Returning', a: summaryA.profile.returning, b: summaryB.profile.returning },
-    { label: 'Rally', a: summaryA.profile.rally, b: summaryB.profile.rally },
-    { label: 'Break Points', a: summaryA.breakPointWinPercentage, b: summaryB.breakPointWinPercentage },
-    { label: 'Aggression', a: summaryA.profile.aggression, b: summaryB.profile.aggression },
-    { label: 'Net Play', a: summaryA.netPlay, b: summaryB.netPlay },
+    { label: 'Serving', symbol: <img src="/serving.png" alt="" />, a: summaryA.profile.serving, b: summaryB.profile.serving },
+    { label: 'Returning', symbol: '↩', a: summaryA.profile.returning, b: summaryB.profile.returning },
+    { label: 'Rally', symbol: '↔', a: summaryA.profile.rally, b: summaryB.profile.rally },
+    { label: 'Win Rate', symbol: '🏆', a: Math.round(summaryA.winRate * 100), b: Math.round(summaryB.winRate * 100) },
+    { label: 'Aggression', symbol: '⚡', a: summaryA.profile.aggression, b: summaryB.profile.aggression },
+    { label: 'Net Play', symbol: '▱', a: summaryA.netPlay, b: summaryB.netPlay },
   ] : []
 
   const rosterOptionsFor = (excludeId: string) => players.filter((p) => p.id !== excludeId)
@@ -763,10 +831,14 @@ export default function PlayerComparisonPage() {
                   <p className="empty-state">{summaryA.name} and {summaryB.name} haven't played each other yet.</p>
                 ) : (
                   <>
-                    <div className="compare-h2h-score">
-                      <span className="compare-a-text">{h2hWinsA}</span>
-                      <span className="compare-h2h-score-sep">&ndash;</span>
-                      <span className="compare-b-text">{h2hWinsB}</span>
+                    {!bothDetailed && (
+                      <p className="compare-note">
+                        Serve and rally stats are only ever recorded for a roster player running live scoring, so
+                        they're hidden here while comparing an opponent.
+                      </p>
+                    )}
+                    <div className="compare-rows">
+                      {h2hRows.map((row) => <CompareRow key={row.label} row={row} />)}
                     </div>
                     <ul className="recent-games-list compare-h2h-list">
                       {h2h.slice(0, 5).map((m) => <MiniGameRow key={m.id} match={m} isSideA={summaryA.isSideA} getPlayer={getPlayer} />)}
@@ -792,7 +864,7 @@ export default function PlayerComparisonPage() {
                 <div className="help-head">
                   <h3 className="heading-icon">Performance</h3>
                   <HelpButton title="Performance">
-                    <p>Serving, returning, rally tolerance, break points won, aggression and net play, plotted on one 0-100 scale.</p>
+                    <p>Serving, returning, rally tolerance, win rate, aggression and net play, plotted on one 0-100 scale.</p>
                     <p>Shown as two separate shapes by default; combine them into one overlaid shape to see at a glance where they overlap and where they don't.</p>
                   </HelpButton>
                 </div>
