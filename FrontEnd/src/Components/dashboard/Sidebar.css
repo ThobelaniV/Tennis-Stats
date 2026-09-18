@@ -184,7 +184,8 @@
 .profile-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(20, 24, 35, 0.45);
+  background: rgba(20, 24, 35, 0.5);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -192,11 +193,12 @@
 }
 
 .profile-modal {
-  width: min(520px, calc(100vw - 32px));
+  width: min(580px, calc(100vw - 32px));
   background: white;
-  border-radius: 24px;
-  padding: 24px;
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--color-accent-soft);
+  border-radius: 18px;
+  padding: 26px;
+  box-shadow: 0 20px 55px rgba(33, 25, 49, 0.24);
 }
 
 .profile-modal-header {
@@ -208,12 +210,16 @@
 
 .profile-modal-header h3 {
   margin: 0;
-  font-size: 24px;
+  color: var(--color-text);
+  font-size: 22px;
 }
 
 .close-button {
-  border: none;
-  background: transparent;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 10px;
+  background: var(--color-bg-alt);
   color: var(--color-text-muted);
   font-size: 28px;
   cursor: pointer;
@@ -222,10 +228,12 @@
 
 .profile-photo-picker {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 18px;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--color-bg-alt);
 }
 
 .profile-photo-picker input[type='file'] {
@@ -236,7 +244,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 140px;
+  min-width: 132px;
+  min-height: 44px;
   padding: 10px 16px;
   border-radius: 999px;
   background: var(--color-accent-soft);
@@ -247,6 +256,7 @@
 
 .profile-form-grid {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -267,9 +277,45 @@
   background: var(--color-bg-alt);
 }
 
+.profile-form-grid textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 82px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 12px;
+  padding: 12px;
+  font: inherit;
+  font-size: 15px;
+  background: var(--color-bg-alt);
+}
+
+.profile-notes-field {
+  grid-column: 1 / -1;
+}
+
 .profile-modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
   margin-top: 20px;
+}
+
+.profile-modal-actions .btn-ghost {
+  border-color: var(--color-accent-soft);
+  color: var(--color-accent);
+  min-height: 46px;
+}
+
+.profile-modal-actions .btn-primary {
+  min-height: 46px;
+}
+
+@media (max-width: 560px) {
+  .profile-modal {
+    padding: 20px;
+  }
+
+  .profile-form-grid {
+    grid-template-columns: 1fr;
+  }
 }

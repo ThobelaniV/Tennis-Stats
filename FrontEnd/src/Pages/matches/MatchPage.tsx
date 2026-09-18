@@ -483,9 +483,13 @@ function MatchesPage() {
                         {calendarDays.map(day => {
                             const matchesOnDay = calendarMatchesByDate.get(dateKey(day)) ?? [];
                             const isCurrentMonth = day.getMonth() === calendarMonth.getMonth();
+                            const today = new Date();
+                            const isToday = day.getFullYear() === today.getFullYear()
+                                && day.getMonth() === today.getMonth()
+                                && day.getDate() === today.getDate();
 
                             return (
-                                <div key={dateKey(day)} className={`calendar-day${isCurrentMonth ? "" : " outside-month"}`}>
+                                <div key={dateKey(day)} className={`calendar-day${isCurrentMonth ? "" : " outside-month"}${isToday ? " today" : ""}`}>
                                     <span className="calendar-day-number">{day.getDate()}</span>
                                     <div className="calendar-day-matches">
                                         {matchesOnDay.map(match => (

@@ -41,3 +41,9 @@ class User(Base):
         back_populates="user",
         cascade="all, delete-orphan"
     )
+
+    opponents = relationship(
+        "Opponent",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )

@@ -29,6 +29,13 @@ class Match(Base):
         nullable=False
     )
 
+    opponent_id = Column(
+        Integer,
+        ForeignKey("opponents.id"),
+        nullable=True,
+        index=True
+    )
+
     opponent_name = Column(
         String,
         nullable=False
@@ -85,38 +92,32 @@ class Match(Base):
         default="SCHEDULED"
     )
 
-    # Stores the current live scoring state.
-    # This allows an active match to survive
-    # page refreshes and frontend reconnections.
     live_state = Column(
         JSON,
         nullable=True
     )
 
-    # -----------------------------------------------------
-    # Relationships
-    # -----------------------------------------------------
-
-    # Player who owns this match.
     player = relationship(
         "Player",
         back_populates="matches"
     )
 
-    # Points recorded during this match.
+    opponent = relationship(
+        "Opponent",
+        back_populates="matches"
+    )
+
     points = relationship(
         "Point",
         back_populates="match",
         cascade="all, delete-orphan"
     )
 
-    # Coach notes attached to this match.
     notes = relationship(
         "CoachNote",
         back_populates="match"
     )
 
-    # Training focus items attached to this match.
     training_focus = relationship(
         "TrainingFocus",
         back_populates="match"
