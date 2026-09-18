@@ -52,11 +52,13 @@
   bottom: -4px;
   width: 20px;
   height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: none;
   border-radius: 50%;
   background: var(--color-accent-strong);
   color: white;
-  font-size: 11px;
   cursor: pointer;
 }
 
@@ -209,9 +211,31 @@
 }
 
 .profile-modal-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   color: var(--color-text);
   font-size: 22px;
+}
+
+.profile-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.profile-icon-header {
+  width: 22px;
+  height: 22px;
+}
+
+.profile-field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .close-button {
@@ -244,6 +268,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-width: 132px;
   min-height: 44px;
   padding: 10px 16px;

@@ -136,6 +136,15 @@ export function TrophyIcon(props: IconProps) {
   )
 }
 
+export function PencilIcon(props: IconProps) {
+  return (
+    <OutlineIcon {...props}>
+      <path d="M14.5 4.5l4 4L7 20H3v-4L14.5 4.5z" />
+      <path d="M12.5 6.5l4 4" />
+    </OutlineIcon>
+  )
+}
+
 export function TrashIcon(props: IconProps) {
   return (
     <OutlineIcon {...props}>

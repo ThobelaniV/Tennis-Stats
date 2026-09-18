@@ -2,17 +2,17 @@ import { useEffect, useState, type ChangeEvent } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { initials } from '../../utils/initials'
-import { AnalyticsIcon, CompareIcon, DashboardIcon, MatchesIcon, PlayersIcon } from './icons'
+import { AnalyticsIcon, CompareIcon, DashboardIcon, MatchesIcon, PencilIcon, PlayersIcon } from './icons'
 import './Sidebar.css'
 
 // Main navigation items for the app sidebar.
 const links = [
-  { to: '/dashboard', label: '🏠 Dashboard', icon: DashboardIcon },
-  { to: '/players', label: '👥 Players', icon: PlayersIcon },
-  { to: '/matches', label: '📅 Matches', icon: MatchesIcon },
-  { to: '/match/new', label: '➕ New Match', icon: MatchesIcon },
-  { to: '/analytics', label: '📊 Analytics', icon: AnalyticsIcon },
-  { to: '/compare', label: '⚖️ Compare', icon: CompareIcon },
+  { to: '/dashboard', label: 'Dashboard', icon: DashboardIcon },
+  { to: '/players', label: 'Players', icon: PlayersIcon },
+  { to: '/matches', label: 'Matches', icon: MatchesIcon },
+  { to: '/match/new', label: 'New Match', icon: MatchesIcon },
+  { to: '/analytics', label: 'Analytics', icon: AnalyticsIcon },
+  { to: '/compare', label: 'Compare', icon: CompareIcon },
 ]
 
 export function Sidebar() {
@@ -76,14 +76,14 @@ export function Sidebar() {
                 {draftAvatar ? <img src={draftAvatar} alt="Coach profile" /> : <span>{initials(user.name)}</span>}
               </div>
               <button type="button" className="profile-edit-button" onClick={() => setIsEditing(true)} aria-label="Edit profile">
-                ✎
+                <PencilIcon size={12} />
               </button>
             </div>
             <div className="profile-card-details">
               <div className="profile-card-name">{user.name}</div>
               <div className="profile-card-role">Coach</div>
               <button type="button" className="profile-card-edit-link" onClick={() => setIsEditing(true)}>
-                👤 Edit profile
+                Edit profile
               </button>
             </div>
           </div>
@@ -104,7 +104,7 @@ export function Sidebar() {
         </ul>
         <div className="sidebar-footer">
           <button className="btn-ghost" onClick={logout}>
-            🚪 Log out
+            Log out
           </button>
         </div>
       </nav>
@@ -113,7 +113,10 @@ export function Sidebar() {
         <div className="profile-modal-backdrop" onClick={() => setIsEditing(false)}>
           <div className="profile-modal" onClick={(event) => event.stopPropagation()}>
             <div className="profile-modal-header">
-              <h3>👤 Edit Coach Profile</h3>
+              <h3>
+                <img className="profile-icon profile-icon-header" src="/player.png" alt="" />
+                Edit Coach Profile
+              </h3>
               <button type="button" className="close-button" onClick={() => setIsEditing(false)} aria-label="Close profile editor">
                 ×
               </button>
@@ -124,26 +127,39 @@ export function Sidebar() {
                 {draftAvatar ? <img src={draftAvatar} alt="Coach preview" /> : <span>{initials(draftName || user.name)}</span>}
               </div>
               <label className="photo-upload-label" htmlFor="coach-photo-upload">
-                📷 Change Photo
+                <img className="profile-icon" src="/camera.png" alt="" />
+                Change Photo
               </label>
               <input id="coach-photo-upload" type="file" accept="image/*" onChange={handleAvatarChange} />
             </div>
 
             <div className="profile-form-grid">
               <label>
-                👤 Coach Name
+                <span className="profile-field-label">
+                  <img className="profile-icon" src="/player.png" alt="" />
+                  Coach Name
+                </span>
                 <input value={draftName} onChange={(event) => setDraftName(event.target.value)} />
               </label>
               <label>
-                ✉️ Email
+                <span className="profile-field-label">
+                  <img className="profile-icon" src="/email.png" alt="" />
+                  Email
+                </span>
                 <input type="email" value={draftEmail} onChange={(event) => setDraftEmail(event.target.value)} />
               </label>
               <label>
-                📞 Phone
+                <span className="profile-field-label">
+                  <img className="profile-icon" src="/phone.png" alt="" />
+                  Phone
+                </span>
                 <input type="tel" value={draftPhone} onChange={(event) => setDraftPhone(event.target.value)} placeholder="+27 00 000 0000" />
               </label>
               <label className="profile-notes-field">
-                📝 Quick Notes
+                <span className="profile-field-label">
+                  <img className="profile-icon" src="/note.png" alt="" />
+                  Quick Notes
+                </span>
                 <textarea
                   value={draftQuickNotes}
                   onChange={(event) => setDraftQuickNotes(event.target.value)}
@@ -155,10 +171,12 @@ export function Sidebar() {
 
             <div className="profile-modal-actions">
               <button type="button" className="btn-ghost" onClick={() => setIsEditing(false)}>
-                ❌ Cancel
+                <img className="profile-icon" src="/cancel.svg" alt="" />
+                Cancel
               </button>
               <button type="button" className="btn-primary" onClick={handleSaveProfile}>
-                💾 Save changes
+                <img className="profile-icon" src="/save.png" alt="" />
+                Save changes
               </button>
             </div>
           </div>
