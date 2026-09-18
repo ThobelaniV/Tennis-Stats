@@ -3,7 +3,15 @@ from logging.config import fileConfig
 from alembic import context
 
 from app.config.database import Base, DATABASE_URL, engine
-from app.models import Player, Match, Point, CoachNote, TrainingFocus
+from app.models import (
+    Player,
+    Match,
+    Point,
+    CoachNote,
+    TrainingFocus,
+    User,
+    Opponent,
+)
 
 
 config = context.config
@@ -16,13 +24,17 @@ target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
-    url = DATABASE_URL.render_as_string(hide_password=False)
+    url = DATABASE_URL.render_as_string(
+        hide_password=False
+    )
 
     context.configure(
         url=url,
         target_metadata=target_metadata,
         literal_binds=True,
-        dialect_opts={"paramstyle": "named"},
+        dialect_opts={
+            "paramstyle": "named"
+        },
     )
 
     with context.begin_transaction():

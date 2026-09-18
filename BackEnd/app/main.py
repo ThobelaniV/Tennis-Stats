@@ -16,11 +16,15 @@ from app.routes.points import router as points_router
 from app.routes.analytics import router as analytics_router
 from app.routes.coach_notes import router as coach_notes_router
 from app.routes.training_focus import router as training_focus_router
+from app.routes.opponents import router as opponents_router
 
 
 app = FastAPI(
     title="MatchPoint API",
-    description="Backend API for the MatchPoint Tennis Statistics Tracker.",
+    description=(
+        "Backend API for the MatchPoint "
+        "Tennis Statistics Tracker."
+    ),
     version="1.0.0",
 )
 
@@ -30,7 +34,6 @@ origins = [
     "http://127.0.0.1:5173",
 ]
 
-
 frontend_url = os.getenv(
     "FRONTEND_URL"
 )
@@ -39,9 +42,7 @@ if frontend_url:
     frontend_url = frontend_url.rstrip("/")
 
     if frontend_url not in origins:
-        origins.append(
-            frontend_url
-        )
+        origins.append(frontend_url)
 
 
 app.add_middleware(
@@ -64,38 +65,19 @@ app.add_exception_handler(
 )
 
 
-app.include_router(
-    auth_router
-)
-
-app.include_router(
-    players_router
-)
-
-app.include_router(
-    matches_router
-)
-
-app.include_router(
-    points_router
-)
-
-app.include_router(
-    analytics_router
-)
-
-app.include_router(
-    coach_notes_router
-)
-
-app.include_router(
-    training_focus_router
-)
+app.include_router(auth_router)
+app.include_router(players_router)
+app.include_router(matches_router)
+app.include_router(points_router)
+app.include_router(analytics_router)
+app.include_router(coach_notes_router)
+app.include_router(training_focus_router)
+app.include_router(opponents_router)
 
 
 @app.get(
     "/",
-    tags=["System"],
+    tags=["System"]
 )
 def root():
     return {
@@ -107,7 +89,7 @@ def root():
 
 @app.get(
     "/health",
-    tags=["System"],
+    tags=["System"]
 )
 def health_check():
     return {
