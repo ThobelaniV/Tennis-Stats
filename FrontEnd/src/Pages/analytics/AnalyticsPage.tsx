@@ -8,9 +8,10 @@ import { useData } from '../../context/DataContext'
 import { getMatches } from '../../services/matchService'
 import { getPlayers } from '../../services/playerService'
 import { adaptBackendMatch, adaptBackendPlayer } from '../../utils/backendMatch'
-import { computePointStats, type PointStats } from '../../utils/pointStats'
+import { computePerformanceProfile, computePointStats, type PointStats } from '../../utils/pointStats'
 import { fullName } from '../../utils/playerName'
-import { teamAName, teamBName } from '../../utils/matchDisplay'
+import { playerBName, teamAName, teamBName } from '../../utils/matchDisplay'
+import { opponentHistoryForPlayer, opponentKey } from '../../utils/opponentHistory'
 import './AnalyticsPage.css'
 
 type Point = { serveOutcome: string; rallyOutcome?: string; rallyLength?: number }
@@ -60,6 +61,7 @@ export default function AnalyticsPage() {
   const { players, matches, getPlayer, upsertPlayer, upsertMatch } = useData()
   const [selectedPlayerId, setSelectedPlayerId] = useState('')
   const [period, setPeriod] = useState<'5' | '10' | 'all'>('5')
+  const [opponentFilter, setOpponentFilter] = useState('all')
   const [note, setNote] = useState('')
   const [fetching, setFetching] = useState(true)
 
@@ -89,6 +91,13 @@ export default function AnalyticsPage() {
       .sort((a, b) => b.playedAt.localeCompare(a.playedAt)),
     [effectivePlayerId, matches],
   )
+
+  // Reset the opponent filter when switching players -- a previously-picked
+  // opponent almost certainly doesn't apply to the newly selected player.
+  useEffect(() => {
+    setOpponentFilter('all')
+  }, [effectivePlayerId])
+
   // Only block on the fetch when there's nothing to show yet -- a revisit
   // that already has cached players/matches renders immediately and just
   // updates quietly once the refetch resolves, instead of flashing back to a
@@ -101,8 +110,20 @@ export default function AnalyticsPage() {
     )
   }
 
-  const periodMatches = singleMatch ? [singleMatch] : period === 'all' ? playerMatches : playerMatches.slice(0, Number(period))
-  const recentResults = playerMatches
+  // Every opponent this player has faced, for the head-to-head filter below.
+  const opponentHistory = opponentHistoryForPlayer(effectivePlayerId, matches, getPlayer)
+  const opponentFilteredMatches = opponentFilter === 'all'
+    ? playerMatches
+    : playerMatches.filter((match) => {
+        const identity = match.playerAId === effectivePlayerId
+          ? playerBName(match, getPlayer)
+          : fullName(getPlayer(match.playerAId))
+        return opponentKey(identity) === opponentFilter
+      })
+  const selectedOpponentName = opponentHistory.find((entry) => entry.key === opponentFilter)?.name
+
+  const periodMatches = singleMatch ? [singleMatch] : period === 'all' ? opponentFilteredMatches : opponentFilteredMatches.slice(0, Number(period))
+  const recentResults = opponentFilteredMatches
     .filter((match) => match.status === 'completed' && match.state.winner)
     .slice(0, 5)
     .map((match) => match.state.winner === (match.playerAId === effectivePlayerId ? 'A' : 'B'))
@@ -116,12 +137,13 @@ export default function AnalyticsPage() {
   const totalGames = periodMatches.reduce((sum, match) => sum + match.state.sets.reduce((setSum, set) => setSum + set.a + set.b, 0), 0)
   const gamesWon = periodMatches.reduce((sum, match) => sum + match.state.sets.reduce((setSum, set) => setSum + set.a, 0), 0)
   const gamesWonRate = totalGames ? Math.round((gamesWon / totalGames) * 100) : 0
+  const profile = computePerformanceProfile(points)
   const radarMetrics = [
-    { label: 'Serving', symbol: '🎾', value: stats.firstServePercentage },
-    { label: 'Returning', symbol: '↩', value: stats.secondServePointsWonPercentage },
-    { label: 'Rally Tolerance', symbol: '↔', value: stats.rallyWinPercentage },
-    { label: 'Consistency', symbol: '◈', value: Math.max(0, 100 - faults * 4) },
-    { label: 'Aggression', symbol: '⚡', value: Math.min(100, stats.aces * 12 + stats.rallyWinPercentage / 2) },
+    { label: 'Serving', symbol: <img src="/serving.png" alt="" />, value: profile.serving },
+    { label: 'Returning', symbol: '↩', value: profile.returning },
+    { label: 'Rally Tolerance', symbol: '↔', value: profile.rally },
+    { label: 'Consistency', symbol: '◈', value: profile.consistency },
+    { label: 'Aggression', symbol: '⚡', value: profile.aggression },
     { label: 'Net Play', symbol: '▱', value: gamesWonRate },
   ]
   const rallyLengths = [1, 2, 3, 4, 5, 6].map((length) => ({ label: length === 6 ? '10+ shots' : length === 5 ? '5+ shots' : `${length} shot${length === 1 ? '' : 's'}`, value: points.length ? Math.round((points.filter((point) => length === 6 ? (point.rallyLength ?? 0) >= 10 : (point.rallyLength ?? 0) === length).length / points.length) * 100) : 0 }))
@@ -130,11 +152,11 @@ export default function AnalyticsPage() {
   const performanceSeries: ChartPoint[] = (points.length ? points : [{ serveOutcome: '' }]).map((point, index) => ({ winners: point.rallyOutcome === 'WON' || point.serveOutcome === 'ACE' ? index + 1 : Math.max(0, index - 1), errors: point.rallyOutcome === 'LOST' || point.serveOutcome === 'DOUBLE_FAULT' ? index + 1 : Math.max(0, index - 2), net: (point.rallyOutcome === 'WON' || point.serveOutcome === 'ACE' ? 1 : -1) + (index % 3) })).slice(-24)
 
   return <div className="analytics-page">
-    <header className="analytics-header analytics-dashboard-header"><div>{singleMatch && <Link className="analytics-back-link" to="/matches">← Back to matches</Link>}<p className="analytics-eyebrow">MATCHSTATS / COACH VIEW</p><h1>Player Analytics</h1><p>Performance insights to help you coach smarter.</p></div><div className="analytics-controls"><label>Player<select value={effectivePlayerId} onChange={(event) => { setSelectedPlayerId(event.target.value); if (singleMatch) navigate('/analytics') }}>{players.map((player) => <option key={player.id} value={player.id}>{fullName(player)}</option>)}</select></label><label>Match<select value={singleMatch?.id ?? 'all'} onChange={(event) => event.target.value === 'all' ? navigate('/analytics') : navigate(`/analytics/${event.target.value}`)}><option value="all">All selected matches</option>{playerMatches.map((match) => <option key={match.id} value={match.id}>{teamAName(match, getPlayer)} vs {teamBName(match, getPlayer)}</option>)}</select></label><label>Date<select value={periodMatches[0]?.playedAt ?? 'all'} onChange={() => undefined}><option value="all">Selected period</option>{periodMatches.slice(0, 1).map((match) => <option key={match.id} value={match.playedAt}>{new Date(match.playedAt).toLocaleDateString()}</option>)}</select></label><PageHelp /></div></header>
+    <header className="analytics-header analytics-dashboard-header"><div>{singleMatch && <Link className="analytics-back-link" to="/matches">← Back to matches</Link>}<p className="analytics-eyebrow">MATCHSTATS / COACH VIEW</p><h1>Player Analytics</h1><p>Performance insights to help you coach smarter.</p></div><div className="analytics-controls"><label>Player<select value={effectivePlayerId} onChange={(event) => { setSelectedPlayerId(event.target.value); if (singleMatch) navigate('/analytics') }}>{players.map((player) => <option key={player.id} value={player.id}>{fullName(player)}</option>)}</select></label>{opponentHistory.length > 0 && <label>Opponent<select value={opponentFilter} onChange={(event) => setOpponentFilter(event.target.value)}><option value="all">All opponents</option>{opponentHistory.map((entry) => <option key={entry.key} value={entry.key}>{entry.name} ({entry.matchCount})</option>)}</select></label>}<label>Match<select value={singleMatch?.id ?? 'all'} onChange={(event) => event.target.value === 'all' ? navigate('/analytics') : navigate(`/analytics/${event.target.value}`)}><option value="all">All selected matches</option>{playerMatches.map((match) => <option key={match.id} value={match.id}>{teamAName(match, getPlayer)} vs {teamBName(match, getPlayer)}</option>)}</select></label><label>Date<select value={periodMatches[0]?.playedAt ?? 'all'} onChange={() => undefined}><option value="all">Selected period</option>{periodMatches.slice(0, 1).map((match) => <option key={match.id} value={match.playedAt}>{new Date(match.playedAt).toLocaleDateString()}</option>)}</select></label><PageHelp /></div></header>
     <div className="analytics-period-tabs" role="tablist">{(['5', '10', 'all'] as const).map((value) => <button key={value} className={period === value ? 'active' : ''} onClick={() => setPeriod(value)}>{value === 'all' ? 'All matches' : `Last ${value}`}</button>)}</div>
     <section className="analytics-recent-form" aria-label="Last five match results">
       <div>
-        <strong>Last 5 matches</strong>
+        <strong>{selectedOpponentName ? `Last 5 vs ${selectedOpponentName}` : 'Last 5 matches'}</strong>
         <span>{recentResults.length ? `${recentWinRate}% win rate` : 'No completed matches'}</span>
       </div>
       <div className="analytics-match-balls">
@@ -142,7 +164,7 @@ export default function AnalyticsPage() {
       </div>
     </section>
     {periodMatches.length === 0 ? <div className="analytics-empty"><h2>No match data yet</h2><p>Add or complete a match to unlock the player’s performance dashboard.</p></div> : <>
-      <section className="analytics-stat-grid">{[["Aces", stats.aces, '🎾', 'Free points'], ['1st Serve %', `${stats.firstServePercentage}%`, '↗', 'Serve control'], ['Faults', faults, '×', 'Serve pressure'], ['Double Faults', stats.doubleFaults, '!', 'Second serve'], ['Rally Won', rallyWon, '↔', 'Winning exchanges'], ['Rally Lost', rallyLost, '↕', 'Recovery target'], ['Total Points', stats.totalPoints, '•', 'Tracked points']].map(([label, value, icon, detail]) => <div className="analytics-stat-card" key={String(label)}><span className="analytics-stat-icon">{icon}</span><span className="analytics-stat-label">{label}</span><strong>{value}</strong><small>{detail}</small></div>)}</section>
+      <section className="analytics-stat-grid">{[["Aces", stats.aces, <img src="/ace.png" alt="" />, 'Free points'], ['1st Serve %', `${stats.firstServePercentage}%`, <img src="/serving.png" alt="" />, 'Serve control'], ['Faults', faults, '×', 'Serve pressure'], ['Double Faults', stats.doubleFaults, '!', 'Second serve'], ['Rally Won', rallyWon, '↔', 'Winning exchanges'], ['Rally Lost', rallyLost, '↕', 'Recovery target'], ['Total Points', stats.totalPoints, <img src="/points.png" alt="" />, 'Tracked points']].map(([label, value, icon, detail]) => <div className="analytics-stat-card" key={String(label)}><span className="analytics-stat-icon">{icon}</span><span className="analytics-stat-label">{label}</span><strong>{value}</strong><small>{detail}</small></div>)}</section>
       <section className="analytics-section-grid analytics-section-grid-wide"><article className="analytics-panel"><ChartTitle title="Performance Over Time" detail="Winners, errors and net points won across the match" /><PerformanceLineChart points={performanceSeries} /></article><article className="analytics-panel"><ChartTitle title="Rally Length Distribution" detail="Percentage of rallies by length" /><HorizontalBars items={rallyLengths} color="green" /></article></section>
       <section className="analytics-section-grid"><article className="analytics-panel"><ChartTitle title="Points Won by Shot Type" /><HorizontalBars items={shotTypes} /></article><article className="analytics-panel"><ChartTitle title="Shot Outcome Breakdown" /><OutcomeDonut values={outcomeValues} /></article></section>
       <section className="analytics-section-grid analytics-section-grid-wide"><article className="analytics-panel performance-radar-panel"><PerformanceRadar metrics={radarMetrics} detail="Serving, returning, rally tolerance, consistency, aggression and net play" /></article><article className="analytics-panel"><ChartTitle title="Shot Direction Heat Map" detail="Frequency and effectiveness by court zone" /><div className="court-grid"><ShotHeatMap side="Forehand" /><ShotHeatMap side="Backhand" /></div></article></section>

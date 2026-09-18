@@ -140,54 +140,6 @@
   font-weight: 600;
 }
 
-/* --- Form Guide card --- */
-.player-form-card {
-  display: flex;
-  flex-direction: column;
-}
-
-.player-form-label {
-  margin: 4px 0 0;
-  font-size: 24px;
-  font-weight: 800;
-  line-height: 1.2;
-}
-
-.player-form-label[data-tone='hot'] {
-  color: var(--color-success);
-}
-
-.player-form-label[data-tone='good'] {
-  color: #3f9c1f;
-}
-
-.player-form-label[data-tone='mixed'] {
-  color: var(--color-accent);
-}
-
-.player-form-label[data-tone='cold'] {
-  color: var(--color-danger);
-}
-
-.player-form-label[data-tone='unknown'] {
-  color: var(--color-text-muted);
-}
-
-.player-form-desc {
-  margin: 8px 0 18px;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--color-text-muted);
-}
-
-.player-form-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: auto;
-}
-
 .player-attr-gender {
   display: inline-flex;
   align-items: center;
@@ -268,6 +220,94 @@
   color: var(--color-accent);
   font-size: 14px;
   font-weight: 700;
+}
+
+.match-ball-matches-played {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* --- Performance Evolution card --- */
+.performance-evolution-card {
+  min-width: 0;
+}
+
+.performance-evolution-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 16px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--color-bg-alt);
+}
+
+.performance-evolution-tabs button {
+  border: 0;
+  border-radius: 9px;
+  padding: 6px 12px;
+  color: var(--color-text-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.performance-evolution-tabs button.active {
+  color: var(--color-accent);
+  background: var(--color-surface);
+  box-shadow: 0 3px 10px rgba(46, 35, 87, 0.08);
+}
+
+.performance-evolution-chart-wrap {
+  min-width: 0;
+}
+
+.performance-evolution-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.performance-evolution-line {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.performance-evolution-axis-label {
+  fill: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.performance-evolution-labels {
+  display: flex;
+  margin-top: 4px;
+}
+
+.performance-evolution-labels span {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.opponent-filter-select {
+  min-width: 150px;
+  max-width: 100%;
+  padding: 8px 30px 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-alt);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 /* Age/Height/Handedness/Sex grid on the profile card */
@@ -425,8 +465,7 @@
   margin-bottom: 18px;
 }
 
-.page:has(.player-hero) .player-profile-card,
-.page:has(.player-hero) .player-form-card {
+.page:has(.player-hero) .player-profile-card {
   padding: 22px;
 }
 
@@ -448,17 +487,35 @@
 .page:has(.player-hero) .player-form-desc,
 .page:has(.player-hero) .player-attrs dt,
 .page:has(.player-hero) .profile-details dt,
-.page:has(.player-hero) .game-meta {
+.page:has(.player-hero) .game-meta,
+.page:has(.player-hero) .chart-title-detail,
+.page:has(.player-hero) .match-ball-matches-played,
+.page:has(.player-hero) .performance-evolution-tabs button,
+.page:has(.player-hero) .performance-evolution-labels span {
   color: var(--player-muted);
 }
 
-.page:has(.player-hero) .player-form-label[data-tone='hot'],
-.page:has(.player-hero) .player-form-label[data-tone='good'] {
-  color: #4e9c62;
+.page:has(.player-hero) .performance-evolution-axis-label {
+  fill: var(--player-muted);
 }
 
-.page:has(.player-hero) .player-form-label[data-tone='mixed'] {
+.page:has(.player-hero) .performance-evolution-tabs {
+  background: var(--player-lilac-soft);
+}
+
+.page:has(.player-hero) .performance-evolution-tabs button.active {
   color: var(--player-lilac);
+  background: #fff;
+}
+
+.page:has(.player-hero) .performance-evolution-line {
+  stroke: var(--player-lilac);
+}
+
+.page:has(.player-hero) .opponent-filter-select {
+  border-color: #e9e4f2;
+  background: #fbfaff;
+  color: var(--player-ink);
 }
 
 .page:has(.player-hero) .player-attr-gender {
@@ -467,12 +524,17 @@
 
 .page:has(.player-hero) .dashboard-stat-grid {
   grid-template-columns: minmax(0, 1fr);
-  margin-bottom: 18px;
+  margin-bottom: 0;
+  height: 100%;
 }
 
-.page:has(.player-hero) .stat-tile {
+.page:has(.player-hero) .dashboard-stat-grid .stat-tile {
   min-height: 142px;
+  height: 100%;
   padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .page:has(.player-hero) .stat-tile-icon {

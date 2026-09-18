@@ -312,6 +312,14 @@
   line-height: 1;
 }
 
+.radar-label-symbol img {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  vertical-align: -2px;
+}
+
 .radar-label-value {
   font-size: 12px;
   font-weight: 700;
@@ -591,6 +599,13 @@
   color: var(--lilac);
   font-size: 20px;
   font-weight: 900;
+}
+
+.analytics-stat-icon img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
 }
 
 .analytics-stat-label,

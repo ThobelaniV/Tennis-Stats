@@ -3,17 +3,18 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { Card } from '../../Components/dashboard/Card'
 import { StatTile } from '../../Components/dashboard/StatTile'
 import { EditableNote } from '../../Components/common/EditableNote'
-import { FormResultChip } from '../../Components/common/FormResultChip'
 import { GenderIcon } from '../../Components/common/GenderIcon'
 import PerformanceRadar from '../../Components/analytics/PerformanceRadar'
+import PerformanceEvolution from '../../Components/analytics/PerformanceEvolution'
 import PageHelp from '../../routes/PageHelp'
 import { useData } from '../../context/DataContext'
 import { computePlayerStats } from '../../utils/playerStats'
 import { computePlayerForm } from '../../utils/playerForm'
-import { computePointStats } from '../../utils/pointStats'
+import { computePerformanceProfile, computePointStats } from '../../utils/pointStats'
 import { initials } from '../../utils/initials'
 import { fullName } from '../../utils/playerName'
-import { teamAName, teamBName } from '../../utils/matchDisplay'
+import { playerBName, teamAName, teamBName } from '../../utils/matchDisplay'
+import { opponentHistoryForPlayer, opponentKey } from '../../utils/opponentHistory'
 import { formatMatchScore } from '../../utils/tennisScoring'
 import { adaptBackendMatch, adaptBackendPlayer } from '../../utils/backendMatch'
 import { fileToResizedDataUrl } from '../../utils/imageResize'
@@ -71,6 +72,13 @@ export function PlayerAnalyticsPage() {
   useEffect(() => {
     setPhotoBroken(false)
   }, [player?.photo])
+
+  // Which opponent's games "Recent games" is narrowed to -- resets when the
+  // coach navigates to a different player's page.
+  const [opponentFilter, setOpponentFilter] = useState('all')
+  useEffect(() => {
+    setOpponentFilter('all')
+  }, [playerId])
 
   useEffect(() => {
     if (!player) return
@@ -308,8 +316,6 @@ export function PlayerAnalyticsPage() {
   // Reuse the same win/loss computation the Dashboard leaderboard uses, then pick
   // out this one player's row.
   const stats = computePlayerStats(players, matches).find((s) => s.player.id === player.id)
-  const wins = stats?.wins ?? 0
-  const losses = stats?.losses ?? 0
   const completedMatches = stats?.completedMatches ?? 0
   const winRate = stats?.winRate ?? 0
 
@@ -323,6 +329,27 @@ export function PlayerAnalyticsPage() {
     .filter((m) => m.playerAId === player.id || m.playerBId === player.id)
     .slice()
     .sort((a, b) => (a.playedAt < b.playedAt ? 1 : -1))
+
+  // Every opponent this player has faced, most recently played first, for
+  // the "Recent games" filter below -- same history Create Match offers
+  // when starting a new match against one of them.
+  const opponentHistory = opponentHistoryForPlayer(player.id, matches, getPlayer)
+  const visibleMatches =
+    opponentFilter === 'all'
+      ? playerMatches
+      : playerMatches.filter((m) => {
+          const identity =
+            m.playerAId === player.id ? playerBName(m, getPlayer) : fullName(getPlayer(m.playerAId))
+          return opponentKey(identity) === opponentFilter
+        })
+
+  // Performance Journey: one figure per match, oldest -> newest, feeding the
+  // Performance Evolution chart. playerMatches is newest-first, so reverse it.
+  const evolutionPoints = playerMatches
+    .filter((m) => (m.pointLog?.length ?? 0) > 0)
+    .slice()
+    .reverse()
+    .map((m) => computePerformanceProfile(m.pointLog ?? []))
 
   // Aces/double-faults are recorded live (see LiveMatchPage) and saved onto each
   // match as match.stats; games-played comes from summing every set's game count.
@@ -345,7 +372,7 @@ export function PlayerAnalyticsPage() {
   const gamesWonPercentage = onCourtTotals.games > 0 ? Math.round((gamesWon / onCourtTotals.games) * 100) : 0
 
   const radarMetrics = [
-    { label: '1st Serve %', symbol: '🎾', value: pointStats.firstServePercentage },
+    { label: '1st Serve %', symbol: <img src="/serving.png" alt="" />, value: pointStats.firstServePercentage },
     { label: '1st Serve Won %', symbol: '🎯', value: pointStats.firstServePointsWonPercentage },
     { label: '2nd Serve Won %', symbol: '↪', value: pointStats.secondServePointsWonPercentage },
     { label: 'Rally Win %', symbol: '↔', value: pointStats.rallyWinPercentage },
@@ -508,65 +535,50 @@ export function PlayerAnalyticsPage() {
           )}
         </Card>
 
-        <Card className="player-form-card">
-          <h3 className="heading-icon">
-            <PulseIcon size={18} />
-            Form Guide
-          </h3>
-
-          <p className="player-form-label" data-tone={form.tone}>
-            {form.label}
-          </p>
-          <p className="player-form-desc">{form.description}</p>
-
-          {form.results.length > 0 ? (
-            <div className="player-form-strip" aria-label="Recent results, oldest to most recent">
-              {form.results.map((won, i) => (
-                <FormResultChip key={i} result={won ? "W" : "L"} size={32} />
-              ))}
-            </div>
-          ) : (
-            <p className="empty-state">No completed matches in the record yet.</p>
-          )}
-        </Card>
-      </div>
-
-      <div className="dashboard-stat-grid">
-        <StatTile
-          label="Matches played"
-          value={
-            <div className="match-ball-summary">
-              <div
-                className="match-ball-count"
-                aria-label={`${wins} wins and ${losses} losses`}
-                title={`${wins} wins and ${losses} losses`}
-              >
-                {Array.from({ length: wins }, (_, index) => (
-                  <span
-                    key={`win-${index}`}
-                    className="match-ball match-ball-win"
-                    aria-hidden="true"
-                  />
-                ))}
-                {Array.from({ length: losses }, (_, index) => (
-                  <span
-                    key={`loss-${index}`}
-                    className="match-ball match-ball-loss"
-                    aria-hidden="true"
-                  />
-                ))}
-                {completedMatches === 0 && (
-                  <span className="match-ball-empty">—</span>
-                )}
+        <div className="dashboard-stat-grid">
+          <StatTile
+            label="Matches"
+            value={
+              <div className="match-ball-summary">
+                <div
+                  className="match-ball-count"
+                  aria-label={
+                    form.results.length === 0
+                      ? 'No completed matches yet'
+                      : `${form.results.filter(Boolean).length} wins in the last ${form.results.length} matches`
+                  }
+                  title={
+                    form.results.length === 0
+                      ? 'No completed matches yet'
+                      : `${form.results.filter(Boolean).length} wins in the last ${form.results.length} matches`
+                  }
+                >
+                  {form.results.length === 0 ? (
+                    <span className="match-ball-empty">—</span>
+                  ) : (
+                    form.results.map((won, index) => (
+                      <span
+                        key={index}
+                        className={`match-ball ${won ? 'match-ball-win' : 'match-ball-loss'}`}
+                        aria-hidden="true"
+                      />
+                    ))
+                  )}
+                </div>
+                <span className="match-ball-win-rate">
+                  Win rate: {completedMatches === 0 ? '—' : `${Math.round(winRate * 100)}%`}
+                </span>
+                <span className="match-ball-matches-played">
+                  Matches played: {playerMatches.length}
+                </span>
               </div>
-              <span className="match-ball-win-rate">
-                Win rate: {completedMatches === 0 ? '—' : `${Math.round(winRate * 100)}%`}
-              </span>
-            </div>
-          }
-          icon={PulseIcon}
-        />
+            }
+            icon={PulseIcon}
+          />
+        </div>
       </div>
+
+      <PerformanceEvolution points={evolutionPoints} />
 
       {/* Performance shape and recent games sit side by side */}
       <div className="player-analytics-row">
@@ -575,15 +587,36 @@ export function PlayerAnalyticsPage() {
 
       {/* Recent games: opponent, result, score, plus when/where it was played */}
       <Card>
-        <h3 className="heading-icon">
-          <MedalIcon size={18} />
-          Recent games
-        </h3>
+        <div className="help-head">
+          <h3 className="heading-icon">
+            <MedalIcon size={18} />
+            Recent games
+          </h3>
+
+          {opponentHistory.length > 0 && (
+            <select
+              className="opponent-filter-select"
+              value={opponentFilter}
+              onChange={(e) => setOpponentFilter(e.target.value)}
+              aria-label="Filter recent games by opponent"
+            >
+              <option value="all">All opponents</option>
+              {opponentHistory.map((entry) => (
+                <option key={entry.key} value={entry.key}>
+                  {entry.name} ({entry.matchCount})
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+
         {playerMatches.length === 0 ? (
           <p className="empty-state">No matches recorded yet for this player.</p>
+        ) : visibleMatches.length === 0 ? (
+          <p className="empty-state">No matches recorded against this opponent yet.</p>
         ) : (
           <ul className="recent-games-list">
-            {playerMatches.map((m) => {
+            {visibleMatches.map((m) => {
               const isPlayerA = m.playerAId === player.id
               // teamAName/teamBName fold in each side's doubles partner (e.g.
               // "Novak Djokovic / Daniil Medvedev") when the match is Doubles.

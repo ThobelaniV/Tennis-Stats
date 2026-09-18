@@ -16,6 +16,10 @@ import {
     getOpponentSticker
 } from "../../utils/opponentSticker";
 
+import {
+    CalendarIcon
+} from "../../Components/dashboard/icons";
+
 import PageHelp from "../../routes/PageHelp";
 
 import "./MatchPage.css";
@@ -61,6 +65,8 @@ function MatchesPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [startingId, setStartingId] = useState<number | null>(null);
+    const [calendarView, setCalendarView] = useState(false);
+    const [calendarMonth, setCalendarMonth] = useState(() => new Date());
 
 
     useEffect(() => {
@@ -244,6 +250,38 @@ function MatchesPage() {
 
     const filteredMatches = getFilteredMatches();
 
+    const calendarDays = useMemo(() => {
+        const year = calendarMonth.getFullYear();
+        const month = calendarMonth.getMonth();
+        const firstDay = new Date(year, month, 1);
+        const start = new Date(year, month, 1 - firstDay.getDay());
+
+        return Array.from({ length: 42 }, (_, index) => {
+            const date = new Date(start);
+            date.setDate(start.getDate() + index);
+            return date;
+        });
+    }, [calendarMonth]);
+
+    const calendarMatchesByDate = useMemo(() => {
+        const grouped = new Map<string, Match[]>();
+
+        filteredMatches.forEach(match => {
+            if (!match.match_date) return;
+            const existing = grouped.get(match.match_date) ?? [];
+            existing.push(match);
+            grouped.set(match.match_date, existing);
+        });
+
+        return grouped;
+    }, [filteredMatches]);
+
+    const dateKey = (date: Date) => {
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${date.getFullYear()}-${month}-${day}`;
+    };
+
     // Once a match is live, every other "Start" button is disabled.
     const hasLiveMatch = matches.some(
         match => match.status === "LIVE"
@@ -326,12 +364,47 @@ function MatchesPage() {
 
                 </div>
 
+                <div className="match-view-toggle" aria-label="Match view">
+                    <button
+                        type="button"
+                        className={!calendarView ? "view-toggle active" : "view-toggle"}
+                        onClick={() => setCalendarView(false)}
+                    >
+                        List
+                    </button>
+                    <button
+                        type="button"
+                        className={calendarView ? "view-toggle active" : "view-toggle"}
+                        onClick={() => setCalendarView(true)}
+                        title="View matches in a calendar"
+                    >
+                        <CalendarIcon size={16} />
+                        Calendar
+                    </button>
+                </div>
+
             </div>
 
 
-            <h2 className="section-title">
-                Recent Match List
-            </h2>
+            <div className="matches-section-heading">
+                <h2 className="section-title">
+                    {calendarView ? "Match Calendar" : "Recent Match List"}
+                </h2>
+
+                {calendarView && (
+                    <div className="calendar-navigation">
+                        <button type="button" onClick={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() - 1, 1))} aria-label="Previous month">
+                            ‹
+                        </button>
+                        <strong>
+                            {calendarMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" })}
+                        </strong>
+                        <button type="button" onClick={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() + 1, 1))} aria-label="Next month">
+                            ›
+                        </button>
+                    </div>
+                )}
+            </div>
 
 
             {error && (
@@ -352,9 +425,10 @@ function MatchesPage() {
             )}
 
 
-            <div className="matches-grid">
+            {!calendarView && (
+                <div className="matches-grid">
 
-                {filteredMatches.map(match => (
+                    {filteredMatches.map(match => (
 
                     <MatchCard
                         key={match.id}
@@ -385,9 +459,57 @@ function MatchesPage() {
                         }
                     />
 
-                ))}
+                    ))}
 
-            </div>
+                </div>
+            )}
+
+            {calendarView && (
+                <div className="match-calendar" aria-label="Match calendar">
+                    <div className="calendar-weekdays">
+                        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+                            <span key={day}>{day}</span>
+                        ))}
+                    </div>
+
+                    <div className="calendar-grid">
+                        {calendarDays.map(day => {
+                            const matchesOnDay = calendarMatchesByDate.get(dateKey(day)) ?? [];
+                            const isCurrentMonth = day.getMonth() === calendarMonth.getMonth();
+
+                            return (
+                                <div key={dateKey(day)} className={`calendar-day${isCurrentMonth ? "" : " outside-month"}`}>
+                                    <span className="calendar-day-number">{day.getDate()}</span>
+                                    <div className="calendar-day-matches">
+                                        {matchesOnDay.map(match => (
+                                            <button
+                                                key={match.id}
+                                                type="button"
+                                                className={`calendar-match ${
+                                                    match.status === "SCHEDULED"
+                                                        ? "calendar-match-upcoming"
+                                                        : match.status === "CANCELLED"
+                                                            ? "calendar-match-cancelled"
+                                                            : match.status === "COMPLETED"
+                                                                ? `calendar-match-${outcomeById.get(String(match.id)) ?? "completed"}`
+                                                                : "calendar-match-live"
+                                                }`}
+                                                onClick={() => match.status === "LIVE" ? openLiveMatch(match.id) : match.status === "COMPLETED" ? viewMatchAnalytics(match.id) : undefined}
+                                                disabled={match.status === "SCHEDULED" || match.status === "CANCELLED"}
+                                                title={`${getPlayerName(match.player_id)} vs ${match.opponent_name}`}
+                                            >
+                                                <span className="calendar-match-ball" aria-hidden="true" />
+                                                <strong>{getPlayerName(match.player_id)}</strong>
+                                                <span>{match.start_time?.slice(0, 5) ?? "Time TBD"}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
 
 
             {filteredMatches.length === 0 && !error && (

@@ -2375,7 +2375,8 @@ const LiveMatchPage = () => {
 
           <div className="stat-row">
 
-            <span>
+            <span className="stat-row-label">
+              <img className="stat-row-icon" src="/points.png" alt="" />
               Points played
             </span>
 
@@ -2391,7 +2392,8 @@ const LiveMatchPage = () => {
 
           <div className="stat-row">
 
-            <span>
+            <span className="stat-row-label">
+              <img className="stat-row-icon" src="/serving.png" alt="" />
               First serve %
             </span>
 
@@ -2439,7 +2441,8 @@ const LiveMatchPage = () => {
 
           <div className="stat-row">
 
-            <span>
+            <span className="stat-row-label">
+              <img className="stat-row-icon" src="/ace.png" alt="" />
               Aces
             </span>
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../context/AuthContext";
@@ -19,6 +19,8 @@ import {
 } from "../../utils/opponentSticker";
 
 import { adaptBackendMatch } from "../../utils/backendMatch";
+
+import { opponentHistoryForPlayer, opponentKey } from "../../utils/opponentHistory";
 
 import PageHelp from "../../routes/PageHelp";
 
@@ -71,7 +73,7 @@ function CreateMatchPage() {
 
     const navigate = useNavigate();
     const { user } = useAuth();
-    const { upsertMatch } = useData();
+    const { matches, getPlayer, upsertMatch } = useData();
 
     const [players, setPlayers] = useState<Player[]>([]);
 
@@ -125,6 +127,22 @@ function CreateMatchPage() {
     const selectedPlayer = players.find(
         player =>
             player.id === Number(formData.playerId)
+    );
+
+
+    // Opponents this player has faced before, most recently played first --
+    // lets the coach reuse an existing opponent (so future matches against
+    // them keep grouping together) instead of retyping the name every time.
+    const opponentHistory = useMemo(
+        () =>
+            selectedPlayer
+                ? opponentHistoryForPlayer(
+                      String(selectedPlayer.id),
+                      matches,
+                      getPlayer
+                  )
+                : [],
+        [selectedPlayer, matches, getPlayer]
     );
 
 
@@ -438,6 +456,45 @@ function CreateMatchPage() {
                             )}
 
 
+                            {opponentHistory.length > 0 && (
+
+                                <div className="form-field full-width opponent-history-field">
+
+                                    <label>
+                                        Previous opponents
+                                    </label>
+
+                                    <div className="opponent-history-list">
+                                        {opponentHistory.map(entry => (
+                                            <button
+                                                key={entry.key}
+                                                type="button"
+                                                className={
+                                                    opponentKey(formData.opponentName) === entry.key
+                                                        ? "opponent-history-chip selected"
+                                                        : "opponent-history-chip"
+                                                }
+                                                onClick={() =>
+                                                    handleChange(
+                                                        "opponentName",
+                                                        entry.name
+                                                    )
+                                                }
+                                            >
+                                                {entry.name}
+                                                <span className="opponent-history-count">
+                                                    {entry.matchCount}{" "}
+                                                    {entry.matchCount === 1 ? "match" : "matches"}
+                                                </span>
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                </div>
+
+                            )}
+
+
                             <div className="form-field">
 
                                 <label>
@@ -450,7 +507,7 @@ function CreateMatchPage() {
 
                                 <input
                                     type="text"
-                                    placeholder="Opponent name"
+                                    placeholder="Opponent name, or pick one above"
                                     value={formData.opponentName}
                                     onChange={event =>
                                         handleChange(
