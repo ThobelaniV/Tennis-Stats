@@ -322,7 +322,7 @@ function CreateMatchPage() {
                     <div className="form-card">
 
                         <h2>
-                            Players
+                            👥 Players
                         </h2>
 
 
@@ -331,7 +331,7 @@ function CreateMatchPage() {
                             <div className="form-field full-width">
 
                                 <label>
-                                    Match Format
+                                    👥 Match Format
                                 </label>
 
                                 <div className="option-group">
@@ -369,7 +369,7 @@ function CreateMatchPage() {
                             <div className="form-field">
 
                                 <label>
-                                    Select Player
+                                    👤 Select Player
                                 </label>
 
                                 <select
@@ -406,7 +406,7 @@ function CreateMatchPage() {
                             <div className="form-field opponent-sticker-field">
 
                                 <label>
-                                    Opponent picture
+                                    🆚 Opponent picture
                                 </label>
 
                                 <div
@@ -436,7 +436,7 @@ function CreateMatchPage() {
                                 <div className="form-field">
 
                                     <label>
-                                        Partner Name
+                                        👥 Partner Name
                                     </label>
 
                                     <input
@@ -461,7 +461,7 @@ function CreateMatchPage() {
                                 <div className="form-field full-width opponent-history-field">
 
                                     <label>
-                                        Previous opponents
+                                        🆚 Previous opponents
                                     </label>
 
                                     <div className="opponent-history-list">
@@ -500,8 +500,8 @@ function CreateMatchPage() {
                                 <label>
                                     {
                                         formData.format === "Doubles"
-                                            ? "Opponent 1 Name"
-                                            : "Enter Opponent Name"
+                                            ? "🆚 Opponent 1 Name"
+                                            : "🆚 Enter Opponent Name"
                                     }
                                 </label>
 
@@ -525,7 +525,7 @@ function CreateMatchPage() {
                                 <div className="form-field">
 
                                     <label>
-                                        Opponent 2 Name
+                                        👥 Opponent 2 Name
                                     </label>
 
                                     <input
@@ -554,7 +554,7 @@ function CreateMatchPage() {
                     <div className="form-card">
 
                         <h2>
-                            Match Details
+                            🎾 Match Details
                         </h2>
 
 
@@ -563,7 +563,7 @@ function CreateMatchPage() {
                             <div className="form-field">
 
                                 <label>
-                                    Date of Match
+                                    📅 Date of Match
                                 </label>
 
                                 <input
@@ -584,7 +584,7 @@ function CreateMatchPage() {
                             <div className="form-field">
 
                                 <label>
-                                    Start Time
+                                    🕐 Start Time
                                 </label>
 
                                 <input
@@ -604,7 +604,7 @@ function CreateMatchPage() {
                             <div className="form-field">
 
                                 <label>
-                                    Location
+                                    📍 Location
                                 </label>
 
                                 <input
@@ -625,7 +625,7 @@ function CreateMatchPage() {
                             <div className="form-field full-width">
 
                                 <label>
-                                    Court Surface
+                                    🎾 Court Surface
                                 </label>
 
                                 <div className="option-group">
@@ -664,7 +664,7 @@ function CreateMatchPage() {
                             <div className="form-field full-width">
 
                                 <label>
-                                    Game Format
+                                    🏷️ Game Format
                                 </label>
 
                                 <div className="option-group">
@@ -718,7 +718,7 @@ function CreateMatchPage() {
                 <aside className="summary-card">
 
                     <h2>
-                        Match Setup Summary
+                        🏆 Match Setup Summary
                     </h2>
 
                     <div className="summary-divider" />
@@ -773,42 +773,42 @@ function CreateMatchPage() {
                     <div className="summary-details">
 
                         <div>
-                            <span>Surface:</span>
+                            <span>🎾 Surface:</span>
                             <strong>
                                 {formData.surface}
                             </strong>
                         </div>
 
                         <div>
-                            <span>Location:</span>
+                            <span>📍 Location:</span>
                             <strong>
                                 {formData.location || "—"}
                             </strong>
                         </div>
 
                         <div>
-                            <span>Format:</span>
+                            <span>👥 Format:</span>
                             <strong>
                                 {formData.format}
                             </strong>
                         </div>
 
                         <div>
-                            <span>Game Format:</span>
+                            <span>🏷️ Game Format:</span>
                             <strong>
                                 {formData.gameFormat}
                             </strong>
                         </div>
 
                         <div>
-                            <span>Date:</span>
+                            <span>📅 Date:</span>
                             <strong>
                                 {formData.date || "—"}
                             </strong>
                         </div>
 
                         <div>
-                            <span>Start Time:</span>
+                            <span>🕐 Start Time:</span>
                             <strong>
                                 {formData.startTime || "—"}
                             </strong>
@@ -824,7 +824,7 @@ function CreateMatchPage() {
                             className="cancel-button"
                             onClick={cancelMatch}
                         >
-                            Cancel
+                                ❌ Cancel
                         </button>
 
 
@@ -837,7 +837,7 @@ function CreateMatchPage() {
                             {
                                 creating
                                     ? "Creating..."
-                                    : "Create Match"
+                                    : "➕ Create Match"
                             }
                         </button>
 

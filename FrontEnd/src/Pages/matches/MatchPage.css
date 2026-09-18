@@ -757,6 +757,23 @@
     background: #faf9fb;
 }
 
+.calendar-day.today {
+    background: #f4ecfb;
+    box-shadow: inset 0 0 0 2px #a06ac4;
+}
+
+.calendar-day.today .calendar-day-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 26px;
+    margin: -2px 0 5px -2px;
+    border-radius: 50%;
+    color: #fff;
+    background: #a06ac4;
+}
+
 .calendar-day-number {
     display: block;
     margin-bottom: 7px;

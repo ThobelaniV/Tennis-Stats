@@ -328,4 +328,8 @@ export interface AuthUser {
   role: string
 
   avatar?: string
+
+  phone?: string
+
+  quickNotes?: string
 }
