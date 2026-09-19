@@ -21,7 +21,7 @@
     --login-muted: #aab8c1;
 
     width: 100%;
-    min-height: 100dvh;
+    height: 100dvh;
 
     display: grid;
 
@@ -48,40 +48,23 @@
 .login-hero {
     position: relative;
 
-    min-height: 100dvh;
+    height: 100%;
 
     overflow: hidden;
 
     background:
-        radial-gradient(
-            circle at 76% 72%,
-            rgba(172, 255, 40, 0.35),
-            transparent 12%
-        ),
-        radial-gradient(
-            circle at 74% 70%,
-            #a9ff31 0,
-            #8ce41d 7%,
-            transparent 7.5%
-        ),
         linear-gradient(
             145deg,
-            rgba(7, 21, 29, 0.3),
-            rgba(7, 18, 25, 0.82)
+            rgba(7, 21, 29, 0.45),
+            rgba(7, 18, 25, 0.88)
         ),
-        linear-gradient(
-            125deg,
-            #102630 0%,
-            #182c30 46%,
-            #34432f 75%,
-            #111d20 100%
-        );
+        url('/tennis-login.jpg') center/cover no-repeat;
 }
 
 
 /*
-   This adds the tennis-court style texture
-   without requiring another image file.
+   This adds a subtle grid texture on top of the
+   background photo.
 */
 
 .login-hero::before {
@@ -140,14 +123,14 @@
         calc(100% - 90px)
     );
 
-    min-height: 100dvh;
+    height: 100%;
 
     margin: 0 auto;
 
     padding:
-        58px
+        34px
         0
-        54px;
+        100px;
 
     display: flex;
 
@@ -179,47 +162,16 @@
         0
         53px;
 
-    overflow: hidden;
-
     border-radius: 50%;
 
     background:
-        var(--login-green);
+        url('/tennisball-cutout.png') center/contain no-repeat;
 
     box-shadow:
         0
         0
         30px
         rgba(168, 255, 50, 0.13);
-}
-
-
-.login-logo-ball::before,
-.login-logo-ball::after {
-    content: "";
-
-    position: absolute;
-
-    width: 40px;
-    height: 58px;
-
-    top: -3px;
-
-    border:
-        2px solid
-        rgba(10, 39, 24, 0.7);
-
-    border-radius: 50%;
-}
-
-
-.login-logo-ball::before {
-    left: -27px;
-}
-
-
-.login-logo-ball::after {
-    right: -27px;
 }
 
 
@@ -259,7 +211,7 @@
 ========================================== */
 
 .login-hero-message {
-    margin-top: 76px;
+    margin-top: 40px;
 }
 
 
@@ -488,7 +440,9 @@
 ========================================== */
 
 .login-panel {
-    min-height: 100dvh;
+    height: 100%;
+
+    overflow: hidden;
 
     display: flex;
 
