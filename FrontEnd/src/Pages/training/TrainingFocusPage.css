@@ -12,3 +12,10 @@
 .tf-description { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; flex: 1; margin: 20px 0 24px; }
 @media (max-width: 1150px) { .tf-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .tf-card-grid { grid-template-columns: 1fr; } }
+
+/* LIGHT MODE */
+:root[data-theme="light"] .tf-tabs { border-bottom-color: rgba(30, 60, 90, 0.12); }
+:root[data-theme="light"] .tf-tabs button[aria-pressed="true"] { background: rgba(26, 158, 87, 0.12); color: #0b3d24; border-color: rgba(26, 158, 87, 0.3); }
+:root[data-theme="light"] .tf-status { border-color: rgba(201, 138, 18, 0.35); background: rgba(201, 138, 18, 0.12); color: #8a6110; }
+:root[data-theme="light"] .tf-status-done { color: #0f7a44; background: rgba(26, 158, 87, 0.12); border-color: rgba(26, 158, 87, 0.35); }
+:root[data-theme="light"] .tf-card dt { color: #5c7186; }

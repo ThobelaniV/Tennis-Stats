@@ -1269,3 +1269,141 @@ body,
 
     background: #07131c;
 }
+
+
+/* ==========================================
+   LIGHT MODE
+   The left hero stays dark (photo-style
+   gradient + overlay is a deliberate design
+   choice, unrelated to app theming) -- only
+   the right-hand panel / card lightens.
+========================================== */
+
+:root[data-theme="light"] .signup-page {
+    --signup-bg: #f4f6fa;
+    --signup-panel: #ffffff;
+    --signup-card: #ffffff;
+    --signup-border: rgba(30, 60, 90, 0.14);
+    --signup-text: #16222e;
+    --signup-muted: #5c7186;
+}
+
+:root[data-theme="light"] .signup-panel {
+    background:
+        radial-gradient(
+            circle at 50% 48%,
+            rgba(26, 158, 87, 0.06),
+            transparent 48%
+        ),
+        #f4f6fa;
+}
+
+:root[data-theme="light"] .signup-login-top span {
+    color: #4c6070;
+}
+
+:root[data-theme="light"] .signup-login-top button {
+    color: #16222e;
+}
+
+:root[data-theme="light"] .signup-card {
+    border-color: rgba(30, 60, 90, 0.12);
+
+    background:
+        linear-gradient(
+            145deg,
+            #ffffff,
+            #f7f9fb
+        );
+
+    box-shadow:
+        0
+        25px
+        80px
+        rgba(20, 40, 60, 0.1);
+}
+
+:root[data-theme="light"] .signup-card-heading h2 {
+    color: #16222e;
+}
+
+:root[data-theme="light"] .signup-error {
+    border-color: rgba(216, 53, 74, 0.35);
+    background: rgba(216, 53, 74, 0.08);
+    color: #b3283c;
+}
+
+:root[data-theme="light"] .signup-error > span {
+    background: rgba(216, 53, 74, 0.16);
+}
+
+:root[data-theme="light"] .signup-input-group {
+    border-color: rgba(30, 60, 90, 0.18);
+    background: #ffffff;
+}
+
+:root[data-theme="light"] .signup-input-group:focus-within {
+    box-shadow:
+        0
+        0
+        0
+        3px
+        rgba(26, 158, 87, 0.1);
+}
+
+:root[data-theme="light"] .signup-input-icon svg {
+    stroke: #4c6070;
+}
+
+:root[data-theme="light"] .signup-input-content label {
+    color: #5c7186;
+}
+
+:root[data-theme="light"] .signup-input-content input {
+    color: #16222e;
+}
+
+:root[data-theme="light"] .signup-input-content input::placeholder {
+    color: #8a97a6;
+}
+
+:root[data-theme="light"] .signup-password-toggle {
+    color: #5c7186;
+}
+
+:root[data-theme="light"] .signup-password-toggle:hover {
+    background: rgba(30, 60, 90, 0.06);
+}
+
+:root[data-theme="light"] .password-requirements span {
+    color: #5c7186;
+}
+
+:root[data-theme="light"] .password-requirements span.valid {
+    color: #0f7a44;
+}
+
+:root[data-theme="light"] .signup-terms {
+    color: #4c6070;
+}
+
+:root[data-theme="light"] .signup-terms strong {
+    color: #0f7a44;
+}
+
+:root[data-theme="light"] .signup-bottom p {
+    color: #5c7186;
+}
+
+:root[data-theme="light"] .signup-bottom strong {
+    color: #4c6070;
+}
+
+:root[data-theme="light"] {
+    background: #f4f6fa;
+}
+
+:root[data-theme="light"] body,
+:root[data-theme="light"] #root {
+    background: #f4f6fa;
+}
