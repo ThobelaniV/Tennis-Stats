@@ -1862,3 +1862,453 @@ body,
 
     background: #06131d;
 }
+
+
+/* ==========================================
+   LIGHT MODE
+========================================== */
+
+:root[data-theme="light"] .matches-page {
+    --match-bg: #f4f6fa;
+    --match-panel: #ffffff;
+    --match-panel-2: #f7f9fb;
+    --match-border: rgba(30, 60, 90, 0.16);
+    --match-border-soft: rgba(30, 60, 90, 0.12);
+
+    --match-text: #16222e;
+    --match-muted: #5c7186;
+    --match-soft: #45586a;
+
+    --match-green: #1a9e57;
+    --match-green-soft: rgba(26, 158, 87, 0.12);
+
+    --match-blue: #2f7fd6;
+    --match-red: #d8354a;
+    --match-yellow: #c98a12;
+    --match-purple: #8a4fe0;
+
+    background:
+        radial-gradient(
+            circle at 68% -20%,
+            rgba(47, 127, 214, 0.08),
+            transparent 35%
+        ),
+        linear-gradient(
+            135deg,
+            #f8fafc 0%,
+            #f4f6fa 52%,
+            #eef1f6 100%
+        );
+
+    color: var(--match-text);
+}
+
+
+/* Header */
+
+:root[data-theme="light"] .matches-page .matches-header h1 {
+    color: #16222e;
+}
+
+
+/* Header search */
+
+:root[data-theme="light"] .matches-page .matches-header-search,
+:root[data-theme="light"] .matches-page .match-search-box {
+    background: #ffffff;
+}
+
+
+:root[data-theme="light"] .matches-page .matches-header-search input::placeholder,
+:root[data-theme="light"] .matches-page .match-search-box input::placeholder {
+    color: #8a9bab;
+}
+
+
+:root[data-theme="light"] .matches-page .matches-header-search:focus-within,
+:root[data-theme="light"] .matches-page .match-search-box:focus-within {
+    box-shadow: 0 0 0 3px rgba(26, 158, 87, 0.1);
+}
+
+
+/* KPI cards */
+
+:root[data-theme="light"] .matches-page .match-kpi-card {
+    background: linear-gradient(145deg, #ffffff, #f7f9fb);
+    box-shadow: 0 10px 30px rgba(20, 40, 60, 0.05);
+}
+
+
+:root[data-theme="light"] .matches-page .kpi-green {
+    background: rgba(26, 158, 87, 0.12);
+}
+
+
+:root[data-theme="light"] .matches-page .kpi-blue {
+    background: rgba(47, 127, 214, 0.12);
+}
+
+
+:root[data-theme="light"] .matches-page .kpi-yellow {
+    background: rgba(201, 138, 18, 0.14);
+}
+
+
+:root[data-theme="light"] .matches-page .kpi-purple {
+    background: rgba(138, 79, 224, 0.12);
+}
+
+
+:root[data-theme="light"] .matches-page .match-kpi-card strong {
+    color: #16222e;
+}
+
+
+/* Tabs */
+
+:root[data-theme="light"] .matches-page .match-tabs {
+    background: #f2f4f8;
+}
+
+
+:root[data-theme="light"] .matches-page .match-tabs button {
+    color: #5c7186;
+}
+
+
+:root[data-theme="light"] .matches-page .match-tabs button span {
+    background: rgba(30, 60, 90, 0.08);
+    color: #5c7186;
+}
+
+
+:root[data-theme="light"] .matches-page .match-tabs button.active {
+    color: #0b3d24;
+}
+
+
+/* Filter bar */
+
+:root[data-theme="light"] .matches-page .match-filter-bar select {
+    border-color: rgba(30, 60, 90, 0.16);
+    background: #ffffff;
+    color: #16222e;
+}
+
+
+:root[data-theme="light"] .matches-page .match-filter-bar select:focus {
+    box-shadow: 0 0 0 3px rgba(26, 158, 87, 0.1);
+}
+
+
+/* Main layout panels */
+
+:root[data-theme="light"] .matches-page .matches-table-panel,
+:root[data-theme="light"] .matches-page .matches-side-card {
+    background: linear-gradient(145deg, #ffffff, #f7f9fb);
+    box-shadow: 0 10px 30px rgba(20, 40, 60, 0.05);
+}
+
+
+:root[data-theme="light"] .matches-page .matches-panel-heading h2,
+:root[data-theme="light"] .matches-page .side-card-heading h2 {
+    color: #16222e;
+}
+
+
+/* Match table */
+
+:root[data-theme="light"] .matches-page .matches-table th {
+    background: rgba(30, 60, 90, 0.035);
+    color: #5c7186;
+}
+
+
+:root[data-theme="light"] .matches-page .matches-table td {
+    border-bottom-color: rgba(30, 60, 90, 0.08);
+    color: #16222e;
+}
+
+
+:root[data-theme="light"] .matches-page .matches-table tbody tr:hover {
+    background: rgba(20, 60, 40, 0.03);
+}
+
+
+/* Date cell */
+
+:root[data-theme="light"] .matches-page .match-date-cell strong {
+    color: #16222e;
+}
+
+
+:root[data-theme="light"] .matches-page .match-date-cell span {
+    color: #6d8092;
+}
+
+
+/* Player / opponent */
+
+:root[data-theme="light"] .matches-page .match-person-cell strong {
+    color: #16222e;
+}
+
+
+:root[data-theme="light"] .matches-page .match-person-avatar {
+    background: rgba(26, 158, 87, 0.14);
+}
+
+
+:root[data-theme="light"] .matches-page .match-opponent-avatar {
+    background: rgba(47, 127, 214, 0.14);
+}
+
+
+/* Score */
+
+:root[data-theme="light"] .matches-page .match-score-text {
+    color: #16222e;
+}
+
+
+/* Surface */
+
+:root[data-theme="light"] .matches-page .surface-badge {
+    background: rgba(47, 127, 214, 0.12);
+    color: #2f7fd6;
+}
+
+
+:root[data-theme="light"] .matches-page .surface-clay {
+    background: rgba(201, 108, 26, 0.14);
+    color: #c96c1a;
+}
+
+
+:root[data-theme="light"] .matches-page .surface-grass {
+    background: rgba(26, 158, 87, 0.12);
+    color: #1a9e57;
+}
+
+
+:root[data-theme="light"] .matches-page .surface-indoor,
+:root[data-theme="light"] .matches-page .surface-indoor-hard {
+    background: rgba(138, 79, 224, 0.12);
+    color: #8a4fe0;
+}
+
+
+:root[data-theme="light"] .matches-page .match-type-text {
+    color: #5c7186;
+}
+
+
+/* Status */
+
+:root[data-theme="light"] .matches-page .status-won {
+    background: rgba(26, 158, 87, 0.12);
+    color: #1a9e57;
+}
+
+
+:root[data-theme="light"] .matches-page .status-lost,
+:root[data-theme="light"] .matches-page .status-live {
+    background: rgba(216, 53, 74, 0.12);
+    color: #d8354a;
+}
+
+
+:root[data-theme="light"] .matches-page .status-live i {
+    box-shadow: 0 0 0 3px rgba(216, 53, 74, 0.14);
+}
+
+
+:root[data-theme="light"] .matches-page .status-scheduled {
+    background: rgba(47, 127, 214, 0.12);
+    color: #2f7fd6;
+}
+
+
+:root[data-theme="light"] .matches-page .status-completed {
+    background: rgba(30, 60, 90, 0.1);
+    color: #5c7186;
+}
+
+
+:root[data-theme="light"] .matches-page .status-completed i {
+    background: #5c7186;
+}
+
+
+/* Table actions */
+
+:root[data-theme="light"] .matches-page .table-more-button {
+    color: #6d8092;
+}
+
+
+:root[data-theme="light"] .matches-page .table-more-button:hover {
+    background: rgba(30, 60, 90, 0.08);
+    color: #16222e;
+}
+
+
+/* Empty table */
+
+:root[data-theme="light"] .matches-page .matches-empty > span {
+    color: #a9b8c4;
+}
+
+
+:root[data-theme="light"] .matches-page .matches-empty strong {
+    color: #16222e;
+}
+
+
+/* Calendar */
+
+:root[data-theme="light"] .matches-page .calendar-controls button {
+    background: #ffffff;
+    color: #5c7186;
+}
+
+
+:root[data-theme="light"] .matches-page .mini-calendar-weekdays span {
+    color: #6d8092;
+}
+
+
+:root[data-theme="light"] .matches-page .mini-calendar-day {
+    color: #33475a;
+}
+
+
+:root[data-theme="light"] .matches-page .mini-calendar-day:hover {
+    background: rgba(30, 60, 90, 0.06);
+}
+
+
+:root[data-theme="light"] .matches-page .mini-calendar-day.outside {
+    color: #aab8c2;
+}
+
+
+:root[data-theme="light"] .matches-page .mini-calendar-day.has-match:not(.selected) {
+    background: rgba(47, 127, 214, 0.12);
+    color: #1c3c57;
+}
+
+
+:root[data-theme="light"] .matches-page .selected-day-match {
+    background: #f4f6fa;
+}
+
+
+:root[data-theme="light"] .matches-page .selected-day-match strong {
+    color: #16222e;
+}
+
+
+/* Next match */
+
+:root[data-theme="light"] .matches-page .next-match-date {
+    background: #f4f6fa;
+}
+
+
+:root[data-theme="light"] .matches-page .next-match-date strong {
+    color: #16222e;
+}
+
+
+:root[data-theme="light"] .matches-page .next-match-versus > span {
+    color: #6d8092;
+}
+
+
+:root[data-theme="light"] .matches-page .next-match-versus strong {
+    color: #16222e;
+}
+
+
+:root[data-theme="light"] .matches-page .mini-avatar {
+    background: rgba(26, 158, 87, 0.14);
+}
+
+
+:root[data-theme="light"] .matches-page .mini-avatar.opponent {
+    background: rgba(47, 127, 214, 0.14);
+}
+
+
+:root[data-theme="light"] .matches-page .next-match-meta span {
+    background: rgba(30, 60, 90, 0.08);
+    color: #4c6070;
+}
+
+
+/* Activity */
+
+:root[data-theme="light"] .matches-page .activity-item {
+    border-bottom-color: rgba(30, 60, 90, 0.08);
+}
+
+
+:root[data-theme="light"] .matches-page .activity-item strong {
+    color: #16222e;
+}
+
+
+:root[data-theme="light"] .matches-page .activity-item small {
+    color: #6d8092;
+}
+
+
+:root[data-theme="light"] .matches-page .activity-dot {
+    background: #97a9b8;
+}
+
+
+/* Quote card */
+
+:root[data-theme="light"] .matches-page .match-quote-card {
+    border-color: rgba(26, 158, 87, 0.18);
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(26, 158, 87, 0.06),
+            #ffffff
+        );
+
+    color: #5c7186;
+}
+
+
+/* Loading / error */
+
+:root[data-theme="light"] .matches-page .matches-state-card,
+:root[data-theme="light"] .matches-page .matches-error {
+    background: #ffffff;
+}
+
+
+:root[data-theme="light"] .matches-page .matches-error {
+    border-color: rgba(216, 53, 74, 0.3);
+    background: rgba(216, 53, 74, 0.06);
+    color: var(--match-red);
+}
+
+
+/* Full application background (keeps the html/body/#root safety
+   layer in sync with the page canvas above) */
+
+:root[data-theme="light"] {
+    background: #f4f6fa;
+}
+
+
+:root[data-theme="light"] body,
+:root[data-theme="light"] #root {
+    background: #f4f6fa;
+}

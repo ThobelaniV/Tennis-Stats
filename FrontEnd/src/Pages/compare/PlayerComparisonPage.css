@@ -1650,3 +1650,251 @@ span:not(.compare-form-badge)::after {
 .compare-page {
     color-scheme: dark;
 }
+
+
+/* ==========================================
+   LIGHT MODE
+========================================== */
+
+:root[data-theme="light"] .compare-page {
+  --compare-a: #5a8f0e;
+  --compare-a-soft: rgba(90, 143, 14, 0.12);
+
+  --compare-b: #2f7fd6;
+  --compare-b-soft: rgba(47, 127, 214, 0.12);
+
+  --compare-bg: #f4f6fa;
+  --compare-card: #ffffff;
+  --compare-card-alt: #f7f9fb;
+  --compare-card-soft: #eef1f5;
+
+  --compare-border: rgba(30, 60, 90, 0.14);
+  --compare-border-light: rgba(30, 60, 90, 0.22);
+
+  --compare-text: #16222e;
+  --compare-muted: #5c7186;
+  --compare-muted-light: #6d8092;
+
+  --compare-green: #1a9e57;
+  --compare-red: #d8354a;
+  --compare-yellow: #c98a12;
+
+  color-scheme: light;
+  color: var(--compare-text);
+  background: var(--compare-bg);
+}
+
+:root[data-theme="light"] .compare-page .page-header h1 {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .compare-page .card {
+  background: linear-gradient(145deg, #ffffff, #f7f9fb);
+  box-shadow: 0 10px 30px rgba(20, 40, 60, 0.06);
+}
+
+:root[data-theme="light"] .compare-page .card h3 {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .compare-page .heading-icon {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .compare-picker-photo {
+  border-color: rgba(30, 60, 90, 0.16);
+  background: #eef1f5;
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .compare-picker-a .compare-picker-photo {
+  border-color: rgba(90, 143, 14, 0.3);
+  background: linear-gradient(145deg, rgba(90, 143, 14, 0.14), #eef4e6);
+}
+
+:root[data-theme="light"] .compare-picker-b .compare-picker-photo {
+  border-color: rgba(47, 127, 214, 0.3);
+  background: linear-gradient(145deg, rgba(47, 127, 214, 0.14), #eaf2fb);
+}
+
+:root[data-theme="light"] .compare-picker-a::before {
+  box-shadow: 0 0 18px rgba(90, 143, 14, 0.3);
+}
+
+:root[data-theme="light"] .compare-picker-b::before {
+  box-shadow: 0 0 18px rgba(47, 127, 214, 0.3);
+}
+
+:root[data-theme="light"] .compare-mode-toggle {
+  background: #eef1f5;
+}
+
+:root[data-theme="light"] .compare-mode-toggle button.active {
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .compare-picker-b .compare-mode-toggle button.active {
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .compare-picker-select {
+  background: #ffffff;
+  color: #16222e;
+}
+
+:root[data-theme="light"] .compare-picker-select option {
+  background: #ffffff;
+  color: #16222e;
+}
+
+:root[data-theme="light"] .compare-picker-meta > span:not(.compare-form-badge)::after {
+  color: #9aabb8;
+}
+
+:root[data-theme="light"] .compare-form-badge {
+  background: #eef1f5;
+}
+
+:root[data-theme="light"] .compare-form-badge-hot,
+:root[data-theme="light"] .compare-form-badge-good {
+  background: rgba(26, 158, 87, 0.12);
+}
+
+:root[data-theme="light"] .compare-form-badge-mixed {
+  background: rgba(201, 138, 18, 0.12);
+}
+
+:root[data-theme="light"] .compare-form-badge-cold {
+  background: rgba(216, 53, 74, 0.12);
+}
+
+:root[data-theme="light"] .compare-vs-badge {
+  border-color: rgba(90, 143, 14, 0.3);
+  background: radial-gradient(circle at 35% 30%, #8fd94a, #5a8f0e 55%, #3f6908 100%);
+  box-shadow: 0 0 22px rgba(90, 143, 14, 0.18);
+}
+
+:root[data-theme="light"] .compare-note {
+  border-color: rgba(47, 127, 214, 0.2);
+  background: rgba(47, 127, 214, 0.06);
+  color: #4c6070;
+}
+
+:root[data-theme="light"] .compare-row-value {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .compare-row-bar {
+  background: #e9edf2;
+}
+
+:root[data-theme="light"] .compare-row-bar-a {
+  background: linear-gradient(90deg, #7db52a, var(--compare-a));
+}
+
+:root[data-theme="light"] .compare-row-bar-b {
+  background: linear-gradient(90deg, var(--compare-b), #1f66b0);
+}
+
+:root[data-theme="light"] .compare-page .recent-games-list li {
+  border-bottom-color: rgba(30, 60, 90, 0.14);
+}
+
+:root[data-theme="light"] .compare-page .game-row:hover {
+  background: rgba(20, 60, 40, 0.035);
+}
+
+:root[data-theme="light"] .compare-page .game-opponent {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .compare-page .game-score {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .compare-page .tag-win {
+  background: rgba(26, 158, 87, 0.11);
+}
+
+:root[data-theme="light"] .compare-page .tag-loss {
+  background: rgba(216, 53, 74, 0.11);
+}
+
+:root[data-theme="light"] .compare-page .tag-upcoming {
+  background: rgba(201, 138, 18, 0.11);
+}
+
+:root[data-theme="light"] .compare-page .tag-live {
+  background: rgba(47, 127, 214, 0.12);
+}
+
+:root[data-theme="light"] .compare-radar-ring {
+  stroke: rgba(30, 60, 90, 0.16);
+}
+
+:root[data-theme="light"] .compare-radar-axis {
+  stroke: rgba(30, 60, 90, 0.24);
+}
+
+:root[data-theme="light"] .compare-radar-shape-a {
+  fill: rgba(90, 143, 14, 0.12);
+}
+
+:root[data-theme="light"] .compare-radar-shape-b {
+  fill: rgba(47, 127, 214, 0.12);
+}
+
+:root[data-theme="light"] .compare-radar-dot-a,
+:root[data-theme="light"] .compare-radar-dot-b {
+  stroke: #ffffff;
+}
+
+:root[data-theme="light"] .compare-radar-label-title {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .compare-radar-legend {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .compare-legend-dot-a {
+  box-shadow: 0 0 7px rgba(90, 143, 14, 0.3);
+}
+
+:root[data-theme="light"] .compare-legend-dot-b {
+  box-shadow: 0 0 7px rgba(47, 127, 214, 0.3);
+}
+
+:root[data-theme="light"] .compare-radar-toggle {
+  background: #f2f4f8;
+  color: #4c6070;
+}
+
+:root[data-theme="light"] .compare-page .performance-evolution-tabs button {
+  background: #f2f4f8;
+}
+
+:root[data-theme="light"] .compare-page .performance-evolution-tabs button.active {
+  border-color: rgba(90, 143, 14, 0.35);
+  background: rgba(90, 143, 14, 0.1);
+}
+
+:root[data-theme="light"] .compare-page .chart-grid-line {
+  stroke: rgba(30, 60, 90, 0.14);
+}
+
+:root[data-theme="light"] .compare-page .performance-evolution-axis-label {
+  fill: #5c7186;
+}
+
+:root[data-theme="light"] .compare-page * {
+  scrollbar-color: #c3d0da #eef1f5;
+}
+
+:root[data-theme="light"] .compare-page *::-webkit-scrollbar-track {
+  background: #eef1f5;
+}
+
+:root[data-theme="light"] .compare-page *::-webkit-scrollbar-thumb {
+  background: #c3d0da;
+}

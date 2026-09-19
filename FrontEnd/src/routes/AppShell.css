@@ -43,3 +43,38 @@
     padding-left: 76px;
   }
 }
+
+/* ==========================================
+   LIGHT MODE
+   Every dark-redesigned page keys its own
+   background/panels off [data-theme="light"]
+   too -- this is just the shared canvas behind
+   all of them.
+========================================== */
+
+:root[data-theme="light"] .route-not-found {
+  color: #1a2733;
+}
+
+:root[data-theme="light"] .route-not-found a {
+  color: #16995e;
+}
+
+:root[data-theme="light"] .app-shell {
+  background: #eef1f6;
+}
+
+:root[data-theme="light"] .app-content {
+  background:
+    radial-gradient(
+      circle at 72% 15%,
+      rgba(66, 165, 120, 0.07),
+      transparent 28%
+    ),
+    linear-gradient(
+      145deg,
+      #fbfcfe 0%,
+      #f2f4f8 55%,
+      #eef1f6 100%
+    );
+}

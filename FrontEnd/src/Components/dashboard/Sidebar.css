@@ -1099,3 +1099,216 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* ==========================================
+   LIGHT MODE
+========================================== */
+
+:root[data-theme="light"] .mp-sidebar {
+  --mp-text: #16222e;
+  --mp-muted: #5c7186;
+  --mp-border: rgba(30, 60, 90, 0.12);
+
+  background:
+    radial-gradient(
+      circle at 30% 40%,
+      rgba(66, 245, 121, 0.07),
+      transparent 30%
+    ),
+    linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #fbfcfe 52%,
+      #f4f6fa 100%
+    );
+
+  box-shadow: 8px 0 30px rgba(20, 40, 60, 0.06);
+}
+
+:root[data-theme="light"] .mp-tennis-logo-line {
+  border-color: #ffffff;
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+}
+
+:root[data-theme="light"] .mp-brand-copy strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .mp-brand-copy span {
+  color: #6d8092;
+}
+
+:root[data-theme="light"] .mp-nav-item {
+  color: #4c6070;
+}
+
+:root[data-theme="light"] .mp-nav-item:hover {
+  color: #16222e;
+  background: rgba(20, 60, 40, 0.045);
+}
+
+:root[data-theme="light"] .mp-nav-item-active {
+  color: #0b3d24;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(66, 245, 121, 0.22),
+      rgba(66, 245, 121, 0.1)
+    );
+
+  box-shadow:
+    inset 0 0 0 1px rgba(22, 153, 94, 0.12),
+    0 8px 22px rgba(20, 60, 40, 0.06);
+}
+
+:root[data-theme="light"] .mp-nav-icon {
+  color: #62788a;
+}
+
+:root[data-theme="light"] .mp-nav-item-active .mp-nav-icon {
+  color: #0f7a44;
+}
+
+:root[data-theme="light"] .mp-player-silhouette {
+  opacity: 0.16;
+}
+
+:root[data-theme="light"] .mp-player-head,
+:root[data-theme="light"] .mp-player-body {
+  background: linear-gradient(150deg, #b9c8d4 0%, #93a7b8 100%);
+}
+
+:root[data-theme="light"] .mp-racket-head {
+  border-color: #b9c8d4;
+
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 8px,
+      rgba(147, 167, 184, 0.8) 8px 9px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 8px,
+      rgba(147, 167, 184, 0.7) 8px 9px
+    );
+}
+
+:root[data-theme="light"] .mp-racket-handle {
+  background: #93a7b8;
+}
+
+:root[data-theme="light"] .mp-player-message {
+  color: rgba(76, 96, 112, 0.55);
+}
+
+:root[data-theme="light"] .mp-sidebar-utility {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .mp-sidebar-utility:hover {
+  color: #16222e;
+  background: rgba(20, 60, 40, 0.045);
+}
+
+:root[data-theme="light"] .mp-sidebar-help {
+  border-color: #d7e0e8;
+  background: #ffffff;
+  color: #16222e;
+  box-shadow: 0 20px 45px rgba(20, 40, 60, 0.12);
+}
+
+:root[data-theme="light"] .mp-sidebar-profile {
+  border-color: rgba(30, 60, 90, 0.1);
+  background: rgba(20, 60, 40, 0.04);
+}
+
+:root[data-theme="light"] .mp-profile-main {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .mp-profile-copy strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .mp-profile-copy span {
+  color: #6d8092;
+}
+
+:root[data-theme="light"] .mp-profile-chevron {
+  color: #849aac;
+}
+
+:root[data-theme="light"] .mp-profile-logout {
+  border-left-color: rgba(30, 60, 90, 0.08);
+  color: #849aac;
+}
+
+:root[data-theme="light"] .mp-profile-logout:hover {
+  color: #d8354a;
+  background: rgba(216, 53, 74, 0.07);
+}
+
+/* Edit Coach Profile modal */
+
+:root[data-theme="light"] .mp-profile-modal-backdrop {
+  background: rgba(60, 75, 90, 0.35);
+}
+
+:root[data-theme="light"] .mp-profile-modal {
+  border-color: rgba(30, 60, 90, 0.12);
+  color: #16222e;
+  background: linear-gradient(145deg, #ffffff, #f7f9fb);
+  box-shadow: 0 30px 90px rgba(20, 40, 60, 0.18);
+}
+
+:root[data-theme="light"] .mp-profile-modal-header h3 {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .mp-modal-close {
+  border-color: rgba(30, 60, 90, 0.14);
+  color: #5c7186;
+  background: rgba(20, 60, 40, 0.04);
+}
+
+:root[data-theme="light"] .mp-profile-photo-picker {
+  border-color: rgba(30, 60, 90, 0.1);
+  background: rgba(20, 60, 40, 0.03);
+}
+
+:root[data-theme="light"] .mp-modal-avatar {
+  background: linear-gradient(145deg, #9fb6cc, #6f88a0);
+}
+
+:root[data-theme="light"] .mp-profile-photo-picker strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .mp-profile-photo-picker p {
+  color: #6d8092;
+}
+
+:root[data-theme="light"] .mp-photo-upload {
+  color: #0f7a44;
+  background: rgba(66, 245, 121, 0.12);
+}
+
+:root[data-theme="light"] .mp-profile-form-grid label > span {
+  color: #4c6070;
+}
+
+:root[data-theme="light"] .mp-profile-form-grid input,
+:root[data-theme="light"] .mp-profile-form-grid textarea {
+  border-color: rgba(30, 60, 90, 0.16);
+  color: #16222e;
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .mp-modal-secondary {
+  border-color: rgba(30, 60, 90, 0.16);
+  color: #4c6070;
+  background: rgba(20, 60, 40, 0.03);
+}

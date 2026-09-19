@@ -11,6 +11,7 @@ import {
 } from 'react-router-dom'
 
 import { useAuth } from '../../context/AuthContext'
+import { useTheme } from '../../context/ThemeContext'
 import { initials } from '../../utils/initials'
 import { getPageHelp } from '../../routes/PageHelp'
 
@@ -221,6 +222,54 @@ function SettingsIcon({
 }
 
 
+function SunIcon({
+  size = 18,
+}: SidebarIconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="4.5"
+      />
+
+      <path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" />
+    </svg>
+  )
+}
+
+
+function MoonIcon({
+  size = 18,
+}: SidebarIconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+    </svg>
+  )
+}
+
+
 function HelpIcon({
   size = 18,
 }: SidebarIconProps) {
@@ -313,6 +362,7 @@ export function Sidebar() {
   const { pathname } = useLocation()
   const [helpOpen, setHelpOpen] = useState(false)
   const help = getPageHelp(pathname)
+  const { theme, toggleTheme } = useTheme()
 
   useEffect(() => setHelpOpen(false), [pathname])
 
@@ -587,6 +637,28 @@ export function Sidebar() {
 
 
         <div className="mp-sidebar-bottom">
+
+          <button
+            type="button"
+            className="mp-sidebar-utility"
+            onClick={toggleTheme}
+            title={
+              theme === 'dark'
+                ? 'Switch to light mode'
+                : 'Switch to dark mode'
+            }
+          >
+            {theme === 'dark' ? (
+              <SunIcon size={17} />
+            ) : (
+              <MoonIcon size={17} />
+            )}
+
+            <span>
+              {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            </span>
+          </button>
+
 
           <button
             type="button"

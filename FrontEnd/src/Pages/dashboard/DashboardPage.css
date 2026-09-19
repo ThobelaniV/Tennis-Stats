@@ -2374,3 +2374,396 @@
     display: none;
   }
 }
+
+
+/* ==========================================
+   LIGHT MODE
+========================================== */
+
+:root[data-theme="light"] .mp-dashboard {
+  --dashboard-bg: #f4f6fa;
+  --dashboard-panel: #ffffff;
+  --dashboard-panel-light: #f7f9fb;
+  --dashboard-border: rgba(30, 60, 90, 0.12);
+  --dashboard-border-strong: rgba(30, 60, 90, 0.2);
+  --dashboard-green: #1a9e57;
+  --dashboard-blue: #2f7fd6;
+  --dashboard-purple: #8a4fe0;
+  --dashboard-yellow: #c98a12;
+  --dashboard-red: #d8354a;
+  --dashboard-text: #16222e;
+  --dashboard-muted: #5c7186;
+
+  color: var(--dashboard-text);
+
+  background:
+    radial-gradient(circle at 76% 8%, rgba(26, 158, 87, 0.06), transparent 24%),
+    linear-gradient(145deg, #f4f6fa 0%, #fbfcfe 50%, #f4f6fa 100%);
+}
+
+/* Topbar */
+
+:root[data-theme="light"] .mp-dashboard-topbar {
+  border-bottom: 1px solid rgba(30, 60, 90, 0.1);
+  background: rgba(255, 255, 255, 0.9);
+}
+
+:root[data-theme="light"] .mp-dashboard-search {
+  border-color: rgba(30, 60, 90, 0.16);
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .mp-dashboard-search > svg {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .mp-dashboard-search input {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .mp-dashboard-search input::placeholder {
+  color: #7a8ea0;
+}
+
+:root[data-theme="light"] .mp-dashboard-search kbd {
+  border-color: rgba(30, 60, 90, 0.18);
+  color: #5c7186;
+  background: #eef2f6;
+}
+
+:root[data-theme="light"] .mp-search-results {
+  background: #ffffff;
+  box-shadow: 0 20px 50px rgba(20, 40, 60, 0.16);
+}
+
+:root[data-theme="light"] .mp-search-results button {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .mp-search-results button:hover {
+  background: rgba(20, 60, 40, 0.045);
+}
+
+:root[data-theme="light"] .mp-search-avatar,
+:root[data-theme="light"] .mp-topbar-avatar,
+:root[data-theme="light"] .mp-recent-avatar {
+  background: linear-gradient(145deg, #9fb6cc, #6f88a0);
+}
+
+:root[data-theme="light"] .mp-topbar-icon-button {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .mp-notification-dot {
+  border-color: #ffffff;
+}
+
+:root[data-theme="light"] .mp-notification-menu {
+  background: #ffffff;
+  box-shadow: 0 20px 50px rgba(20, 40, 60, 0.16);
+}
+
+:root[data-theme="light"] .mp-notification-menu > a {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .mp-notification-menu > a:hover {
+  background: rgba(20, 60, 40, 0.04);
+}
+
+:root[data-theme="light"] .mp-topbar-profile {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .mp-profile-arrow {
+  color: #6d8092;
+}
+
+:root[data-theme="light"] .mp-dashboard-error {
+  border-color: rgba(216, 53, 74, 0.26);
+  color: #d8354a;
+  background: rgba(216, 53, 74, 0.08);
+}
+
+/* Hero -- swapped for a light mint tint so the panel still reads as a
+   distinct "hero" surface without reverting to a dark island on an
+   otherwise light page. */
+
+:root[data-theme="light"] .mp-dashboard-hero {
+  border-color: rgba(30, 60, 90, 0.1);
+  background: linear-gradient(100deg, #eafcf1 0%, #f1faf5 42%, #eef6f3 100%);
+  box-shadow: 0 12px 35px rgba(20, 40, 60, 0.08);
+}
+
+:root[data-theme="light"] .mp-hero-copy p {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .mp-hero-copy > span {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .mp-hero-court {
+  background:
+    radial-gradient(circle at 72% 42%, rgba(26, 158, 87, 0.14), transparent 21%),
+    linear-gradient(120deg, transparent 0 18%, rgba(26, 158, 87, 0.1) 18% 100%);
+}
+
+:root[data-theme="light"] .mp-court-glow {
+  background: linear-gradient(110deg, transparent, rgba(26, 158, 87, 0.1));
+}
+
+:root[data-theme="light"] .mp-court-line-one,
+:root[data-theme="light"] .mp-court-line-two {
+  background: rgba(20, 90, 60, 0.18);
+}
+
+:root[data-theme="light"] .mp-court-line-three {
+  background: rgba(20, 90, 60, 0.14);
+}
+
+:root[data-theme="light"] .mp-court-line-four {
+  background: rgba(20, 90, 60, 0.12);
+}
+
+/* .dashboard-tennis-ball, .dashboard-ball-line and .mp-hero-ball-shadow are
+   left untouched -- the ball is a self-contained illustration with its own
+   intrinsic colors and stays identical in both themes. */
+
+:root[data-theme="light"] .mp-daily-quote {
+  border-color: rgba(30, 60, 90, 0.1);
+  background: linear-gradient(145deg, #ffffff, #f7f9fb);
+}
+
+:root[data-theme="light"] .mp-daily-quote blockquote {
+  color: #324656;
+}
+
+/* KPI */
+
+:root[data-theme="light"] .mp-kpi-card {
+  background: linear-gradient(145deg, #ffffff, #f5f8fa);
+}
+
+:root[data-theme="light"] .mp-kpi-card strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .mp-kpi-card small {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .mp-kpi-blue .mp-kpi-icon {
+  color: #2f7fd6;
+  background: rgba(47, 127, 214, 0.12);
+}
+
+:root[data-theme="light"] .mp-kpi-green .mp-kpi-icon {
+  background: rgba(26, 158, 87, 0.12);
+}
+
+:root[data-theme="light"] .mp-kpi-purple .mp-kpi-icon {
+  color: #8a4fe0;
+  background: rgba(138, 79, 224, 0.12);
+}
+
+:root[data-theme="light"] .mp-kpi-yellow .mp-kpi-icon {
+  color: #c98a12;
+  background: rgba(201, 138, 18, 0.14);
+}
+
+/* Panels */
+
+:root[data-theme="light"] .mp-dashboard-panel {
+  background: linear-gradient(145deg, #ffffff, #f7f9fb);
+  box-shadow: 0 10px 30px rgba(20, 40, 60, 0.06);
+}
+
+:root[data-theme="light"] .mp-panel-heading {
+  border-bottom-color: rgba(30, 60, 90, 0.1);
+}
+
+:root[data-theme="light"] .mp-panel-heading h2 {
+  color: #16222e;
+}
+
+/* Recent matches */
+
+:root[data-theme="light"] .mp-recent-match {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .mp-recent-match + .mp-recent-match {
+  border-top-color: rgba(30, 60, 90, 0.1);
+}
+
+:root[data-theme="light"] .mp-recent-match:hover {
+  background: rgba(20, 60, 40, 0.035);
+}
+
+:root[data-theme="light"] .mp-recent-avatar {
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .mp-result-win {
+  background: rgba(26, 158, 87, 0.14);
+}
+
+:root[data-theme="light"] .mp-result-loss {
+  color: #d8354a;
+  background: rgba(216, 53, 74, 0.12);
+}
+
+:root[data-theme="light"] .mp-match-score {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .mp-empty-dashboard-state strong {
+  color: #16222e;
+}
+
+/* Trend -- note: the trend line stroke, area fill and dot colors are set
+   inline in DashboardPage.tsx (#42f579 / #071521), not via this stylesheet,
+   so they're unaffected by the theme; the bright green line still reads
+   clearly against a light card. */
+
+:root[data-theme="light"] .mp-trend-summary strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .mp-grid-line {
+  background: rgba(30, 60, 90, 0.1);
+}
+
+:root[data-theme="light"] .mp-chart-labels {
+  color: #5c7186;
+}
+
+/* Upcoming */
+
+:root[data-theme="light"] .mp-upcoming-date strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .mp-upcoming-matchup strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .mp-upcoming-button {
+  border-color: rgba(26, 158, 87, 0.3);
+  background: rgba(26, 158, 87, 0.08);
+}
+
+:root[data-theme="light"] .mp-upcoming-button:hover {
+  background: rgba(26, 158, 87, 0.14);
+}
+
+:root[data-theme="light"] .mp-empty-upcoming strong {
+  color: #16222e;
+}
+
+/* Circles -- the ring itself is an inline conic-gradient in
+   DashboardPage.tsx (accent color + a neutral rgba(122,148,168,0.12)
+   track); that neutral track and the bright accent colors both still
+   read fine on a light card, so only the inner disc needs a swap. */
+
+:root[data-theme="light"] .dashboard-circle-inner {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(30, 60, 90, 0.08);
+}
+
+:root[data-theme="light"] .dashboard-circle-inner strong {
+  color: #16222e;
+}
+
+/* Surface */
+
+:root[data-theme="light"] .mp-surface-copy strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .mp-surface-hard {
+  background: #2f7fd6;
+}
+
+:root[data-theme="light"] .mp-surface-clay {
+  background: #e2643f;
+}
+
+:root[data-theme="light"] .mp-surface-grass {
+  background: #1a9e57;
+}
+
+:root[data-theme="light"] .mp-surface-track {
+  background: rgba(30, 60, 90, 0.1);
+}
+
+:root[data-theme="light"] .mp-surface-track span {
+  background: linear-gradient(90deg, #2f7fd6, #1a9e57);
+}
+
+:root[data-theme="light"] .mp-surface-percent {
+  color: #16222e;
+}
+
+/* Actions */
+
+:root[data-theme="light"] .mp-action-card {
+  border-color: rgba(30, 60, 90, 0.1);
+  color: #16222e;
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .mp-action-card:hover {
+  background: #f2f5f9;
+}
+
+:root[data-theme="light"] .mp-action-green .mp-action-icon {
+  background: rgba(26, 158, 87, 0.12);
+}
+
+:root[data-theme="light"] .mp-action-blue .mp-action-icon {
+  background: rgba(47, 127, 214, 0.12);
+}
+
+:root[data-theme="light"] .mp-action-purple .mp-action-icon {
+  background: rgba(138, 79, 224, 0.12);
+}
+
+:root[data-theme="light"] .mp-action-orange .mp-action-icon {
+  color: #d9711f;
+  background: rgba(217, 113, 31, 0.14);
+}
+
+/* Focus */
+
+:root[data-theme="light"] .mp-focus-banner {
+  border-color: rgba(26, 158, 87, 0.18);
+  background: linear-gradient(100deg, #eafcf1 0%, #f1f8f4 48%, #f4f7fb 100%);
+}
+
+:root[data-theme="light"] .mp-focus-icon {
+  background: rgba(26, 158, 87, 0.12);
+}
+
+:root[data-theme="light"] .mp-focus-copy strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .mp-focus-quote {
+  border-left-color: rgba(30, 60, 90, 0.14);
+}
+
+:root[data-theme="light"] .mp-focus-quote > span {
+  color: rgba(26, 158, 87, 0.4);
+}
+
+:root[data-theme="light"] .mp-focus-quote p {
+  color: #3a4b5c;
+}
+
+:root[data-theme="light"] .mp-dashboard-loading {
+  border-color: rgba(26, 158, 87, 0.25);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 12px 35px rgba(20, 40, 60, 0.16);
+}

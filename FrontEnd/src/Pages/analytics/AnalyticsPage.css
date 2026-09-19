@@ -1586,3 +1586,348 @@ body,
     width: min(28px, 78%);
   }
 }
+
+
+/* ============================================================
+   LIGHT MODE
+   The "FULL APPLICATION DARK SAFETY" rule above forces html/body/
+   #root dark whenever this stylesheet is loaded, so light mode has
+   to explicitly reclaim them too, not just .analytics-page itself.
+   ============================================================ */
+
+:root[data-theme="light"] {
+  background: #f4f6fa;
+  color: #16222e;
+}
+
+:root[data-theme="light"] body,
+:root[data-theme="light"] #root {
+  background: #f4f6fa;
+  color: #16222e;
+}
+
+:root[data-theme="light"] .analytics-page {
+  --bg: #f4f6fa;
+  --bg-deep: #eef1f6;
+  --panel: #ffffff;
+  --panel-light: #ffffff;
+  --panel-hover: #f2f4f8;
+
+  --border: rgba(30, 60, 90, 0.16);
+  --border-soft: rgba(30, 60, 90, 0.12);
+
+  --text: #16222e;
+  --text-soft: #38495a;
+  --muted: #5c7186;
+
+  --green: #1a9e57;
+  --green-bright: #22b567;
+  --green-soft: rgba(26, 158, 87, 0.12);
+
+  --blue: #2f7fd6;
+  --yellow: #c98a12;
+  --red: #d8354a;
+  --orange: #c98a12;
+  --purple: #8a4fe0;
+
+  background:
+    radial-gradient(
+      circle at 65% -15%,
+      rgba(47, 127, 214, 0.08),
+      transparent 38%
+    ),
+    linear-gradient(
+      135deg,
+      #f4f6fa 0%,
+      #fbfcfe 55%,
+      #f4f6fa 100%
+    );
+
+  color: var(--text);
+}
+
+
+/* Header */
+
+:root[data-theme="light"] .analytics-heading-row h1 {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .analytics-header-filter select,
+:root[data-theme="light"] .analytics-header-filter button {
+  background: #ffffff;
+  color: var(--text);
+}
+
+
+/* KPI cards */
+
+:root[data-theme="light"] .analytics-kpi-card {
+  background: linear-gradient(145deg, #ffffff, #f7f9fb);
+  box-shadow: 0 10px 30px rgba(20, 40, 60, 0.06);
+}
+
+:root[data-theme="light"] .analytics-kpi-slate {
+  background: rgba(92, 113, 134, 0.12);
+  color: #47586a;
+}
+
+:root[data-theme="light"] .analytics-kpi-card > div > span {
+  color: var(--muted);
+}
+
+:root[data-theme="light"] .analytics-kpi-value strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .analytics-kpi-card small {
+  color: var(--muted);
+}
+
+
+/* Navigation tabs */
+
+:root[data-theme="light"] .analytics-tabs {
+  background: linear-gradient(180deg, #ffffff, #f2f4f8);
+}
+
+:root[data-theme="light"] .analytics-tabs button {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .analytics-tabs button:hover {
+  color: #16222e;
+  background: rgba(20, 60, 40, 0.045);
+}
+
+:root[data-theme="light"] .analytics-tabs button.active {
+  color: #0b3d24;
+}
+
+
+/* Common panels */
+
+:root[data-theme="light"] .analytics-production-panel {
+  background: linear-gradient(145deg, #ffffff, #f7f9fb);
+  box-shadow: 0 10px 30px rgba(20, 40, 60, 0.05);
+}
+
+:root[data-theme="light"] .analytics-panel-header h2 {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .analytics-panel-header > span {
+  color: var(--muted);
+}
+
+:root[data-theme="light"] .analytics-panel-header a {
+  color: var(--blue);
+}
+
+
+/* Win Rate Trend */
+
+:root[data-theme="light"] .analytics-trend-panel svg text {
+  fill: var(--muted);
+}
+
+:root[data-theme="light"] .analytics-trend-panel svg line {
+  stroke: rgba(30, 60, 90, 0.14);
+}
+
+
+/* Match Outcomes donut */
+
+:root[data-theme="light"] .analytics-donut > div {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(30, 60, 90, 0.08);
+}
+
+:root[data-theme="light"] .analytics-donut strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .analytics-donut span {
+  color: var(--muted);
+}
+
+:root[data-theme="light"] .analytics-outcome-legend strong {
+  color: #16222e;
+}
+
+
+/* Improvement insight callout */
+
+:root[data-theme="light"] .analytics-insight {
+  background: rgba(26, 158, 87, 0.06);
+}
+
+:root[data-theme="light"] .analytics-insight p {
+  color: var(--muted);
+}
+
+
+/* Court Surface Performance */
+
+:root[data-theme="light"] .analytics-surface-row > span {
+  color: var(--muted);
+}
+
+:root[data-theme="light"] .analytics-surface-row strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .analytics-surface-row small {
+  color: var(--muted);
+}
+
+:root[data-theme="light"] .analytics-surface-track {
+  background: rgba(30, 60, 90, 0.08);
+}
+
+
+/* Match Trends */
+
+:root[data-theme="light"] .trend-row > span {
+  color: var(--muted);
+}
+
+:root[data-theme="light"] .trend-row strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .trend-track {
+  background: rgba(30, 60, 90, 0.08);
+}
+
+
+/* Serve Statistics */
+
+:root[data-theme="light"] .analytics-row > span {
+  color: var(--muted);
+}
+
+:root[data-theme="light"] .analytics-row strong {
+  color: #16222e;
+}
+
+
+/* Rally Analysis */
+
+:root[data-theme="light"] .analytics-rally-chart {
+  border-left-color: rgba(30, 60, 90, 0.16);
+  border-bottom-color: rgba(30, 60, 90, 0.16);
+  background-image:
+    linear-gradient(rgba(30, 60, 90, 0.07) 1px, transparent 1px);
+}
+
+:root[data-theme="light"] .analytics-rally-column > span {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .analytics-rally-column > strong {
+  color: var(--muted);
+}
+
+:root[data-theme="light"] .analytics-rally-axis-label {
+  color: var(--muted);
+}
+
+
+/* Strengths / Areas to Improve */
+
+:root[data-theme="light"] .analytics-strength-card {
+  border-color: rgba(26, 158, 87, 0.22);
+  background: rgba(26, 158, 87, 0.06);
+}
+
+:root[data-theme="light"] .analytics-improve-card {
+  border-color: rgba(216, 53, 74, 0.22);
+  background: rgba(216, 53, 74, 0.06);
+}
+
+:root[data-theme="light"] .analytics-strength-card h3 {
+  color: #0b3d24;
+}
+
+:root[data-theme="light"] .analytics-improve-card h3 {
+  color: #7a1424;
+}
+
+:root[data-theme="light"] .analytics-strength-card p,
+:root[data-theme="light"] .analytics-improve-card p {
+  border-bottom-color: rgba(30, 60, 90, 0.08);
+  color: var(--muted);
+}
+
+:root[data-theme="light"] .analytics-strength-card strong {
+  color: var(--green);
+}
+
+:root[data-theme="light"] .analytics-improve-card strong {
+  color: #16222e;
+}
+
+
+/* Training Focus Suggestions */
+
+:root[data-theme="light"] .analytics-training-panel .training-focus-item {
+  border-color: rgba(30, 60, 90, 0.14);
+  background: #ffffff;
+}
+
+
+/* Serve/Return/Rally/Performance tabs -- feature metric tiles */
+
+:root[data-theme="light"] .analytics-feature-metrics > div {
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .analytics-feature-metrics strong {
+  color: #16222e;
+}
+
+
+/* Coach notes / match note */
+
+:root[data-theme="light"] .analytics-match-note .editable-note {
+  background: #ffffff;
+}
+
+
+/* Status / error messages */
+
+:root[data-theme="light"] .analytics-message {
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .analytics-message-error {
+  border-color: rgba(216, 53, 74, 0.3);
+  color: #b3273c;
+}
+
+
+/* Form controls */
+
+:root[data-theme="light"] .analytics-page select,
+:root[data-theme="light"] .analytics-page input,
+:root[data-theme="light"] .analytics-page textarea {
+  border-color: rgba(30, 60, 90, 0.16);
+  background: #ffffff;
+  color: #16222e;
+}
+
+
+/* Scrollbar */
+
+:root[data-theme="light"] .analytics-page {
+  scrollbar-color: #c3ccd6 #f4f6fa;
+}
+
+:root[data-theme="light"] .analytics-page::-webkit-scrollbar-track {
+  background: #f4f6fa;
+}
+
+:root[data-theme="light"] .analytics-page::-webkit-scrollbar-thumb {
+  background: #c3ccd6;
+}

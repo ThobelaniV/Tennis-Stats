@@ -1936,3 +1936,659 @@ body::-webkit-scrollbar-thumb {
 body::-webkit-scrollbar-thumb:hover {
   background: #31566b;
 }
+
+
+/* =========================================================
+   LIGHT MODE
+
+   This page has no local custom-property palette of its own
+   (unlike the token-driven pages) -- everything below is a
+   literal per-rule override of the hardcoded dark colors
+   above, following the same #16222e/#5c7186 text,
+   rgba(30,60,90,*) border and #1a9e57/#2f7fd6/#8a4fe0/#c98a12/
+   #d8354a accent mapping used across the rest of the app's
+   light theme.
+
+   Controls that sit directly on top of a player photo (the
+   featured-card overlay badges/menu, the selected-player hero
+   actions/name/location/meta, the primary badge) are left
+   untouched on purpose: they render against the photo's own
+   dark scrim gradient, not the page canvas, so they stay
+   legible in both themes without changes.
+   ========================================================= */
+
+/* ---- Page canvas ---- */
+
+:root[data-theme="light"] {
+  background: #f4f6fa;
+  scrollbar-color: rgba(30, 60, 90, 0.35) #f4f6fa;
+}
+
+:root[data-theme="light"] body,
+:root[data-theme="light"] #root {
+  background: #f4f6fa;
+  color: #16222e;
+}
+
+:root[data-theme="light"] main,
+:root[data-theme="light"] .app-main,
+:root[data-theme="light"] .main-content,
+:root[data-theme="light"] .page-content,
+:root[data-theme="light"] .content-area,
+:root[data-theme="light"] .dashboard-content,
+:root[data-theme="light"] .layout-content {
+  background-color: #f4f6fa;
+}
+
+:root[data-theme="light"] .players-production-page {
+  background:
+    radial-gradient(
+      circle at 82% 8%,
+      rgba(26, 158, 87, 0.06),
+      transparent 30%
+    ),
+    linear-gradient(
+      135deg,
+      #f4f6fa 0%,
+      #fbfcfe 50%,
+      #f4f6fa 100%
+    );
+  color: #16222e;
+}
+
+:root[data-theme="light"] .players-production-page section,
+:root[data-theme="light"] .players-production-page article,
+:root[data-theme="light"] .players-production-page aside {
+  color-scheme: light;
+}
+
+:root[data-theme="light"] html {
+  scrollbar-color: rgba(30, 60, 90, 0.35) #f4f6fa;
+}
+
+:root[data-theme="light"] body::-webkit-scrollbar-track {
+  background: #f4f6fa;
+}
+
+:root[data-theme="light"] body::-webkit-scrollbar-thumb {
+  border-color: #f4f6fa;
+  background: rgba(30, 60, 90, 0.35);
+}
+
+:root[data-theme="light"] body::-webkit-scrollbar-thumb:hover {
+  background: rgba(30, 60, 90, 0.5);
+}
+
+/* ---- Header ---- */
+
+:root[data-theme="light"] .players-title-icon {
+  color: #1a9e57;
+}
+
+:root[data-theme="light"] .players-title-wrap h1 {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .players-title-wrap p {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .players-add-button {
+  border-color: #1a9e57;
+  background: #1a9e57;
+  color: #ffffff;
+  box-shadow: 0 7px 24px rgba(26, 158, 87, 0.18);
+}
+
+:root[data-theme="light"] .players-add-button:hover {
+  background: #22b566;
+  box-shadow: 0 9px 28px rgba(26, 158, 87, 0.26);
+}
+
+/* ---- Error banner ---- */
+
+:root[data-theme="light"] .players-error {
+  border-color: rgba(216, 53, 74, 0.32);
+  background: rgba(216, 53, 74, 0.08);
+  color: #b3273c;
+}
+
+/* ---- Top stat cards ---- */
+
+:root[data-theme="light"] .players-stat-card {
+  border-color: rgba(30, 60, 90, 0.12);
+  background: linear-gradient(145deg, #ffffff, #f7f9fb);
+  box-shadow: 0 10px 30px rgba(20, 40, 60, 0.06);
+}
+
+:root[data-theme="light"] .stat-card-blue .players-stat-icon {
+  background: rgba(47, 127, 214, 0.12);
+  color: #2f7fd6;
+}
+
+:root[data-theme="light"] .stat-card-green .players-stat-icon {
+  background: rgba(26, 158, 87, 0.12);
+  color: #1a9e57;
+}
+
+:root[data-theme="light"] .stat-card-yellow .players-stat-icon {
+  background: rgba(201, 138, 18, 0.14);
+  color: #c98a12;
+}
+
+:root[data-theme="light"] .players-stat-card span {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .players-stat-card strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .players-stat-card small {
+  color: #1a9e57;
+}
+
+/* ---- Featured player cards ---- */
+
+:root[data-theme="light"] .featured-player-card {
+  border-color: rgba(30, 60, 90, 0.14);
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .featured-player-card:hover {
+  border-color: #1a9e57;
+  box-shadow: 0 10px 28px rgba(20, 40, 60, 0.12);
+}
+
+:root[data-theme="light"] .featured-player-selected {
+  border-color: #1a9e57;
+  box-shadow:
+    inset 0 0 0 1px rgba(26, 158, 87, 0.25),
+    0 10px 30px rgba(26, 158, 87, 0.12);
+}
+
+:root[data-theme="light"] .featured-player-photo {
+  background: #e7ecf1;
+}
+
+:root[data-theme="light"] .primary-player-badge {
+  background: #1a9e57;
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .featured-player-stats {
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .featured-player-stats > div {
+  border-right-color: rgba(30, 60, 90, 0.12);
+}
+
+:root[data-theme="light"] .featured-player-stats strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .featured-player-stats span {
+  color: #5c7186;
+}
+
+/* ---- Fallback player photo (generated avatar) ---- */
+
+:root[data-theme="light"] .player-photo-fallback {
+  background:
+    radial-gradient(
+      circle at 50% 30%,
+      #cdeedb,
+      #eaf6ef 55%,
+      #ffffff
+    );
+  color: #0f7a44;
+}
+
+/* ---- All players panel ---- */
+
+:root[data-theme="light"] .all-players-panel {
+  border-color: rgba(30, 60, 90, 0.12);
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .all-players-toolbar {
+  border-bottom-color: rgba(30, 60, 90, 0.1);
+}
+
+:root[data-theme="light"] .all-players-toolbar h2 {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .view-switch {
+  border-color: rgba(30, 60, 90, 0.14);
+  background: #f2f4f8;
+}
+
+:root[data-theme="light"] .view-switch button {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .view-switch button.active {
+  background: rgba(26, 158, 87, 0.14);
+  color: #1a9e57;
+  box-shadow: inset 0 0 0 1px rgba(26, 158, 87, 0.3);
+}
+
+:root[data-theme="light"] .players-toolbar-controls select {
+  border-color: rgba(30, 60, 90, 0.16);
+  background: #ffffff;
+  color: #16222e;
+}
+
+:root[data-theme="light"] .all-player-row {
+  border-bottom-color: rgba(30, 60, 90, 0.08);
+}
+
+:root[data-theme="light"] .all-player-row:hover,
+:root[data-theme="light"] .all-player-row-selected {
+  background: rgba(26, 158, 87, 0.06);
+}
+
+:root[data-theme="light"] .all-player-avatar-fallback {
+  background: linear-gradient(145deg, #2f8f52, #1a9e57);
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .all-player-identity strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .all-player-identity span {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .all-player-stat strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .all-player-stat span {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .all-player-arrow {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .all-players-grid-mode {
+  background: rgba(30, 60, 90, 0.12);
+}
+
+:root[data-theme="light"] .all-players-grid-mode .all-player-row {
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .all-players-grid-mode .all-player-row:hover,
+:root[data-theme="light"] .all-players-grid-mode .all-player-row-selected {
+  background: #eef7f1;
+}
+
+/* ---- Journey banner ---- */
+
+:root[data-theme="light"] .players-journey-banner {
+  border-color: rgba(26, 158, 87, 0.35);
+  background:
+    linear-gradient(
+      90deg,
+      rgba(26, 158, 87, 0.16),
+      rgba(26, 158, 87, 0.1) 58%,
+      rgba(26, 158, 87, 0.05)
+    );
+}
+
+:root[data-theme="light"] .players-journey-banner strong {
+  color: #0f7a44;
+}
+
+:root[data-theme="light"] .players-journey-banner span {
+  color: #3f6b52;
+}
+
+:root[data-theme="light"] .players-banner-court::before,
+:root[data-theme="light"] .players-banner-court::after,
+:root[data-theme="light"] .players-banner-court span {
+  background: #0f7a44;
+}
+
+/* ---- Selected player tabs ---- */
+
+:root[data-theme="light"] .selected-player-panel {
+  border-color: rgba(30, 60, 90, 0.12);
+  background: #ffffff;
+  box-shadow: 0 12px 35px rgba(20, 40, 60, 0.08);
+}
+
+:root[data-theme="light"] .selected-player-tabs {
+  border-bottom-color: rgba(30, 60, 90, 0.12);
+}
+
+:root[data-theme="light"] .selected-player-tabs button {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .selected-player-tabs button:hover {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .selected-player-tabs button.active {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .selected-player-tabs button.active::after {
+  background: #1a9e57;
+}
+
+/* ---- Right panel sections ---- */
+
+:root[data-theme="light"] .selected-section {
+  border-bottom-color: rgba(30, 60, 90, 0.1);
+}
+
+:root[data-theme="light"] .selected-section-header h3,
+:root[data-theme="light"] .selected-section h3 {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .selected-section-header a,
+:root[data-theme="light"] .selected-section-header > span {
+  color: #2f7fd6;
+}
+
+:root[data-theme="light"] .selected-section-header a:hover {
+  color: #1f6bb8;
+}
+
+/* ---- Quick stats ---- */
+
+:root[data-theme="light"] .quick-stat-card {
+  border-color: rgba(30, 60, 90, 0.12);
+  background: #f7f9fb;
+}
+
+:root[data-theme="light"] .quick-stat-card strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .quick-stat-card span {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .quick-green svg {
+  color: #1a9e57;
+}
+
+:root[data-theme="light"] .quick-blue svg {
+  color: #2f7fd6;
+}
+
+:root[data-theme="light"] .quick-cyan svg {
+  color: #1596b3;
+}
+
+:root[data-theme="light"] .quick-yellow svg {
+  color: #c98a12;
+}
+
+/* ---- Surface performance ---- */
+
+:root[data-theme="light"] .surface-performance-row > span {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .surface-performance-track {
+  background: rgba(30, 60, 90, 0.1);
+}
+
+:root[data-theme="light"] .surface-hard {
+  background: #2f7fd6;
+}
+
+:root[data-theme="light"] .surface-clay {
+  background: #c98a12;
+}
+
+:root[data-theme="light"] .surface-grass {
+  background: #1a9e57;
+}
+
+:root[data-theme="light"] .surface-indoor {
+  background: #8a4fe0;
+}
+
+:root[data-theme="light"] .surface-performance-row strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .surface-performance-row small {
+  color: #5c7186;
+}
+
+/* ---- Recent matches ---- */
+
+:root[data-theme="light"] .selected-match-row {
+  border-bottom-color: rgba(30, 60, 90, 0.08);
+}
+
+:root[data-theme="light"] .selected-match-row:hover {
+  background: rgba(20, 60, 40, 0.03);
+}
+
+:root[data-theme="light"] .selected-match-row > div:first-child strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .selected-match-row > div:first-child span {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .selected-result-win {
+  background: #1a9e57;
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .selected-result-loss {
+  background: #d8354a;
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .selected-match-score {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .selected-surface {
+  background: rgba(47, 127, 214, 0.12);
+  color: #2f7fd6;
+}
+
+:root[data-theme="light"] .selected-surface-clay {
+  background: rgba(201, 138, 18, 0.14);
+  color: #c98a12;
+}
+
+:root[data-theme="light"] .selected-surface-grass {
+  background: rgba(26, 158, 87, 0.14);
+  color: #1a9e57;
+}
+
+:root[data-theme="light"] .selected-surface-indoor {
+  background: rgba(138, 79, 224, 0.14);
+  color: #8a4fe0;
+}
+
+:root[data-theme="light"] .selected-empty-state {
+  color: #5c7186;
+}
+
+/* ---- Notes tab ---- */
+
+:root[data-theme="light"] .selected-notes-tab p {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .selected-notes-tab button {
+  border-color: rgba(26, 158, 87, 0.4);
+  background: rgba(26, 158, 87, 0.08);
+  color: #1a9e57;
+}
+
+/* ---- Full profile link ---- */
+
+:root[data-theme="light"] .selected-full-profile {
+  border-color: rgba(30, 60, 90, 0.14);
+  background: #f7f9fb;
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .selected-full-profile:hover {
+  border-color: #1a9e57;
+  color: #1a9e57;
+}
+
+/* ---- Empty / loading ---- */
+
+:root[data-theme="light"] .players-loading,
+:root[data-theme="light"] .players-empty {
+  border-color: rgba(30, 60, 90, 0.12);
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .players-loading {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .players-empty > svg {
+  color: #1a9e57;
+}
+
+:root[data-theme="light"] .players-empty h2 {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .players-empty p {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .players-empty button {
+  background: #1a9e57;
+  color: #ffffff;
+}
+
+/* ---- Add / edit player modal ---- */
+
+:root[data-theme="light"] .player-modal-backdrop {
+  background: rgba(60, 75, 90, 0.35);
+}
+
+:root[data-theme="light"] .player-modal {
+  border-color: rgba(30, 60, 90, 0.12);
+  background: linear-gradient(145deg, #ffffff, #f7f9fb);
+  box-shadow: 0 28px 90px rgba(20, 40, 60, 0.18);
+}
+
+:root[data-theme="light"] .player-modal-header {
+  border-bottom-color: rgba(30, 60, 90, 0.12);
+}
+
+:root[data-theme="light"] .player-modal-header > div > span {
+  color: #1a9e57;
+}
+
+:root[data-theme="light"] .player-modal-header h2 {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .player-modal-header p {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .player-modal-close {
+  border-color: rgba(30, 60, 90, 0.14);
+  background: rgba(20, 60, 40, 0.04);
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .player-modal-close:hover {
+  border-color: #1a9e57;
+  color: #1a9e57;
+}
+
+:root[data-theme="light"] .production-photo-picker {
+  border-color: rgba(30, 60, 90, 0.3);
+  background: #f7f9fb;
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .production-photo-picker:hover {
+  border-color: #1a9e57;
+}
+
+:root[data-theme="light"] .player-form-photo-row strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .player-form-photo-row p {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .production-upload-button {
+  border-color: rgba(26, 158, 87, 0.4);
+  background: rgba(26, 158, 87, 0.08);
+  color: #1a9e57;
+}
+
+:root[data-theme="light"] .player-form-grid label > span {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .player-form-grid input,
+:root[data-theme="light"] .player-form-grid select {
+  border-color: rgba(30, 60, 90, 0.16);
+  background: #ffffff;
+  color: #16222e;
+}
+
+:root[data-theme="light"] .player-form-grid input:focus,
+:root[data-theme="light"] .player-form-grid select:focus {
+  border-color: #1a9e57;
+}
+
+:root[data-theme="light"] .player-form-grid input::placeholder {
+  color: #8a9aa8;
+}
+
+:root[data-theme="light"] .player-modal-error {
+  border-color: rgba(216, 53, 74, 0.32);
+  background: rgba(216, 53, 74, 0.08);
+  color: #b3273c;
+}
+
+:root[data-theme="light"] .player-modal-actions {
+  border-top-color: rgba(30, 60, 90, 0.12);
+}
+
+:root[data-theme="light"] .player-modal-cancel {
+  border-color: rgba(30, 60, 90, 0.16);
+  background: #f2f4f8;
+  color: #4c6070;
+}
+
+:root[data-theme="light"] .player-modal-save {
+  border-color: #1a9e57;
+  background: #1a9e57;
+  color: #ffffff;
+}
+
+/* ---- Modal scrollbar ---- */
+
+:root[data-theme="light"] .player-modal::-webkit-scrollbar-track {
+  background: #f2f4f8;
+}
+
+:root[data-theme="light"] .player-modal::-webkit-scrollbar-thumb {
+  background: rgba(30, 60, 90, 0.25);
+}
