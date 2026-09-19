@@ -1,0 +1,14 @@
+.tf-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 20px; margin-bottom: 4px; border-bottom: 1px solid #293f50; }
+.tf-tabs button[aria-pressed="true"] { background: #d7e6f5; color: #112538; border-color: #d7e6f5; font-weight: 700; }
+.tf-tabs span { margin-left: 8px; font-size: 11px; opacity: .7; }
+.tf-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 22px; }
+.tf-card { display: flex; flex-direction: column; margin-bottom: 0; min-width: 0; }
+.tf-card h2 { line-height: 1.4; margin: 14px 0 20px; overflow-wrap: anywhere; }
+.tf-status { align-self: flex-start; border: 1px solid #776637; border-radius: 5px; padding: 4px 8px; font-size: 10px; background: #403923; color: #edd481; }
+.tf-status-done { color: #b3df9c; background: #254238; border-color: #43644e; }
+.tf-card dl { display: grid; grid-template-columns: 55px minmax(0, 1fr); gap: 10px; font-size: 12px; margin: 0; }
+.tf-card dt { color: #9aafbf; }
+.tf-card dd { margin: 0; overflow-wrap: anywhere; }
+.tf-description { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; flex: 1; margin: 20px 0 24px; }
+@media (max-width: 1150px) { .tf-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .tf-card-grid { grid-template-columns: 1fr; } }

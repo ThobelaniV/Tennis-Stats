@@ -25,6 +25,10 @@ export interface CreateCoachNoteData {
 export type UpdateCoachNoteData =
   CreateCoachNoteData;
 
+export async function getNotes(): Promise<CoachNote[]> {
+  return parseApiResponse<CoachNote[]>(await authFetch('/notes'));
+}
+
 
 export async function getPlayerNotes(
   playerId: number

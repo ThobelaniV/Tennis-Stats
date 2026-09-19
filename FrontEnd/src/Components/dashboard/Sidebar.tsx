@@ -521,12 +521,9 @@ export function Sidebar() {
           )}
 
 
-          <button
-            type="button"
-            className="mp-nav-item mp-nav-button"
-            onClick={() =>
-              navigate('/analytics#coach-notes')
-            }
+          <NavLink
+            to="/notes"
+            className={({ isActive }) => `mp-nav-item${isActive ? ' mp-nav-item-active' : ''}`}
           >
             <span className="mp-nav-icon">
               <NoteIcon size={18} />
@@ -535,15 +532,12 @@ export function Sidebar() {
             <span>
               Coach Notes
             </span>
-          </button>
+          </NavLink>
 
 
-          <button
-            type="button"
-            className="mp-nav-item mp-nav-button"
-            onClick={() =>
-              navigate('/analytics#training-focus')
-            }
+          <NavLink
+            to="/training-focus"
+            className={({ isActive }) => `mp-nav-item${isActive ? ' mp-nav-item-active' : ''}`}
           >
             <span className="mp-nav-icon">
               <TargetIcon size={18} />
@@ -552,7 +546,7 @@ export function Sidebar() {
             <span>
               Training Focus
             </span>
-          </button>
+          </NavLink>
 
 
           <NavLink

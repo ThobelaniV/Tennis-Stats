@@ -97,3 +97,7 @@ export async function deleteTrainingFocus(
     message: string;
   }>(response);
 }
+
+export async function getTrainingFocus(): Promise<TrainingFocusItem[]> {
+  return parseApiResponse<TrainingFocusItem[]>(await authFetch('/training-focus'));
+}

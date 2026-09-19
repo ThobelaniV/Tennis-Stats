@@ -8,6 +8,26 @@ type PageHelpContent = {
 }
 
 export function getPageHelp(pathname: string): PageHelpContent {
+  if (pathname === '/training-focus') {
+    return {
+      title: 'Training focus',
+      steps: [
+        'Add a focus item for a player, optionally linking it to one of their matches.',
+        'Record a title and training plan, then use Mark complete when the goal is achieved.',
+        'Switch to Completed to review or reopen goals. Filter by player or search titles and plans.',
+      ],
+    }
+  }
+  if (pathname === '/notes') {
+    return {
+      title: 'Coach notes',
+      steps: [
+        'Filter notes by player, match or category. Search note text, player names and opponents.',
+        'Use Add Note to select a player and optionally one of their matches. Leave the match empty for a general training note.',
+        'Edit a note to update it, or choose Delete and confirm to remove it permanently.',
+      ],
+    }
+  }
   if (pathname === '/opponents') {
     return {
       title: 'Opponent management',

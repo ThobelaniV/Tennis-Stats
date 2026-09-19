@@ -15,6 +15,8 @@ import LiveMatchPage from '../Pages/liveMatch/LiveMatchPage'
 import AnalyticsPage from '../Pages/analytics/AnalyticsPage'
 import PlayerComparisonPage from '../Pages/compare/PlayerComparisonPage'
 import OpponentsPage from '../Pages/opponents/OpponentsPage'
+import CoachNotesPage from '../Pages/notes/CoachNotesPage'
+import TrainingFocusPage from '../Pages/training/TrainingFocusPage'
 import './AppShell.css'
 
 // React Router doesn't reset scroll position on navigation the way a full
@@ -88,6 +90,8 @@ export function AppRouter() {
                 <Route path="/analytics/:matchId" element={<AnalyticsPage />} />
                 <Route path="/compare" element={<PlayerComparisonPage />} />
                 <Route path="/opponents" element={<OpponentsPage />} />
+                <Route path="/notes" element={<CoachNotesPage />} />
+                <Route path="/training-focus" element={<TrainingFocusPage />} />
                 <Route path="*" element={
                   <section className="route-not-found">
                     <h1>404 — Page not found</h1>
