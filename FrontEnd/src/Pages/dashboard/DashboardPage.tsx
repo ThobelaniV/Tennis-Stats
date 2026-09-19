@@ -379,6 +379,50 @@ function MetricBar({
 }
 
 
+function PlayerTally({
+  value,
+}: {
+  value: number
+}) {
+  const groups = Math.floor(value / 5)
+  const remainder = value % 5
+
+  return (
+    <div
+      className="dashboard-player-tally"
+      aria-label={`Total players: ${value}`}
+    >
+      <span className="dashboard-player-tally-groups" aria-hidden="true">
+        {Array.from({ length: groups }, (_, groupIndex) => (
+          <span
+            className="dashboard-player-tally-group"
+            key={`group-${groupIndex}`}
+          >
+            {Array.from({ length: 5 }, (_, markIndex) => (
+              <span
+                className={`dashboard-player-tally-mark${markIndex === 4 ? ' dashboard-player-tally-mark-total' : ''}`}
+                key={`mark-${markIndex}`}
+              />
+            ))}
+          </span>
+        ))}
+
+        {remainder > 0 && (
+          <span className="dashboard-player-tally-group">
+            {Array.from({ length: remainder }, (_, markIndex) => (
+              <span
+                className="dashboard-player-tally-mark"
+                key={`remainder-${markIndex}`}
+              />
+            ))}
+          </span>
+        )}
+      </span>
+    </div>
+  )
+}
+
+
 function CircularStat({
   value,
   label,
@@ -1217,28 +1261,22 @@ export function DashboardPage() {
         <section className="mp-kpi-grid">
           <article className="mp-kpi-card mp-kpi-blue">
             <div className="mp-kpi-icon">
-              <CalendarIcon />
+              <UsersIcon />
             </div>
 
             <div>
               <span>
-                TOTAL MATCHES
+                TOTAL PLAYERS
               </span>
 
               <strong>
-                {matches.length}
+                {players.length}
               </strong>
 
-              <MetricBar
-                value={matches.length}
-                max={Math.max(matches.length, 10)}
-                accent="var(--dashboard-blue)"
-                label="Total matches"
-              />
+              <PlayerTally value={players.length} />
 
               <small>
-                {completedMatches.length}{' '}
-                completed
+                Registered players
               </small>
             </div>
           </article>

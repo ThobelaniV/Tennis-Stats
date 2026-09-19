@@ -20,6 +20,7 @@ export function GenderIcon({
     <img
       src={sex === "Female" ? "/female.png" : "/male.png"}
       alt={sex}
+      title={sex}
       width={size}
       height={size}
       className={className}

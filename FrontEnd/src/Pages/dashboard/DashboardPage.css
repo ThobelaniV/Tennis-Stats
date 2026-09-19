@@ -1043,6 +1043,58 @@
 }
 
 
+.dashboard-player-tally {
+  min-height: 18px;
+
+  display: flex;
+  align-items: center;
+
+  overflow: hidden;
+}
+
+
+.dashboard-player-tally-groups {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+
+.dashboard-player-tally-group {
+  position: relative;
+
+  width: 22px;
+  height: 17px;
+
+  display: inline-flex;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 1px 2px;
+}
+
+
+.dashboard-player-tally-mark {
+  width: 2px;
+
+  border-radius: 999px;
+
+  background: var(--dashboard-blue);
+}
+
+
+.dashboard-player-tally-mark-total {
+  position: absolute;
+  top: 0;
+  left: 10px;
+
+  height: 19px;
+
+  transform: rotate(58deg);
+  transform-origin: center;
+}
+
+
 .mp-kpi-blue .mp-kpi-icon {
   color: #50b4ff;
 

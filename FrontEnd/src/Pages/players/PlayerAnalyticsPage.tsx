@@ -373,7 +373,6 @@ export function PlayerAnalyticsPage() {
             value: (
               <span className="player-attr-gender">
                 <GenderIcon sex={player.sex} size={16} />
-                {player.sex}
               </span>
             ),
           }
