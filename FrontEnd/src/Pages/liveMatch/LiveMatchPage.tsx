@@ -149,6 +149,7 @@ const Identity = ({
   name,
   age,
   sex,
+  handedness,
   photo,
   form,
   side
@@ -156,6 +157,7 @@ const Identity = ({
   name: string;
   age?: number;
   sex?: string;
+  handedness?: string;
   photo?: string;
   form: FormResult[];
   side: "player" | "opponent";
@@ -172,6 +174,7 @@ const Identity = ({
       <div className="lm-id-meta">
         <span>{typeof age === "number" ? `Age ${age}` : "Age —"}</span>
         <GenderIcon sex={sex} size={20} />
+        {handedness && <span>{handedness === 'Right' ? 'Right-handed' : handedness === 'Left' ? 'Left-handed' : handedness}</span>}
       </div>
     </div>
 
@@ -2787,6 +2790,7 @@ const LiveMatchPage = () => {
           name={opponentName}
           age={match.opponentProfile?.age ?? opponentPlayer?.age}
           sex={match.opponentProfile?.sex !== undefined ? match.opponentProfile.sex ?? undefined : opponentPlayer?.sex}
+          handedness={match.opponentProfile?.handedness !== undefined ? match.opponentProfile.handedness ?? undefined : opponentPlayer?.handedness}
           photo={opponentPlayer?.photo}
           form={opponentForm}
         />

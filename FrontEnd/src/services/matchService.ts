@@ -29,6 +29,7 @@ export interface LiveState {
     player_id?: number;
     age?: number;
     sex?: 'Female' | 'Male' | 'Other' | null;
+    handedness?: 'Right' | 'Left' | 'Ambidextrous' | null;
     form: Array<'W' | 'L'>;
   };
   sets?: Array<{
