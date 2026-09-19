@@ -1,320 +1,557 @@
 import {
   useEffect,
   useMemo,
-  useState
-} from "react";
+  useState,
+} from 'react'
 
 import {
-  Link
-} from "react-router-dom";
+  Link,
+  useNavigate,
+} from 'react-router-dom'
 
 import {
-  Card
-} from "../../Components/dashboard/Card";
+  useAuth,
+} from '../../context/AuthContext'
 
 import {
-  StatTile
-} from "../../Components/dashboard/StatTile";
-
-import {
-  useData
-} from "../../context/DataContext";
-
-import {
-  useAuth
-} from "../../context/AuthContext";
+  useData,
+} from '../../context/DataContext'
 
 import {
   computePlayerStats,
-  rankByPerformance
-} from "../../utils/playerStats";
+} from '../../utils/playerStats'
 
 import {
-  computePointStats
-} from "../../utils/pointStats";
+  computePointStats,
+} from '../../utils/pointStats'
 
 import {
-  formatMatchScore
-} from "../../utils/tennisScoring";
+  formatMatchScore,
+} from '../../utils/tennisScoring'
 
 import {
-  teamAName,
-  teamBName
-} from "../../utils/matchDisplay";
+  fullName,
+} from '../../utils/playerName'
 
 import {
-  fullName
-} from "../../utils/playerName";
+  getPlayers,
+} from '../../services/playerService'
 
 import {
-  initials
-} from "../../utils/initials";
-
-import {
-  CalendarIcon,
-  BellIcon,
-  MedalIcon,
-  PlayersIcon,
-  TrophyIcon
-} from "../../Components/dashboard/icons";
-
-import {
-  GenderIcon
-} from "../../Components/common/GenderIcon";
-
-import {
-  getPlayers
-} from "../../services/playerService";
-
-import {
-  getMatches
-} from "../../services/matchService";
+  getMatches,
+} from '../../services/matchService'
 
 import {
   adaptBackendMatch,
-  adaptBackendPlayer
-} from "../../utils/backendMatch";
+  adaptBackendPlayer,
+} from '../../utils/backendMatch'
 
-import { FirstVisitTutorial } from "../../Components/common/FirstVisitTutorial";
+import type {
+  Match,
+} from '../../types'
 
-import "./DashboardPage.css";
+import './DashboardPage.css'
+
+
+function SearchIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      aria-hidden="true"
+    >
+      <circle
+        cx="11"
+        cy="11"
+        r="7"
+      />
+
+      <path d="m20 20-3.8-3.8" />
+    </svg>
+  )
+}
+
+
+function BellIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+      <path d="M10 21h4" />
+    </svg>
+  )
+}
+
+
+function CalendarIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect
+        x="3"
+        y="5"
+        width="18"
+        height="16"
+        rx="2"
+      />
+
+      <path d="M16 3v4M8 3v4M3 10h18" />
+    </svg>
+  )
+}
+
+
+function TrophyIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M8 21h8" />
+      <path d="M12 17v4" />
+      <path d="M7 4h10v4a5 5 0 0 1-10 0V4Z" />
+      <path d="M7 6H4v2a4 4 0 0 0 4 4" />
+      <path d="M17 6h3v2a4 4 0 0 1-4 4" />
+    </svg>
+  )
+}
+
+
+function TargetIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="9"
+      />
+
+      <circle
+        cx="12"
+        cy="12"
+        r="5"
+      />
+
+      <circle
+        cx="12"
+        cy="12"
+        r="1.5"
+      />
+    </svg>
+  )
+}
+
+
+function BoltIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m13 2-8 12h7l-1 8 8-12h-7l1-8Z" />
+    </svg>
+  )
+}
+
+
+function UsersIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+
+      <circle
+        cx="9"
+        cy="7"
+        r="4"
+      />
+
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  )
+}
+
+
+function ChartIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 19V9" />
+      <path d="M10 19V5" />
+      <path d="M16 19v-7" />
+      <path d="M22 19V2" />
+    </svg>
+  )
+}
+
+
+function ArrowIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  )
+}
+
+
+function TennisBall() {
+  return (
+    <div className="dashboard-tennis-ball">
+      <span className="dashboard-ball-line dashboard-ball-line-left" />
+      <span className="dashboard-ball-line dashboard-ball-line-right" />
+    </div>
+  )
+}
+
+
+function getGreeting() {
+  const hour =
+    new Date().getHours()
+
+  if (hour < 12) {
+    return 'Good morning'
+  }
+
+  if (hour < 18) {
+    return 'Good afternoon'
+  }
+
+  return 'Good evening'
+}
+
+
+function matchDate(
+  match: Match
+) {
+  if (!match.playedAt) {
+    return 'Date TBC'
+  }
+
+  const date =
+    new Date(match.playedAt)
+
+  if (
+    Number.isNaN(
+      date.getTime()
+    )
+  ) {
+    return 'Date TBC'
+  }
+
+  return date.toLocaleDateString(
+    undefined,
+    {
+      day: '2-digit',
+      month: 'short',
+    }
+  )
+}
+
+
+function matchTime(
+  match: Match
+) {
+  if (!match.playedAt) {
+    return ''
+  }
+
+  const date =
+    new Date(match.playedAt)
+
+  if (
+    Number.isNaN(
+      date.getTime()
+    )
+  ) {
+    return ''
+  }
+
+  return date.toLocaleTimeString(
+    undefined,
+    {
+      hour: '2-digit',
+      minute: '2-digit',
+    }
+  )
+}
+
+
+function percentage(
+  value: number
+) {
+  return Math.max(
+    0,
+    Math.min(
+      100,
+      Math.round(value)
+    )
+  )
+}
+
+
+function CircularStat({
+  value,
+  label,
+  accent,
+}: {
+  value: number
+  label: string
+  accent: string
+}) {
+  const safeValue =
+    percentage(value)
+
+  return (
+    <div className="dashboard-circle-stat">
+      <div
+        className="dashboard-circle"
+        style={{
+          background:
+            `conic-gradient(${accent} ${safeValue * 3.6}deg, rgba(122, 148, 168, 0.12) 0deg)`,
+        }}
+      >
+        <div className="dashboard-circle-inner">
+          <strong>
+            {safeValue}%
+          </strong>
+        </div>
+      </div>
+
+      <span>
+        {label}
+      </span>
+    </div>
+  )
+}
 
 
 export function DashboardPage() {
+  const navigate =
+    useNavigate()
 
   const {
-    user
-  } = useAuth();
-
+    user,
+  } = useAuth()
 
   const {
     players,
     matches,
     getPlayer,
     upsertPlayer,
-    upsertMatch
-  } = useData();
-
+    upsertMatch,
+  } = useData()
 
   const [
     loading,
-    setLoading
-  ] =
-    useState(true);
-
+    setLoading,
+  ] = useState(true)
 
   const [
     loadError,
-    setLoadError
-  ] =
-    useState<string | null>(
-      null
-    );
+    setLoadError,
+  ] = useState<string | null>(
+    null
+  )
+
+  const [
+    search,
+    setSearch,
+  ] = useState('')
+
+  const [
+    notificationsOpen,
+    setNotificationsOpen,
+  ] = useState(false)
 
 
-  /*
-   * -----------------------------------------------------
-   * Load dashboard data from FastAPI
-   * -----------------------------------------------------
-   *
-   * The dashboard used to depend entirely on whatever
-   * happened to already exist inside DataContext.
-   *
-   * Now the backend/database is the source of truth.
-   *
-   * We fetch:
-   *
-   * GET /players
-   * GET /matches
-   *
-   * Then adapt the backend objects into the frontend
-   * Player / Match structures and seed DataContext.
-   */
   useEffect(() => {
-
     let cancelled =
-      false;
-
+      false
 
     const loadDashboard =
       async () => {
-
-        setLoading(
-          true
-        );
-
-        setLoadError(
-          null
-        );
-
+        setLoading(true)
+        setLoadError(null)
 
         try {
-
-          /*
-           * Players and matches are independent requests,
-           * so fetch them at the same time.
-           */
           const [
             backendPlayers,
-            backendMatches
+            backendMatches,
           ] =
             await Promise.all([
               getPlayers(),
-              getMatches()
-            ]);
-
+              getMatches(),
+            ])
 
           if (cancelled) {
-            return;
+            return
           }
 
-
-          /*
-           * Put backend players into the shared frontend
-           * store.
-           */
           backendPlayers.forEach(
             backendPlayer => {
-
               upsertPlayer(
                 adaptBackendPlayer(
                   backendPlayer
                 )
-              );
-
+              )
             }
-          );
+          )
 
-
-          /*
-           * Put backend matches into the shared frontend
-           * store.
-           */
           backendMatches.forEach(
             backendMatch => {
-
               upsertMatch(
                 adaptBackendMatch(
                   backendMatch
                 )
-              );
-
+              )
             }
-          );
+          )
+        } catch (error) {
+          console.error(
+            'Failed to load dashboard:',
+            error
+          )
 
-
-      } catch (error) {
-
-        console.error(
-          "Failed to load dashboard data:",
-          error
-        );
-
-
-        if (!cancelled) {
-
-          setLoadError(
-            "Could not load the latest dashboard data."
-          );
-
+          if (!cancelled) {
+            setLoadError(
+              'Could not load the latest dashboard data.'
+            )
+          }
+        } finally {
+          if (!cancelled) {
+            setLoading(false)
+          }
         }
-
-
-      } finally {
-
-        if (!cancelled) {
-
-          setLoading(
-            false
-          );
-
-        }
-
       }
 
-    };
-
-
-    loadDashboard();
-
+    loadDashboard()
 
     return () => {
-
-      cancelled =
-        true;
-
-    };
-
+      cancelled = true
+    }
   }, [
     upsertPlayer,
-    upsertMatch
-  ]);
+    upsertMatch,
+  ])
 
 
-  /*
-   * -----------------------------------------------------
-   * Match groups
-   * -----------------------------------------------------
-   */
-
-  const upcoming =
+  const completedMatches =
     useMemo(
       () =>
         matches.filter(
           match =>
             match.status ===
-            "upcoming"
-        ).sort((first, second) => {
-          const firstDate = first.playedAt
-            ? new Date(first.playedAt).getTime()
-            : Number.MAX_SAFE_INTEGER;
-          const secondDate = second.playedAt
-            ? new Date(second.playedAt).getTime()
-            : Number.MAX_SAFE_INTEGER;
-
-          return firstDate - secondDate;
-        }),
-      [
-        matches
-      ]
-    );
-
-
-  const malePlayers =
-    players.filter(
-      player =>
-        player.sex ===
-        "Male"
-    ).length;
-
-
-  const femalePlayers =
-    players.filter(
-      player =>
-        player.sex ===
-        "Female"
-    ).length;
-
-
-  const completed =
-    useMemo(
-      () =>
-        matches.filter(
-          match =>
-            match.status ===
-            "completed"
+            'completed'
         ),
-      [
+      [matches]
+    )
+
+
+  const upcomingMatches =
+    useMemo(
+      () =>
         matches
-      ]
-    );
+          .filter(
+            match =>
+              match.status ===
+              'upcoming'
+          )
+          .slice()
+          .sort(
+            (
+              first,
+              second
+            ) =>
+              new Date(
+                first.playedAt
+              ).getTime() -
+              new Date(
+                second.playedAt
+              ).getTime()
+          ),
+      [matches]
+    )
 
 
-  /*
-   * -----------------------------------------------------
-   * Player statistics
-   * -----------------------------------------------------
-   */
+  const recentMatches =
+    useMemo(
+      () =>
+        completedMatches
+          .slice()
+          .sort(
+            (
+              first,
+              second
+            ) =>
+              new Date(
+                second.playedAt
+              ).getTime() -
+              new Date(
+                first.playedAt
+              ).getTime()
+          )
+          .slice(0, 4),
+      [completedMatches]
+    )
+
 
   const playerStats =
     useMemo(
@@ -325,89 +562,10 @@ export function DashboardPage() {
         ),
       [
         players,
-        matches
+        matches,
       ]
-    );
+    )
 
-
-  const funServeLeader =
-    useMemo(
-      () =>
-        players
-          .map(
-            player => {
-              const playerMatches =
-                matches.filter(
-                  match =>
-                    match.playerAId ===
-                    player.id
-                );
-
-              const serveStats =
-                computePointStats(
-                  playerMatches.flatMap(
-                    match =>
-                      match.pointLog ??
-                      []
-                  )
-                );
-
-              return {
-                player,
-                firstServePercentage:
-                  serveStats.firstServePercentage,
-                totalPoints:
-                  serveStats.totalPoints
-              };
-            }
-          )
-          .filter(
-            candidate =>
-              candidate.totalPoints >
-              0
-          )
-          .sort(
-            (first, second) =>
-              second.firstServePercentage -
-              first.firstServePercentage
-          )[0],
-      [
-        players,
-        matches
-      ]
-    );
-
-
-  /*
-   * Top three players who have completed at least
-   * one match.
-   */
-  const topPerformers =
-    useMemo(
-      () =>
-        rankByPerformance(
-          playerStats
-        )
-          .filter(
-            stats =>
-              stats.completedMatches >
-              0
-          )
-          .slice(
-            0,
-            6
-          ),
-      [
-        playerStats
-      ]
-    );
-
-
-  /*
-   * -----------------------------------------------------
-   * Overall coach win rate
-   * -----------------------------------------------------
-   */
 
   const totalWins =
     playerStats.reduce(
@@ -418,922 +576,1323 @@ export function DashboardPage() {
         sum +
         stats.wins,
       0
-    );
-
-
-  const totalCompleted =
-    playerStats.reduce(
-      (
-        sum,
-        stats
-      ) =>
-        sum +
-        stats.completedMatches,
-      0
-    );
+    )
 
 
   const overallWinRate =
-    totalCompleted >
-    0
-
+    completedMatches.length > 0
       ? Math.round(
           (
             totalWins /
-            totalCompleted
+            completedMatches.length
           ) *
-          100
+            100
         )
+      : 0
 
-      : 0;
 
-
-  /*
-   * -----------------------------------------------------
-   * Recent completed matches
-   * -----------------------------------------------------
-   *
-   * Prefer the actual match date rather than relying
-   * on the order returned by the backend.
-   */
-  const recentCompleted =
+  const setsWon =
     useMemo(
       () =>
-        completed
-          .slice()
-          .sort(
-            (
-              first,
-              second
-            ) => {
-
-              const firstTime =
-                first.playedAt
-                  ? new Date(
-                      first.playedAt
-                    ).getTime()
-                  : 0;
-
-
-              const secondTime =
-                second.playedAt
-                  ? new Date(
-                      second.playedAt
-                    ).getTime()
-                  : 0;
-
-
-              return (
-                secondTime -
-                firstTime
-              );
-
-            }
-          )
-          .slice(0, 12),
-      [
-        completed
-      ]
-    );
-
-
-  const liveMatches =
-    useMemo(
-      () =>
-        matches.filter(
-          match =>
-            match.status ===
-            "in_progress"
+        completedMatches.reduce(
+          (
+            total,
+            match
+          ) =>
+            total +
+            match.state.sets.filter(
+              set =>
+                set.a >
+                set.b
+            ).length,
+          0
         ),
+      [completedMatches]
+    )
+
+
+  const allPoints =
+    useMemo(
+      () =>
+        matches.flatMap(
+          match =>
+            match.pointLog ??
+            []
+        ),
+      [matches]
+    )
+
+
+  const pointStats =
+    useMemo(
+      () =>
+        computePointStats(
+          allPoints
+        ),
+      [allPoints]
+    )
+
+
+  const totalAces =
+    pointStats.aces
+
+
+  const averageAces =
+    completedMatches.length > 0
+      ? (
+          totalAces /
+          completedMatches.length
+        ).toFixed(1)
+      : '0.0'
+
+
+  const firstServe =
+    pointStats.firstServePercentage
+
+
+  const firstServeWon =
+    pointStats.firstServePointsWonPercentage
+
+
+  const secondServeWon =
+    pointStats.secondServePointsWonPercentage
+
+
+  const rallyWon =
+    pointStats.rallyWinPercentage
+
+
+  const surfaceStats =
+    useMemo(
+      () => {
+        const surfaces = [
+          'Hard',
+          'Clay',
+          'Grass',
+        ] as const
+
+        return surfaces.map(
+          surface => {
+            const surfaceMatches =
+              completedMatches.filter(
+                match =>
+                  match.surface ===
+                  surface
+              )
+
+            const wins =
+              surfaceMatches.filter(
+                match =>
+                  match.state
+                    .winner === 'A'
+              ).length
+
+            const winRate =
+              surfaceMatches.length >
+              0
+                ? Math.round(
+                    (
+                      wins /
+                      surfaceMatches.length
+                    ) *
+                      100
+                  )
+                : 0
+
+            return {
+              surface,
+              wins,
+              total:
+                surfaceMatches.length,
+              winRate,
+            }
+          }
+        )
+      },
+      [completedMatches]
+    )
+
+
+  const trendData =
+    useMemo(
+      () => {
+        const ordered =
+          completedMatches
+            .slice()
+            .sort(
+              (
+                first,
+                second
+              ) =>
+                new Date(
+                  first.playedAt
+                ).getTime() -
+                new Date(
+                  second.playedAt
+                ).getTime()
+            )
+            .slice(-6)
+
+        let wins = 0
+
+        return ordered.map(
+          (
+            match,
+            index
+          ) => {
+            if (
+              match.state
+                .winner === 'A'
+            ) {
+              wins += 1
+            }
+
+            return {
+              label:
+                new Date(
+                  match.playedAt
+                ).toLocaleDateString(
+                  undefined,
+                  {
+                    month:
+                      'short',
+                  }
+                ),
+              value:
+                Math.round(
+                  (
+                    wins /
+                    (index + 1)
+                  ) *
+                    100
+                ),
+            }
+          }
+        )
+      },
+      [completedMatches]
+    )
+
+
+  const chartPoints =
+    useMemo(
+      () => {
+        if (
+          trendData.length ===
+          0
+        ) {
+          return [
+            {
+              x: 10,
+              y: 76,
+              value: 0,
+            },
+            {
+              x: 90,
+              y: 76,
+              value: 0,
+            },
+          ]
+        }
+
+        return trendData.map(
+          (
+            item,
+            index
+          ) => {
+            const x =
+              trendData.length ===
+              1
+                ? 50
+                : 8 +
+                  (
+                    index /
+                    (
+                      trendData.length -
+                      1
+                    )
+                  ) *
+                    84
+
+            const y =
+              82 -
+              item.value *
+                0.66
+
+            return {
+              x,
+              y,
+              value:
+                item.value,
+            }
+          }
+        )
+      },
+      [trendData]
+    )
+
+
+  const chartPolyline =
+    chartPoints
+      .map(
+        point =>
+          `${point.x},${point.y}`
+      )
+      .join(' ')
+
+
+  const nextMatch =
+    upcomingMatches[0]
+
+
+  const firstName =
+    user?.name
+      ?.trim()
+      .split(/\s+/)[0] ||
+    'Coach'
+
+
+  const initials =
+    user?.name
+      ? user.name
+          .split(/\s+/)
+          .map(
+            part =>
+              part[0]
+          )
+          .join('')
+          .slice(0, 2)
+          .toUpperCase()
+      : 'MP'
+
+
+  const filteredPlayers =
+    useMemo(
+      () => {
+        const query =
+          search
+            .trim()
+            .toLowerCase()
+
+        if (!query) {
+          return []
+        }
+
+        return players
+          .filter(
+            player =>
+              fullName(player)
+                .toLowerCase()
+                .includes(query)
+          )
+          .slice(0, 5)
+      },
       [
-        matches
+        search,
+        players,
       ]
-    );
-
-
-  const livePointLabel = (
-    points: number
-  ) =>
-    [
-      "0",
-      "15",
-      "30",
-      "40"
-    ][points] ?? "AD";
+    )
 
 
   const notifications =
-    useMemo(
-      () => {
-        const upcomingReminders = upcoming
-          .slice(0, 3)
-          .map(match => ({
-            id: `match-${match.id}`,
-            text: `${teamAName(match, getPlayer)} vs ${teamBName(match, getPlayer)}`,
-            detail: match.playedAt
-              ? new Date(match.playedAt).toLocaleDateString(undefined, {
-                  month: "short",
-                  day: "numeric"
-                })
-              : "Date to be confirmed",
-            to: `/matches/${match.id}`
-          }));
-
-        if (funServeLeader) {
-          upcomingReminders.push({
-            id: `fact-${funServeLeader.player.id}`,
-            text: `${fullName(funServeLeader.player)} has a ${funServeLeader.firstServePercentage}% first-serve rate`,
-            detail: "Player fact",
-            to: `/players/${funServeLeader.player.id}`
-          });
-        }
-
-        return upcomingReminders;
-      },
-      [
-        upcoming,
-        getPlayer,
-        funServeLeader
-      ]
-    );
-
-
-  const [
-    notificationsOpen,
-    setNotificationsOpen
-  ] =
-    useState(false);
-
-
-  const [
-    helpOpen,
-    setHelpOpen
-  ] =
-    useState(false);
+    upcomingMatches.slice(
+      0,
+      3
+    )
 
 
   return (
+    <main className="mp-dashboard">
+      <header className="mp-dashboard-topbar">
+        <div className="mp-dashboard-search-wrap">
+          <div className="mp-dashboard-search">
+            <SearchIcon />
 
-    <div className="page">
+            <input
+              type="search"
+              value={search}
+              onChange={event =>
+                setSearch(
+                  event.target.value
+                )
+              }
+              placeholder="Search players, matches..."
+              aria-label="Search MatchPoint"
+            />
 
-      <header className="page-header">
+            <kbd>
+              ⌘ K
+            </kbd>
+          </div>
 
-        <div>
+          {search.trim() &&
+            (
+              <div className="mp-search-results">
+                {filteredPlayers.length >
+                0 ? (
+                  filteredPlayers.map(
+                    player => (
+                      <button
+                        type="button"
+                        key={
+                          player.id
+                        }
+                        onClick={() => {
+                          setSearch('')
+                          navigate(
+                            `/players/${player.id}`
+                          )
+                        }}
+                      >
+                        <span className="mp-search-avatar">
+                          {player.photo ? (
+                            <img
+                              src={
+                                player.photo
+                              }
+                              alt=""
+                            />
+                          ) : (
+                            fullName(
+                              player
+                            )
+                              .slice(
+                                0,
+                                1
+                              )
+                              .toUpperCase()
+                          )}
+                        </span>
 
-          <h1>
-            Welcome back
-            {
-              user?.name
-                ? `, ${
-                    user.name
-                      .split(" ")[0]
-                  }`
-                : ""
-            }
-          </h1>
+                        <span>
+                          <strong>
+                            {fullName(
+                              player
+                            )}
+                          </strong>
 
-
-          <p className="page-subtitle">
-            Here's what's happening across your matches.
-          </p>
-
+                          <small>
+                            Player
+                          </small>
+                        </span>
+                      </button>
+                    )
+                  )
+                ) : (
+                  <p>
+                    No players
+                    found.
+                  </p>
+                )}
+              </div>
+            )}
         </div>
 
 
-        <div className="dashboard-header-actions">
-          <Link
-            className="btn-primary"
-            to="/match/new"
-          >
-            + New Match
-          </Link>
-
-          <div className="dashboard-notifications">
+        <div className="mp-topbar-actions">
+          <div className="mp-dashboard-notifications">
             <button
               type="button"
-              className="notification-button"
-              aria-label="Open coach notifications"
-              aria-expanded={notificationsOpen}
-              onClick={() => setNotificationsOpen(open => !open)}
+              className="mp-topbar-icon-button"
+              aria-label="Notifications"
+              onClick={() =>
+                setNotificationsOpen(
+                  open =>
+                    !open
+                )
+              }
             >
-              <BellIcon size={21} />
-              {notifications.length > 0 && (
-                <span className="notification-count">
-                  {notifications.length}
-                </span>
+              <BellIcon />
+
+              {notifications.length >
+                0 && (
+                <span className="mp-notification-dot" />
               )}
             </button>
 
             {notificationsOpen && (
-              <div className="notification-popover" role="status">
-                <div className="notification-popover-header">
-                  <strong>Coach reminders</strong>
-                  <button
-                    type="button"
-                    className="notification-close"
-                    aria-label="Close notifications"
-                    onClick={() => setNotificationsOpen(false)}
-                  >
-                    ×
-                  </button>
+              <div className="mp-notification-menu">
+                <div className="mp-notification-menu-header">
+                  <strong>
+                    Upcoming
+                  </strong>
+
+                  <span>
+                    {
+                      notifications.length
+                    }
+                  </span>
                 </div>
 
-                {notifications.length > 0 ? (
-                  <div className="notification-list">
-                    {notifications.map(notification => (
+                {notifications.length >
+                0 ? (
+                  notifications.map(
+                    match => (
                       <Link
-                        key={notification.id}
-                        to={notification.to}
-                        className="notification-item"
-                        onClick={() => setNotificationsOpen(false)}
+                        key={
+                          match.id
+                        }
+                        to={`/matches/${match.id}`}
+                        onClick={() =>
+                          setNotificationsOpen(
+                            false
+                          )
+                        }
                       >
-                        <span>{notification.text}</span>
-                        <small>{notification.detail}</small>
+                        <strong>
+                          vs{' '}
+                          {
+                            match.playerBName
+                          }
+                        </strong>
+
+                        <span>
+                          {matchDate(
+                            match
+                          )}
+                          {' · '}
+                          {matchTime(
+                            match
+                          )}
+                        </span>
                       </Link>
-                    ))}
-                  </div>
+                    )
+                  )
                 ) : (
-                  <p className="notification-empty">
-                    No new reminders today.
+                  <p>
+                    No upcoming
+                    matches.
                   </p>
                 )}
               </div>
             )}
           </div>
 
-          <div className="dashboard-help">
-            <button
-              type="button"
-              className="notification-button"
-              aria-label={
-                helpOpen
-                  ? "Hide dashboard help"
-                  : "Open dashboard help"
-              }
-              aria-expanded={helpOpen}
-              onClick={() => setHelpOpen(open => !open)}
-            >
-              <span className="app-icon app-icon-help" style={{ width: 21, height: 21 }} aria-hidden="true" />
-            </button>
 
-            {helpOpen && (
-              <div className="notification-popover" role="note">
-                <div className="notification-popover-header">
-                  <strong>Dashboard navigation</strong>
-                  <button
-                    type="button"
-                    className="notification-close"
-                    aria-label="Close help"
-                    onClick={() => setHelpOpen(false)}
-                  >
-                    ×
-                  </button>
-                </div>
-
-                <div className="dashboard-help-body">
-                  <p>
-                    Use the sidebar to move between Dashboard, Players, Matches and Analytics.
-                  </p>
-                  <p>
-                    Select upcoming, live or recent match cards to open their details or scoring screen.
-                  </p>
-                  <p>
-                    Use the notification bell for upcoming-match reminders and player facts.
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-      </header>
-
-      <FirstVisitTutorial
-        pageKey="dashboard"
-        title="Your coaching home base"
-        description="See your roster, overall win rate, upcoming matches and live scores at a glance, plus a leaderboard of your top performers and their recent results. Everything else in the app is one click away from here."
-        screenshot="/tutorial/dashboard.png"
-      />
-
-      {/*
-       * Backend loading status.
-       */}
-      {loading && (
-
-        <p className="page-subtitle">
-          Loading latest dashboard data...
-        </p>
-
-      )}
-
-
-      {/*
-       * If Render/RDS cannot be reached, keep the page
-       * visible but tell the coach the latest data could
-       * not be refreshed.
-       */}
-      {loadError && (
-
-        <p
-          className="empty-state"
-          role="alert"
-        >
-          {loadError}
-        </p>
-
-      )}
-
-
-      {/*
-       * -------------------------------------------------
-       * Dashboard summary
-       * -------------------------------------------------
-       */}
-
-      <div className="dashboard-stat-grid">
-
-        <StatTile
-          label="Players"
-          value={
-            <div className="dashboard-gender-players">
-              <span className="dashboard-gender-player-group" title={`${malePlayers} male players`}>
-                {Array.from({ length: malePlayers }).map((_, index) => (
-                  <span key={`male-${index}`} className="dashboard-gender-icon" aria-label="male player">
-                    <GenderIcon sex="Male" size={14} />
-                  </span>
-                ))}
-              </span>
-
-              <span className="dashboard-gender-player-group" title={`${femalePlayers} female players`}>
-                {Array.from({ length: femalePlayers }).map((_, index) => (
-                  <span key={`female-${index}`} className="dashboard-gender-icon" aria-label="female player">
-                    <GenderIcon sex="Female" size={14} />
-                  </span>
-                ))}
-              </span>
-            </div>
-          }
-          to="/players"
-          icon={
-            PlayersIcon
-          }
-        />
-
-
-        <StatTile
-          label="Overall win rate"
-          value={
-            totalCompleted ===
-            0
-
-              ? "—"
-
-              : `${overallWinRate}%`
-          }
-          progress={
-            totalCompleted ===
-            0
-
-              ? 0
-
-              : overallWinRate
-          }
-          icon={
-            TrophyIcon
-          }
-        />
-
-
-        <StatTile
-          label="Upcoming matches"
-          value={
-            upcoming.length
-          }
-          to="/matches"
-          state={{ filter: "Upcoming" }}
-          icon={
-            CalendarIcon
-          }
-        />
-
-        <Card className="fun-stats-card">
-
-          <div className="fun-stats-heading">
-            <h3>
-              🕺🏆 Fun stats
-            </h3>
-
-            <span>
-              Best first serve rate
-            </span>
-
-          </div>
-
-          {funServeLeader ? (
-            <Link
-              to={`/players/${funServeLeader.player.id}`}
-              className="fun-stats-player"
-            >
-              {funServeLeader.player.photo ? (
+          <button
+            type="button"
+            className="mp-topbar-profile"
+          >
+            <span className="mp-topbar-avatar">
+              {user?.avatar ? (
                 <img
-                  className="fun-stats-photo"
-                  src={funServeLeader.player.photo}
-                  alt={fullName(funServeLeader.player)}
+                  src={
+                    user.avatar
+                  }
+                  alt=""
                 />
               ) : (
-                <span className="fun-stats-photo fun-stats-photo-fallback">
-                  {initials(fullName(funServeLeader.player))}
-                </span>
+                initials
               )}
-
-              <span className="fun-stats-copy">
-                <strong>
-                  {fullName(funServeLeader.player)}
-                </strong>
-
-                <span>
-                  {funServeLeader.firstServePercentage}% first serves in
-                </span>
-              </span>
-            </Link>
-          ) : (
-            <p className="empty-state">
-              Record serve points to unlock fun stats.
-            </p>
-          )}
-
-        </Card>
-
-      </div>
-
-
-      <Card className="dashboard-live-card">
-
-        <div className="dashboard-live-header">
-          <h3 className="heading-icon">
-            <span className="dashboard-live-dot" />
-            Live matches
-          </h3>
-
-          {liveMatches.length > 0 && (
-            <span className="dashboard-live-count">
-              {liveMatches.length} live
             </span>
-          )}
+
+            <span className="mp-topbar-profile-copy">
+              <strong>
+                {user?.name ||
+                  'MatchPoint Coach'}
+              </strong>
+
+              <small>
+                Coach
+              </small>
+            </span>
+
+            <span className="mp-profile-arrow">
+              ▾
+            </span>
+          </button>
         </div>
+      </header>
 
-        {liveMatches.length === 0 ? (
-          <p className="empty-state">
-            No matches are live right now.
-          </p>
-        ) : (
-          <div className="dashboard-live-list">
-            {liveMatches.map(match => {
-              const currentSet = match.state.sets[match.state.sets.length - 1] ?? { a: 0, b: 0 };
-              const gamePoints = match.gamePoints ?? { a: 0, b: 0 };
-              const playerName = teamAName(match, getPlayer);
-              const opponentName = teamBName(match, getPlayer);
 
-              return (
-                <Link
-                  key={match.id}
-                  to={`/matches/${match.id}`}
-                  className="dashboard-live-match"
-                >
-                  <div className="dashboard-live-match-heading">
-                    <strong>{playerName} <span>vs</span> {opponentName}</strong>
-                    <span className="dashboard-live-label">LIVE</span>
-                  </div>
-
-                  <div className="dashboard-live-score" aria-label="Current live score">
-                    <span>{match.state.sets.map(set => `${set.a}-${set.b}`).join("  ") || "0-0"}</span>
-                    <strong>{currentSet.a}-{currentSet.b}</strong>
-                    <span>{livePointLabel(gamePoints.a)}-{livePointLabel(gamePoints.b)}</span>
-                  </div>
-
-                  <div className="dashboard-live-meta">
-                    <span>{match.currentServer === "A" ? `${playerName} serving` : `${opponentName} serving`}</span>
-                    <span>Continue scoring →</span>
-                  </div>
-                </Link>
-              );
-            })}
+      <div className="mp-dashboard-content">
+        {loadError && (
+          <div className="mp-dashboard-error">
+            {loadError}
           </div>
         )}
 
-      </Card>
+
+        <section className="mp-dashboard-hero-grid">
+          <div className="mp-dashboard-hero">
+            <div className="mp-hero-copy">
+              <p>
+                {getGreeting()},
+              </p>
+
+              <h1>
+                {firstName}
+              </h1>
+
+              <span>
+                Ready to make
+                today count?
+              </span>
+
+              <Link
+                to="/analytics"
+                className="mp-hero-link"
+              >
+                VIEW TODAY'S
+                INSIGHTS
+                <ArrowIcon />
+              </Link>
+            </div>
+
+            <div className="mp-hero-court">
+              <div className="mp-court-glow" />
+              <div className="mp-court-line mp-court-line-one" />
+              <div className="mp-court-line mp-court-line-two" />
+              <div className="mp-court-line mp-court-line-three" />
+              <div className="mp-court-line mp-court-line-four" />
+
+              <div className="mp-hero-ball-shadow" />
+
+              <TennisBall />
+            </div>
+          </div>
 
 
-      {/*
-       * -------------------------------------------------
-       * Top performers
-       * -------------------------------------------------
-       */}
+          <div className="mp-daily-quote">
+            <div className="mp-quote-header">
+              <span>
+                “
+              </span>
 
-      <Card>
+              <strong>
+                DAILY QUOTE
+              </strong>
+            </div>
 
-        <h3 className="heading-icon">
+            <blockquote>
+              Success is a
+              journey, not a
+              destination. The
+              doing is often more
+              important than the
+              outcome.
+            </blockquote>
 
-          <TrophyIcon
-            size={
-              18
-            }
-          />
-
-          Top performers
-
-        </h3>
-
-
-        {
-          !loading &&
-          topPerformers.length ===
-            0 && (
-
-            <p className="empty-state">
-              Complete a match to see your top performing players here.
+            <p>
+              — Arthur Ashe
             </p>
+          </div>
+        </section>
 
-          )
-        }
+
+        <section className="mp-kpi-grid">
+          <article className="mp-kpi-card mp-kpi-blue">
+            <div className="mp-kpi-icon">
+              <CalendarIcon />
+            </div>
+
+            <div>
+              <span>
+                TOTAL MATCHES
+              </span>
+
+              <strong>
+                {matches.length}
+              </strong>
+
+              <small>
+                {completedMatches.length}{' '}
+                completed
+              </small>
+            </div>
+          </article>
 
 
-        <ol className="performer-list">
+          <article className="mp-kpi-card mp-kpi-green">
+            <div className="mp-kpi-icon">
+              <TrophyIcon />
+            </div>
 
-          {
-            topPerformers.map(
-              (
-                stats,
-                index
-              ) => {
+            <div>
+              <span>
+                WIN RATE
+              </span>
 
-                /*
-                 * Find this player's nearest upcoming
-                 * match.
-                 */
-                const upcomingMatches =
-                  matches
-                    .filter(
-                      match =>
-                        match.status ===
-                          "upcoming" &&
-                        (
-                          match.playerAId ===
-                            stats.player.id ||
-                          (
-                            match.playerBId &&
-                            match.playerBId ===
-                              stats.player.id
-                          )
-                        )
+              <strong>
+                {overallWinRate}%
+              </strong>
+
+              <small>
+                {totalWins}{' '}
+                match wins
+              </small>
+            </div>
+          </article>
+
+
+          <article className="mp-kpi-card mp-kpi-purple">
+            <div className="mp-kpi-icon">
+              <TargetIcon />
+            </div>
+
+            <div>
+              <span>
+                SETS WON
+              </span>
+
+              <strong>
+                {setsWon}
+              </strong>
+
+              <small>
+                Across completed
+                matches
+              </small>
+            </div>
+          </article>
+
+
+          <article className="mp-kpi-card mp-kpi-yellow">
+            <div className="mp-kpi-icon">
+              <BoltIcon />
+            </div>
+
+            <div>
+              <span>
+                AVG. ACES
+              </span>
+
+              <strong>
+                {averageAces}
+              </strong>
+
+              <small>
+                {totalAces}{' '}
+                total aces
+              </small>
+            </div>
+          </article>
+        </section>
+
+
+        <section className="mp-dashboard-main-grid">
+          <article className="mp-dashboard-panel mp-recent-panel">
+            <div className="mp-panel-heading">
+              <div>
+                <h2>
+                  Recent Matches
+                </h2>
+
+                <p>
+                  Your latest
+                  results
+                </p>
+              </div>
+
+              <Link to="/matches">
+                View all
+                <ArrowIcon />
+              </Link>
+            </div>
+
+            <div className="mp-recent-list">
+              {recentMatches.length >
+              0 ? (
+                recentMatches.map(
+                  match => {
+                    const player =
+                      getPlayer(
+                        match.playerAId
+                      )
+
+                    const won =
+                      match.state
+                        .winner ===
+                      'A'
+
+                    return (
+                      <Link
+                        key={
+                          match.id
+                        }
+                        to={`/matches/${match.id}`}
+                        className="mp-recent-match"
+                      >
+                        <div className="mp-recent-player">
+                          <span className="mp-recent-avatar">
+                            {player?.photo ? (
+                              <img
+                                src={
+                                  player.photo
+                                }
+                                alt=""
+                              />
+                            ) : (
+                              fullName(
+                                player
+                              )
+                                .slice(
+                                  0,
+                                  1
+                                )
+                                .toUpperCase()
+                            )}
+                          </span>
+
+                          <div>
+                            <strong>
+                              {fullName(
+                                player
+                              )}
+                            </strong>
+
+                            <small>
+                              vs{' '}
+                              {
+                                match.playerBName
+                              }
+                            </small>
+                          </div>
+                        </div>
+
+                        <span className="mp-match-date">
+                          {matchDate(
+                            match
+                          )}
+                        </span>
+
+                        <span
+                          className={
+                            won
+                              ? 'mp-result-badge mp-result-win'
+                              : 'mp-result-badge mp-result-loss'
+                          }
+                        >
+                          {won
+                            ? 'W'
+                            : 'L'}
+                        </span>
+
+                        <strong className="mp-match-score">
+                          {formatMatchScore(
+                            match.state
+                          )}
+                        </strong>
+                      </Link>
                     )
-                    .sort(
-                      (
-                        first,
-                        second
-                      ) => {
+                  }
+                )
+              ) : (
+                <div className="mp-empty-dashboard-state">
+                  <TrophyIcon />
 
-                        const firstTime =
-                          first.playedAt
-                            ? new Date(
-                                first.playedAt
-                              ).getTime()
-                            : Number.MAX_SAFE_INTEGER;
+                  <strong>
+                    No completed
+                    matches yet
+                  </strong>
+
+                  <span>
+                    Your latest
+                    results will
+                    appear here.
+                  </span>
+                </div>
+              )}
+            </div>
+          </article>
 
 
-                        const secondTime =
-                          second.playedAt
-                            ? new Date(
-                                second.playedAt
-                              ).getTime()
-                            : Number.MAX_SAFE_INTEGER;
+          <article className="mp-dashboard-panel mp-trend-panel">
+            <div className="mp-panel-heading">
+              <div>
+                <h2>
+                  Win Rate Trend
+                </h2>
 
+                <p>
+                  Recent performance
+                </p>
+              </div>
 
-                        return (
-                          firstTime -
-                          secondTime
-                        );
+              <Link to="/analytics">
+                Details
+                <ArrowIcon />
+              </Link>
+            </div>
 
+            <div className="mp-trend-summary">
+              <strong>
+                {overallWinRate}%
+              </strong>
+
+              <span>
+                CURRENT WIN RATE
+              </span>
+            </div>
+
+            <div className="mp-trend-chart">
+              <div className="mp-chart-grid">
+                <span className="mp-grid-line mp-grid-25" />
+                <span className="mp-grid-line mp-grid-50" />
+                <span className="mp-grid-line mp-grid-75" />
+              </div>
+
+              <svg
+                viewBox="0 0 100 90"
+                preserveAspectRatio="none"
+                aria-label="Win rate trend"
+              >
+                <defs>
+                  <linearGradient
+                    id="dashboardTrendFill"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="0%"
+                      stopColor="#3cf277"
+                      stopOpacity="0.28"
+                    />
+
+                    <stop
+                      offset="100%"
+                      stopColor="#3cf277"
+                      stopOpacity="0"
+                    />
+                  </linearGradient>
+                </defs>
+
+                <polygon
+                  points={`8,84 ${chartPolyline} 92,84`}
+                  fill="url(#dashboardTrendFill)"
+                />
+
+                <polyline
+                  points={
+                    chartPolyline
+                  }
+                  fill="none"
+                  stroke="#42f579"
+                  strokeWidth="1.6"
+                  vectorEffect="non-scaling-stroke"
+                />
+
+                {chartPoints.map(
+                  (
+                    point,
+                    index
+                  ) => (
+                    <circle
+                      key={
+                        index
                       }
-                    );
+                      cx={
+                        point.x
+                      }
+                      cy={
+                        point.y
+                      }
+                      r="1.7"
+                      fill="#071521"
+                      stroke="#42f579"
+                      strokeWidth="1"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  )
+                )}
+              </svg>
+
+              <div className="mp-chart-labels">
+                {trendData.length >
+                0 ? (
+                  trendData.map(
+                    (
+                      item,
+                      index
+                    ) => (
+                      <span
+                        key={`${item.label}-${index}`}
+                      >
+                        {
+                          item.label
+                        }
+                      </span>
+                    )
+                  )
+                ) : (
+                  <>
+                    <span>
+                      —
+                    </span>
+                    <span>
+                      —
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+          </article>
 
 
-                const nextMatch =
-                  upcomingMatches[0];
+          <article className="mp-dashboard-panel mp-upcoming-panel">
+            <div className="mp-panel-heading">
+              <div>
+                <h2>
+                  Upcoming Match
+                </h2>
 
+                <p>
+                  Next on your
+                  schedule
+                </p>
+              </div>
 
-                const nextOpponent =
-                  nextMatch
+              <CalendarIcon />
+            </div>
 
-                    ? nextMatch.playerAId ===
-                        stats.player.id
-
-                      ? teamBName(
-                          nextMatch,
-                          getPlayer
-                        )
-
-                      : teamAName(
-                          nextMatch,
-                          getPlayer
-                        )
-
-                    : "No upcoming match";
-
-
-                const nextMatchDate =
-                  nextMatch?.playedAt
-
-                    ? new Date(
-                        nextMatch.playedAt
-                      ).toLocaleDateString(
+            {nextMatch ? (
+              <>
+                <div className="mp-upcoming-date">
+                  <span>
+                    {new Date(
+                      nextMatch.playedAt
+                    )
+                      .toLocaleDateString(
                         undefined,
                         {
                           month:
-                            "short",
-
-                          day:
-                            "numeric"
+                            'short',
                         }
                       )
+                      .toUpperCase()}
+                  </span>
 
-                    : "TBD";
+                  <strong>
+                    {new Date(
+                      nextMatch.playedAt
+                    ).getDate()}
+                  </strong>
+                </div>
 
+                <div className="mp-upcoming-matchup">
+                  <strong>
+                    {fullName(
+                      getPlayer(
+                        nextMatch.playerAId
+                      )
+                    )}
+                  </strong>
 
-                const displayName =
-                  fullName(stats.player);
+                  <span>
+                    VS
+                  </span>
 
-                const avatarInitials =
-                  initials(displayName);
-
-                return (
-
-                  <li
-                    key={
-                      stats.player.id
+                  <strong>
+                    {
+                      nextMatch.playerBName
                     }
+                  </strong>
+                </div>
+
+                <div className="mp-upcoming-meta">
+                  <span>
+                    <CalendarIcon />
+
+                    {matchTime(
+                      nextMatch
+                    ) ||
+                      'Time TBC'}
+                  </span>
+
+                  <span>
+                    ◉{' '}
+                    {nextMatch.surface}
+                  </span>
+                </div>
+
+                <Link
+                  to={`/matches/${nextMatch.id}`}
+                  className="mp-upcoming-button"
+                >
+                  View Match
+                </Link>
+              </>
+            ) : (
+              <div className="mp-empty-upcoming">
+                <CalendarIcon />
+
+                <strong>
+                  Nothing scheduled
+                </strong>
+
+                <p>
+                  Create your next
+                  match when you're
+                  ready.
+                </p>
+
+                <Link to="/match/new">
+                  + New Match
+                </Link>
+              </div>
+            )}
+          </article>
+        </section>
+
+
+        <section className="mp-dashboard-secondary-grid">
+          <article className="mp-dashboard-panel mp-key-stats-panel">
+            <div className="mp-panel-heading">
+              <div>
+                <h2>
+                  Key Statistics
+                </h2>
+
+                <p>
+                  Across recorded
+                  points
+                </p>
+              </div>
+
+              <Link to="/analytics">
+                View analytics
+                <ArrowIcon />
+              </Link>
+            </div>
+
+            <div className="mp-circle-grid">
+              <CircularStat
+                value={
+                  firstServe
+                }
+                label="1st Serve"
+                accent="#42f579"
+              />
+
+              <CircularStat
+                value={
+                  firstServeWon
+                }
+                label="1st Serve Won"
+                accent="#42a5ff"
+              />
+
+              <CircularStat
+                value={
+                  secondServeWon
+                }
+                label="2nd Serve Won"
+                accent="#b468ff"
+              />
+
+              <CircularStat
+                value={
+                  rallyWon
+                }
+                label="Rally Won"
+                accent="#ffcf48"
+              />
+            </div>
+          </article>
+
+
+          <article className="mp-dashboard-panel mp-surface-panel">
+            <div className="mp-panel-heading">
+              <div>
+                <h2>
+                  Court Surface
+                  Performance
+                </h2>
+
+                <p>
+                  Win rate by
+                  surface
+                </p>
+              </div>
+            </div>
+
+            <div className="mp-surface-list">
+              {surfaceStats.map(
+                item => (
+                  <div
+                    key={
+                      item.surface
+                    }
+                    className="mp-surface-row"
                   >
+                    <div className="mp-surface-copy">
+                      <span
+                        className={`mp-surface-dot mp-surface-${item.surface.toLowerCase()}`}
+                      />
 
-                    <div className="performer-row">
-
-                      <Link
-                        to={
-                          `/players/${
-                            stats.player.id
-                          }`
+                      <strong>
+                        {
+                          item.surface
                         }
-                        className="performer-profile-link"
-                      >
-
-                        <span className="performer-rank">
-                          #{index + 1}
-                        </span>
-
-
-                        {stats.player.photo ? (
-                          <img
-                            className="performer-avatar"
-                            src={stats.player.photo}
-                            alt={displayName}
-                          />
-                        ) : (
-                          <span className="performer-avatar performer-avatar-fallback">
-                            {avatarInitials}
-                          </span>
-                        )}
-
-
-                        <div className="performer-main">
-
-                          <span className="performer-name">
-                            {displayName}
-                          </span>
-
-                        </div>
-
-                      </Link>
-
-
-                      <div className="performer-side">
-
-                        <div className="performer-win-rate">
-
-                          <div className="performer-win-rate-header">
-
-                            <span>
-                              Win rate
-                            </span>
-
-                            <strong>
-                              {
-                                Math.round(
-                                  stats.winRate *
-                                  100
-                                )
-                              }
-                              %
-                            </strong>
-
-                          </div>
-
-
-                          <div
-                            className="performer-win-rate-track"
-                            aria-label={`${Math.round(stats.winRate * 100)} percent win rate`}
-                          >
-
-                            <div
-                              className="performer-win-rate-fill"
-                              style={{
-                                width: `${Math.round(stats.winRate * 100)}%`,
-                              }}
-                            />
-
-                          </div>
-
-
-                          <div className="performer-win-rate-scale">
-
-                            <span>
-                              0%
-                            </span>
-
-                            <span>
-                              100%
-                            </span>
-
-                          </div>
-
-                        </div>
-
-
-                        {nextMatch ? (
-                          <Link
-                            to="/matches"
-                            className="performer-next-match-link"
-                          >
-                            Next match:{" "}
-                            {nextOpponent}
-                            {` • ${nextMatchDate}`}
-                          </Link>
-                        ) : (
-                          <div className="performer-next-match">
-                            Next match: No upcoming match
-                          </div>
-                        )}
-
-                      </div>
-
+                      </strong>
                     </div>
 
-                  </li>
+                    <div className="mp-surface-track">
+                      <span
+                        style={{
+                          width:
+                            `${item.winRate}%`,
+                        }}
+                      />
+                    </div>
 
-                );
+                    <strong className="mp-surface-percent">
+                      {
+                        item.winRate
+                      }
+                      %
+                    </strong>
 
-              }
-            )
-          }
-
-        </ol>
-
-      </Card>
-
-
-      {/*
-       * -------------------------------------------------
-       * Recent results
-       * -------------------------------------------------
-       */}
-
-      <Card>
-
-        <h3 className="heading-icon">
-
-          <MedalIcon
-            size={
-              18
-            }
-          />
-
-          Recent results
-
-        </h3>
+                    <small>
+                      {item.wins}/
+                      {item.total}
+                    </small>
+                  </div>
+                )
+              )}
+            </div>
+          </article>
 
 
-        {
-          !loading &&
-          recentCompleted.length ===
-            0 && (
+          <article className="mp-dashboard-panel mp-actions-panel">
+            <div className="mp-panel-heading">
+              <div>
+                <h2>
+                  Quick Actions
+                </h2>
 
-            <p className="empty-state">
-              Completed matches will show up here.
+                <p>
+                  Jump right in
+                </p>
+              </div>
+            </div>
+
+            <div className="mp-action-grid">
+              <Link
+                to="/match/new"
+                className="mp-action-card mp-action-green"
+              >
+                <span className="mp-action-icon">
+                  <CalendarIcon />
+                </span>
+
+                <strong>
+                  Add Match
+                </strong>
+
+                <small>
+                  Schedule a new
+                  match
+                </small>
+              </Link>
+
+              <Link
+                to="/players"
+                className="mp-action-card mp-action-blue"
+              >
+                <span className="mp-action-icon">
+                  <UsersIcon />
+                </span>
+
+                <strong>
+                  Players
+                </strong>
+
+                <small>
+                  Manage your
+                  roster
+                </small>
+              </Link>
+
+              <Link
+                to="/analytics"
+                className="mp-action-card mp-action-purple"
+              >
+                <span className="mp-action-icon">
+                  <ChartIcon />
+                </span>
+
+                <strong>
+                  Analytics
+                </strong>
+
+                <small>
+                  View performance
+                </small>
+              </Link>
+
+              <Link
+                to="/matches"
+                className="mp-action-card mp-action-orange"
+              >
+                <span className="mp-action-icon">
+                  <TargetIcon />
+                </span>
+
+                <strong>
+                  Matches
+                </strong>
+
+                <small>
+                  Review match
+                  history
+                </small>
+              </Link>
+            </div>
+          </article>
+        </section>
+
+
+        <section className="mp-focus-banner">
+          <div className="mp-focus-icon">
+            <TargetIcon />
+          </div>
+
+          <div className="mp-focus-copy">
+            <span>
+              FOCUS FOR THE WEEK
+            </span>
+
+            <strong>
+              Consistency Over
+              Intensity
+            </strong>
+
+            <p>
+              Small improvements
+              every day lead to
+              big results.
+            </p>
+          </div>
+
+          <div className="mp-focus-quote">
+            <span>
+              “
+            </span>
+
+            <p>
+              You don't have to be
+              great to start, but
+              you have to start to
+              be great.
             </p>
 
-          )
-        }
+            <small>
+              — Zig Ziglar
+            </small>
+          </div>
+        </section>
 
 
-        <div className="recent-match-grid">
-
-          {
-            recentCompleted.map(
-              match => {
-
-                const won =
-                  match.state.winner ===
-                  "A";
-
-
-                return (
-
-                  <Link
-                    key={
-                      match.id
-                    }
-                    to={
-                      `/analytics/${
-                        match.id
-                      }`
-                    }
-                    className="recent-match-card"
-                  >
-
-                    <div className="recent-match-players">
-
-                      <span className="recent-match-player">
-                        {
-                          teamAName(
-                            match,
-                            getPlayer
-                          )
-                        }
-                      </span>
-
-
-                      <span className="recent-match-vs">
-                        vs
-                      </span>
-
-
-                      <span className="recent-match-opponent">
-                        {
-                          teamBName(
-                            match,
-                            getPlayer
-                          )
-                        }
-                      </span>
-
-                    </div>
-
-
-                    <div className="recent-match-score">
-
-                      {
-                        formatMatchScore(
-                          match.state
-                        )
-                      }
-
-                    </div>
-
-
-                    <span
-                      className={
-                        won
-                          ? "tag tag-win recent-result-badge"
-                          : "tag tag-loss recent-result-badge"
-                      }
-                      aria-label={
-                        won
-                          ? "Win"
-                          : "Loss"
-                      }
-                    >
-
-                      {
-                        won
-                          ? <TrophyIcon size={26} />
-                          : "L"
-                      }
-
-                    </span>
-
-                  </Link>
-
-                );
-
-              }
-            )
-          }
-
-        </div>
-
-      </Card>
-
-
-    </div>
-
-  );
-
+        {loading && (
+          <div className="mp-dashboard-loading">
+            Updating MatchPoint
+            data...
+          </div>
+        )}
+      </div>
+    </main>
+  )
 }
