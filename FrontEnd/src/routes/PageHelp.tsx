@@ -8,6 +8,16 @@ type PageHelpContent = {
 }
 
 export function getPageHelp(pathname: string): PageHelpContent {
+  if (pathname === '/opponents') {
+    return {
+      title: 'Opponent management',
+      steps: [
+        'Search opponents by name, or use Add Opponent to save a new record.',
+        'Select an opponent name to view linked matches and notes. Wins and losses refer to your players; matches without a recorded winner are excluded from those totals.',
+        'Edit opponent details or delete their record. Deleting an opponent preserves existing matches but removes their link to that record.',
+      ],
+    }
+  }
   if (pathname === '/dashboard') {
     return {
       title: 'Dashboard navigation',

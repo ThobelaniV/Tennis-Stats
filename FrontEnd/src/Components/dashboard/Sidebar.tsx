@@ -555,12 +555,9 @@ export function Sidebar() {
           </button>
 
 
-          <button
-            type="button"
-            className="mp-nav-item mp-nav-button"
-            onClick={() =>
-              navigate('/matches#opponents')
-            }
+          <NavLink
+            to="/opponents"
+            className={({ isActive }) => `mp-nav-item${isActive ? ' mp-nav-item-active' : ''}`}
           >
             <span className="mp-nav-icon">
               <OpponentsIcon
@@ -571,7 +568,7 @@ export function Sidebar() {
             <span>
               Opponents
             </span>
-          </button>
+          </NavLink>
 
         </nav>
 
