@@ -809,8 +809,84 @@
 
 
 /* ============================================================
+   MATCH TRENDS
+   Same row/track/fill recipe as Court Surface Performance above.
+   ============================================================ */
+
+.match-trends .section-description {
+  margin: 0 0 14px;
+
+  color: var(--muted);
+
+  font-size: 12px;
+}
+
+.trend-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 13px;
+}
+
+.trend-row {
+  display: grid;
+
+  grid-template-columns:
+    52px
+    minmax(90px, 1fr)
+    42px;
+
+  align-items: center;
+
+  gap: 10px;
+}
+
+.trend-row > span {
+  color: #bdcad4;
+
+  font-size: 12px;
+}
+
+.trend-row strong {
+  color: #ffffff;
+
+  font-size: 11px;
+
+  text-align: right;
+}
+
+.trend-track {
+  height: 19px;
+
+  border-radius: 8px;
+
+  background: #123043;
+
+  overflow: hidden;
+}
+
+.trend-value {
+  display: block;
+
+  min-width: 0;
+  height: 100%;
+
+  border-radius: inherit;
+
+  background:
+    linear-gradient(
+      90deg,
+      var(--green-bright),
+      var(--green)
+    );
+}
+
+
+/* ============================================================
    SERVE STATISTICS
-   Existing ServeStats component
+   Existing ServeStats component -- percentage rows get the same
+   bar recipe as Court Surface Performance; Aces/Double Faults
+   are raw counts, so they stay plain rows.
    ============================================================ */
 
 .analytics-production-panel .serve-stats {
@@ -823,9 +899,66 @@
   box-shadow: none;
 }
 
-.analytics-production-panel .serve-stats h2,
-.analytics-production-panel .serve-stats h3 {
+.serve-stats .analytics-surface-list {
+  margin-bottom: 14px;
+}
+
+.serve-bar-blue {
+  background:
+    linear-gradient(
+      90deg,
+      #4599ff,
+      #3d7ff1
+    );
+}
+
+.serve-bar-green {
+  background:
+    linear-gradient(
+      90deg,
+      #6af480,
+      #38df72
+    );
+}
+
+.serve-bar-purple {
+  background:
+    linear-gradient(
+      90deg,
+      #c397ff,
+      #9a5cf0
+    );
+}
+
+.serve-stats-counts {
+  display: flex;
+  flex-direction: column;
+
+  gap: 10px;
+
+  padding-top: 12px;
+
+  border-top: 1px solid var(--border-soft);
+}
+
+.analytics-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+}
+
+.analytics-row > span {
+  color: #bdcad4;
+
+  font-size: 12px;
+}
+
+.analytics-row strong {
   color: #ffffff;
+
+  font-size: 13px;
 }
 
 

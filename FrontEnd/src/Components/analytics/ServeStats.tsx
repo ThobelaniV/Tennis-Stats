@@ -5,27 +5,47 @@ type ServeStatsProps = {
 };
 
 const ServeStats = ({ stats }: ServeStatsProps) => {
-  const rows = [
-    { label: "First Serve %", value: `${stats.firstServePercentage}%` },
-    { label: "First Serve Points Won", value: `${stats.firstServePointsWonPercentage}%` },
-    { label: "Second Serve Points Won", value: `${stats.secondServePointsWonPercentage}%` },
-    { label: "Aces", value: String(stats.aces) },
-    { label: "Double Faults", value: String(stats.doubleFaults) },
+  // Percentages get the same win-rate-style bar as Court Surface Performance;
+  // Aces/Double Faults are raw counts with no natural 0-100 scale, so they
+  // stay plain label/value rows.
+  const barRows = [
+    { label: "First Serve %", percent: stats.firstServePercentage, color: "serve-bar-blue" },
+    { label: "First Serve Points Won", percent: stats.firstServePointsWonPercentage, color: "serve-bar-green" },
+    { label: "Second Serve Points Won", percent: stats.secondServePointsWonPercentage, color: "serve-bar-purple" },
+  ];
+
+  const countRows = [
+    { label: "Aces", value: stats.aces },
+    { label: "Double Faults", value: stats.doubleFaults },
   ];
 
   return (
-    <section className="analytics-card">
-      <h2>Serve Performance</h2>
+    <section className="serve-stats">
+      <div className="analytics-surface-list">
+        {barRows.map((row) => (
+          <div className="analytics-surface-row" key={row.label}>
+            <span>{row.label}</span>
 
-      {rows.map((row) => (
-        <div
-          className="analytics-row"
-          key={row.label}
-        >
-          <span>{row.label}</span>
-          <strong>{row.value}</strong>
-        </div>
-      ))}
+            <div className="analytics-surface-track">
+              <i
+                className={row.color}
+                style={{ width: `${row.percent}%` }}
+              />
+            </div>
+
+            <strong>{row.percent}%</strong>
+          </div>
+        ))}
+      </div>
+
+      <div className="serve-stats-counts">
+        {countRows.map((row) => (
+          <div className="analytics-row" key={row.label}>
+            <span>{row.label}</span>
+            <strong>{row.value}</strong>
+          </div>
+        ))}
+      </div>
     </section>
   );
 };

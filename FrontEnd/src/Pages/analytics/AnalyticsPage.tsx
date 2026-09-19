@@ -1919,6 +1919,12 @@ const AnalyticsPage = () => {
 
                   <article className="analytics-production-panel analytics-large-panel">
 
+                    <div className="analytics-panel-header">
+                      <h2>
+                        Match Trends
+                      </h2>
+                    </div>
+
                     <MatchTrends
                       trends={
                         trends
