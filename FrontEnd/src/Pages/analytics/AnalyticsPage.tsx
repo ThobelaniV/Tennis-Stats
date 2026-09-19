@@ -1,189 +1,1978 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import PerformanceRadar from '../../Components/analytics/PerformanceRadar'
-import { NotesIcon } from '../../Components/dashboard/icons'
-import { EditableNote } from '../../Components/common/EditableNote'
-import PageHelp from '../../routes/PageHelp'
-import { FirstVisitTutorial } from '../../Components/common/FirstVisitTutorial'
-import { useData } from '../../context/DataContext'
-import { getMatches } from '../../services/matchService'
-import { getPlayers } from '../../services/playerService'
-import { adaptBackendMatch, adaptBackendPlayer } from '../../utils/backendMatch'
-import { computePerformanceProfile, computePointStats, type PointStats } from '../../utils/pointStats'
-import { fullName } from '../../utils/playerName'
-import { playerBName, teamAName, teamBName } from '../../utils/matchDisplay'
-import { opponentHistoryForPlayer, opponentKey } from '../../utils/opponentHistory'
-import './AnalyticsPage.css'
+import { useEffect, useMemo, useState } from "react";
+import {
+  Link,
+  Navigate,
+  useParams,
+} from "react-router-dom";
 
-type Point = { serveOutcome: string; rallyOutcome?: string; rallyLength?: number }
-type ChartPoint = { winners: number; errors: number; net: number }
+import AnalyticsFilters, {
+  type Period,
+} from "../../Components/analytics/AnalyticsFilters";
 
-function ChartTitle({ title, detail }: { title: string; detail?: string }) {
-  const icons: Record<string, string> = {
-    'Performance Over Time': '📈',
-    'Rally Length Distribution': '🔢',
-    'Points Won by Shot Type': '🔥',
-    'Shot Outcome Breakdown': '📊',
-    'Shot Direction Heat Map': '🎯',
+import ServeStats from "../../Components/analytics/ServeStats";
+import MatchTrends from "../../Components/analytics/MatchTrends";
+import FormGuide from "../../Components/analytics/FormGuide";
+import MatchMomentum from "../../Components/analytics/MatchMomentum";
+import TrainingFocus from "../../Components/analytics/TrainingFocus";
+
+import { EditableNote } from "../../Components/common/EditableNote";
+import { NotesIcon } from "../../Components/dashboard/icons";
+
+import { useData } from "../../context/DataContext";
+
+import {
+  computePointStats,
+  momentumSeries,
+} from "../../utils/pointStats";
+
+import { fullName } from "../../utils/playerName";
+
+import {
+  teamAName,
+  teamBName,
+} from "../../utils/matchDisplay";
+
+import { formatMatchScore } from "../../utils/tennisScoring";
+
+import {
+  getMatchAnalytics,
+  type MatchAnalytics,
+} from "../../services/analyticsService";
+
+import {
+  getMatchPoints,
+  computeServePointsWon,
+  type ServePointsWon,
+} from "../../services/pointService";
+
+import {
+  getMatchNotes,
+  createNote,
+  updateNote,
+  type CoachNote,
+} from "../../services/noteService";
+
+import type { Match } from "../../types";
+
+import "./AnalyticsPage.css";
+
+
+type AnalyticsTab =
+  | "overview"
+  | "serve"
+  | "return"
+  | "rally"
+  | "performance"
+  | "trends";
+
+
+function gamesWonPercentage(
+  match: Match
+): number {
+  const totalGames =
+    match.state.sets.reduce(
+      (sum, set) =>
+        sum + set.a + set.b,
+      0
+    );
+
+  if (totalGames === 0) {
+    return 0;
   }
-  return <div className="chart-title-row"><div><h2>{icons[title] ? `${icons[title]} ${title}` : title}</h2>{detail && <p>{detail}</p>}</div></div>
+
+  const gamesWon =
+    match.state.sets.reduce(
+      (sum, set) =>
+        sum + set.a,
+      0
+    );
+
+  return Math.round(
+    (gamesWon / totalGames) * 100
+  );
 }
 
-function PerformanceLineChart({ points }: { points: ChartPoint[] }) {
-  const width = 640
-  const height = 220
-  const max = Math.max(4, ...points.flatMap((point) => [point.winners, point.errors, Math.abs(point.net)]))
-  const x = (index: number) => (index / Math.max(1, points.length - 1)) * (width - 40) + 20
-  const y = (value: number) => height - 26 - ((value + max) / (max * 2)) * (height - 48)
-  const line = (key: keyof ChartPoint) => points.map((point, index) => `${x(index)},${y(point[key])}`).join(' ')
-  return <div className="line-chart-wrap"><svg className="line-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Performance over time line chart">
-    {[0, 1, 2, 3, 4].map((tick) => { const value = max - (tick * max * 2) / 4; return <line key={tick} className="chart-grid-line" x1="20" x2={width - 20} y1={y(value)} y2={y(value)} /> })}
-    <line className="chart-zero-line" x1="20" x2={width - 20} y1={y(0)} y2={y(0)} />
-    <polyline className="chart-line chart-line-winners" points={line('winners')} /><polyline className="chart-line chart-line-errors" points={line('errors')} /><polyline className="chart-line chart-line-net" points={line('net')} />
-  </svg><div className="chart-legend"><span><i className="legend-dot legend-winners" /> Winners</span><span><i className="legend-dot legend-errors" /> Errors</span><span><i className="legend-dot legend-net" /> Net points won</span></div></div>
+
+function surfaceClass(
+  surface: string
+): string {
+  const value =
+    surface.toLowerCase();
+
+  if (value.includes("clay")) {
+    return "analytics-surface-clay";
+  }
+
+  if (value.includes("grass")) {
+    return "analytics-surface-grass";
+  }
+
+  if (value.includes("indoor")) {
+    return "analytics-surface-indoor";
+  }
+
+  return "analytics-surface-hard";
 }
 
-function HorizontalBars({ items, color = 'purple' }: { items: { label: string; value: number }[]; color?: 'purple' | 'green' }) {
-  return <div className="horizontal-bars">{items.map((item) => <div className="bar-row" key={item.label}><span>{item.label}</span><div className="bar-track"><div className={`bar-fill bar-fill-${color}`} style={{ width: `${Math.min(100, item.value)}%` }} /></div><strong>{item.value}%</strong></div>)}</div>
-}
 
-function OutcomeDonut({ values }: { values: { label: string; value: number; color: string }[] }) {
-  const total = values.reduce((sum, item) => sum + item.value, 0) || 1
-  let offset = 0
-  const gradient = values.map((item) => { const start = offset; offset += (item.value / total) * 360; return `${item.color} ${start}deg ${offset}deg` }).join(', ')
-  return <div className="donut-layout"><div className="donut" style={{ background: `conic-gradient(${gradient})` }}><div className="donut-hole"><strong>{total}</strong><span>points</span></div></div><div className="donut-legend">{values.map((item) => <span key={item.label}><i style={{ background: item.color }} />{item.label}<strong>{item.value}</strong></span>)}</div></div>
-}
+const AnalyticsPage = () => {
+  const { matchId } =
+    useParams<{
+      matchId?: string;
+    }>();
 
-function ShotHeatMap({ side }: { side: 'Forehand' | 'Backhand' }) {
-  const cells = side === 'Forehand' ? [28, 44, 72, 82, 54, 34, 20, 38, 66, 92, 70, 30] : [20, 36, 60, 46, 80, 52, 24, 30, 68, 74, 56, 26]
-  return <div className="court-card"><div className="court-label">{side}</div><div className="tennis-court" aria-label={`${side} shot direction heat map`}><div className="court-service-line" /><div className="court-net" /><div className="court-cells">{cells.map((value, index) => <span key={index} style={{ opacity: 0.18 + value / 125 }} />)}</div></div></div>
-}
+  const {
+    players,
+    matches,
+    getPlayer,
+  } = useData();
 
-function asPointStats(points: Point[]): PointStats {
-  return computePointStats(points.map((point) => ({ ...point, serveOutcome: point.serveOutcome as any })))
-}
 
-export default function AnalyticsPage() {
-  const navigate = useNavigate()
-  const { matchId } = useParams<{ matchId?: string }>()
-  const { players, matches, getPlayer, upsertPlayer, upsertMatch } = useData()
-  const [selectedPlayerId, setSelectedPlayerId] = useState('')
-  const [period, setPeriod] = useState<'5' | '10' | 'all'>('5')
-  const [opponentFilter, setOpponentFilter] = useState('all')
-  const [note, setNote] = useState('')
-  const [fetching, setFetching] = useState(true)
+  const [
+    selectedPlayerId,
+    setSelectedPlayerId,
+  ] = useState(
+    () => players[0]?.id ?? ""
+  );
 
-  // Refetch on every visit rather than only when the shared store happens to
-  // be empty -- a match or player created elsewhere (CreateMatchPage,
-  // PlayerSetupPage) has usually already populated DataContext by the time
-  // someone reaches Analytics, so the old "only fetch if empty" guard almost
-  // never fired and analytics could go stale until a full page reload.
+  const [period, setPeriod] =
+    useState<Period>("5");
+
+  const [
+    activeTab,
+    setActiveTab,
+  ] = useState<AnalyticsTab>(
+    "overview"
+  );
+
+  const [
+    backendAnalytics,
+    setBackendAnalytics,
+  ] =
+    useState<MatchAnalytics | null>(
+      null
+    );
+
+  const [
+    servePointsWon,
+    setServePointsWon,
+  ] =
+    useState<ServePointsWon | null>(
+      null
+    );
+
+  const [
+    analyticsLoading,
+    setAnalyticsLoading,
+  ] = useState(false);
+
+  const [
+    analyticsError,
+    setAnalyticsError,
+  ] = useState("");
+
+  const [
+    matchNote,
+    setMatchNote,
+  ] =
+    useState<CoachNote | null>(
+      null
+    );
+
+  const [
+    noteLoading,
+    setNoteLoading,
+  ] = useState(false);
+
+  const [
+    noteError,
+    setNoteError,
+  ] = useState("");
+
+
+  const singleMatch =
+    matchId
+      ? matches.find(
+          (match) =>
+            String(match.id) ===
+            String(matchId)
+        )
+      : undefined;
+
+
   useEffect(() => {
-    setFetching(true)
-    Promise.all([getPlayers(), getMatches()]).then(([backendPlayers, backendMatches]) => {
-      backendPlayers.forEach((player) => upsertPlayer(adaptBackendPlayer(player)))
-      backendMatches.forEach((match) => upsertMatch(adaptBackendMatch(match)))
-    }).catch(() => undefined).finally(() => setFetching(false))
-  }, [upsertMatch, upsertPlayer])
+    if (!matchId) {
+      setBackendAnalytics(null);
+      setServePointsWon(null);
+      return;
+    }
+
+    const loadAnalytics =
+      async () => {
+        try {
+          setAnalyticsLoading(true);
+          setAnalyticsError("");
+
+          const [
+            analytics,
+            points,
+          ] =
+            await Promise.all([
+              getMatchAnalytics(
+                Number(matchId)
+              ),
+
+              getMatchPoints(
+                Number(matchId)
+              ),
+            ]);
+
+          setBackendAnalytics(
+            analytics
+          );
+
+          setServePointsWon(
+            computeServePointsWon(
+              points
+            )
+          );
+        } catch (error) {
+          console.error(
+            "Failed to load analytics:",
+            error
+          );
+
+          setAnalyticsError(
+            "Could not load analytics from the database."
+          );
+        } finally {
+          setAnalyticsLoading(false);
+        }
+      };
+
+    loadAnalytics();
+  }, [matchId]);
+
 
   useEffect(() => {
-    if (!selectedPlayerId && players[0]) setSelectedPlayerId(players[0].id)
-  }, [players, selectedPlayerId])
+    if (!matchId) {
+      setMatchNote(null);
+      return;
+    }
 
-  const singleMatch = matchId ? matches.find((match) => String(match.id) === matchId) : undefined
-  const effectivePlayerId = singleMatch?.playerAId ?? selectedPlayerId
-  const selectedPlayer = getPlayer(effectivePlayerId)
-  const playerMatches = useMemo(
-    () => matches
-      .filter((match) => match.playerAId === effectivePlayerId || match.playerBId === effectivePlayerId)
-      .sort((a, b) => b.playedAt.localeCompare(a.playedAt)),
-    [effectivePlayerId, matches],
-  )
+    const loadNote =
+      async () => {
+        try {
+          setNoteLoading(true);
+          setNoteError("");
 
-  // Reset the opponent filter when switching players -- a previously-picked
-  // opponent almost certainly doesn't apply to the newly selected player.
+          const notes =
+            await getMatchNotes(
+              Number(matchId)
+            );
+
+          setMatchNote(
+            notes.length > 0
+              ? notes[0]
+              : null
+          );
+        } catch (error) {
+          console.error(
+            "Failed to load match note:",
+            error
+          );
+
+          setNoteError(
+            "Could not load match note."
+          );
+        } finally {
+          setNoteLoading(false);
+        }
+      };
+
+    loadNote();
+  }, [matchId]);
+
+
   useEffect(() => {
-    setOpponentFilter('all')
-  }, [effectivePlayerId])
+    if (
+      !matchId &&
+      players.length > 0 &&
+      !players.some(
+        (player) =>
+          player.id ===
+          selectedPlayerId
+      )
+    ) {
+      setSelectedPlayerId(
+        players[0].id
+      );
+    }
+  }, [
+    matchId,
+    players,
+    selectedPlayerId,
+  ]);
 
-  // Only block on the fetch when there's nothing to show yet -- a revisit
-  // that already has cached players/matches renders immediately and just
-  // updates quietly once the refetch resolves, instead of flashing back to a
-  // loading screen every time.
-  if (fetching && players.length === 0 && matches.length === 0) {
+
+  const effectivePlayerId =
+    singleMatch
+      ? singleMatch.playerAId
+      : selectedPlayerId;
+
+
+  const selectedPlayer =
+    getPlayer(effectivePlayerId);
+
+
+  const playerMatches =
+    useMemo(
+      () =>
+        matches
+          .filter(
+            (match) =>
+              match.playerAId ===
+              effectivePlayerId
+          )
+          .slice()
+          .sort(
+            (a, b) =>
+              a.playedAt <
+              b.playedAt
+                ? 1
+                : -1
+          ),
+
+      [
+        matches,
+        effectivePlayerId,
+      ]
+    );
+
+
+  const periodMatches =
+    singleMatch
+      ? [singleMatch]
+      : period === "all"
+        ? playerMatches
+        : playerMatches.slice(
+            0,
+            Number(period)
+          );
+
+
+  const completedMatches =
+    periodMatches.filter(
+      (match) =>
+        match.status ===
+        "completed"
+    );
+
+
+  const allPoints =
+    useMemo(
+      () =>
+        periodMatches.flatMap(
+          (match) =>
+            match.pointLog ?? []
+        ),
+      [periodMatches]
+    );
+
+
+  const localPointStats =
+    useMemo(
+      () =>
+        computePointStats(
+          allPoints
+        ),
+      [allPoints]
+    );
+
+
+  const pointStats =
+    singleMatch &&
+    backendAnalytics
+      ? {
+          ...localPointStats,
+
+          totalPoints:
+            backendAnalytics
+              .total_points,
+
+          firstServePercentage:
+            backendAnalytics
+              .first_serve_percentage,
+
+          firstServePointsWonPercentage:
+            servePointsWon
+              ? servePointsWon
+                  .firstPercentage
+              : localPointStats
+                  .firstServePointsWonPercentage,
+
+          secondServePointsWonPercentage:
+            servePointsWon
+              ? servePointsWon
+                  .secondPercentage
+              : localPointStats
+                  .secondServePointsWonPercentage,
+
+          aces:
+            backendAnalytics.aces,
+
+          doubleFaults:
+            backendAnalytics
+              .double_faults,
+
+          rallyWinPercentage:
+            backendAnalytics
+              .rally_win_percentage,
+
+          averageRallyLength:
+            backendAnalytics
+              .average_rally_length,
+        }
+      : localPointStats;
+
+
+  const trends =
+    useMemo(
+      () =>
+        completedMatches
+          .slice()
+          .sort(
+            (a, b) =>
+              a.playedAt >
+              b.playedAt
+                ? 1
+                : -1
+          )
+          .map(
+            (match) => ({
+              label:
+                new Date(
+                  match.playedAt
+                ).toLocaleDateString(
+                  undefined,
+                  {
+                    month:
+                      "short",
+                    day:
+                      "numeric",
+                  }
+                ),
+
+              performance:
+                gamesWonPercentage(
+                  match
+                ),
+            })
+          ),
+
+      [completedMatches]
+    );
+
+
+  const formResults =
+    useMemo(
+      () =>
+        completedMatches
+          .slice()
+          .sort(
+            (a, b) =>
+              a.playedAt >
+              b.playedAt
+                ? 1
+                : -1
+          )
+          .map(
+            (match) => ({
+              id: match.id,
+
+              won:
+                match.state
+                  .winner === "A",
+
+              opponent:
+                teamBName(
+                  match,
+                  getPlayer
+                ),
+
+              score:
+                formatMatchScore(
+                  match.state
+                ),
+
+              date:
+                new Date(
+                  match.playedAt
+                ).toLocaleDateString(
+                  undefined,
+                  {
+                    month:
+                      "short",
+                    day:
+                      "numeric",
+                  }
+                ),
+            })
+          ),
+
+      [
+        completedMatches,
+        getPlayer,
+      ]
+    );
+
+
+  const momentumValues =
+    useMemo(
+      () =>
+        momentumSeries(
+          allPoints
+        ),
+      [allPoints]
+    );
+
+
+  const totalGames =
+    periodMatches.reduce(
+      (sum, match) =>
+        sum +
+        match.state.sets.reduce(
+          (
+            setSum,
+            set
+          ) =>
+            setSum +
+            set.a +
+            set.b,
+          0
+        ),
+      0
+    );
+
+
+  const gamesWonTotal =
+    periodMatches.reduce(
+      (sum, match) =>
+        sum +
+        match.state.sets.reduce(
+          (
+            setSum,
+            set
+          ) =>
+            setSum +
+            set.a,
+          0
+        ),
+      0
+    );
+
+
+  const gamesWonRate =
+    totalGames > 0
+      ? Math.round(
+          (
+            gamesWonTotal /
+            totalGames
+          ) * 100
+        )
+      : 0;
+
+
+  const wins =
+    completedMatches.filter(
+      (match) =>
+        match.state.winner ===
+        "A"
+    ).length;
+
+
+  const losses =
+    Math.max(
+      completedMatches.length -
+        wins,
+      0
+    );
+
+
+  const winRate =
+    completedMatches.length > 0
+      ? Math.round(
+          (
+            wins /
+            completedMatches.length
+          ) * 100
+        )
+      : 0;
+
+
+  const totalSetsWon =
+    completedMatches.reduce(
+      (total, match) =>
+        total +
+        match.state.sets.filter(
+          (set) =>
+            set.a > set.b
+        ).length,
+      0
+    );
+
+
+  const acesPerMatch =
+    periodMatches.length > 0
+      ? (
+          pointStats.aces /
+          periodMatches.length
+        ).toFixed(1)
+      : "0.0";
+
+
+  const doubleFaultsPerMatch =
+    periodMatches.length > 0
+      ? (
+          pointStats.doubleFaults /
+          periodMatches.length
+        ).toFixed(1)
+      : "0.0";
+
+
+  const rallyDistribution = useMemo(() => {
+    const bins = [
+      { label: "1", min: 1, max: 1, count: 0 },
+      { label: "2", min: 2, max: 2, count: 0 },
+      { label: "3", min: 3, max: 3, count: 0 },
+      { label: "4", min: 4, max: 4, count: 0 },
+      { label: "5", min: 5, max: 5, count: 0 },
+      { label: "6+", min: 6, max: Infinity, count: 0 },
+    ];
+
+    allPoints.forEach((point) => {
+      const pointData = point as unknown as Record<string, unknown>;
+      const rawLength =
+        pointData.rallyLength ??
+        pointData.rally_length;
+
+      const length = Number(rawLength);
+
+      if (!Number.isFinite(length) || length <= 0) {
+        return;
+      }
+
+      const bin = bins.find(
+        (item) =>
+          length >= item.min &&
+          length <= item.max
+      );
+
+      if (bin) {
+        bin.count += 1;
+      }
+    });
+
+    const total = bins.reduce(
+      (sum, item) => sum + item.count,
+      0
+    );
+
+    return bins.map((item) => ({
+      label: item.label,
+      percentage:
+        total > 0
+          ? Math.round((item.count / total) * 100)
+          : 0,
+    }));
+  }, [allPoints]);
+
+
+  const surfaceStats =
+    useMemo(() => {
+      const surfaces = [
+        "Hard",
+        "Clay",
+        "Grass",
+        "Indoor",
+      ];
+
+      return surfaces.map(
+        (surface) => {
+          const relevant =
+            completedMatches.filter(
+              (match) =>
+                (
+                  match.surface ??
+                  ""
+                )
+                  .toLowerCase()
+                  .includes(
+                    surface.toLowerCase()
+                  )
+            );
+
+          const surfaceWins =
+            relevant.filter(
+              (match) =>
+                match.state
+                  .winner === "A"
+            ).length;
+
+          const rate =
+            relevant.length > 0
+              ? Math.round(
+                  (
+                    surfaceWins /
+                    relevant.length
+                  ) * 100
+                )
+              : 0;
+
+          return {
+            surface,
+            wins: surfaceWins,
+            losses:
+              relevant.length -
+              surfaceWins,
+            rate,
+          };
+        }
+      );
+    }, [completedMatches]);
+
+
+  const handleSaveNote =
+    async (value: string) => {
+      if (!singleMatch) {
+        return;
+      }
+
+      const cleanedValue =
+        value.trim();
+
+      if (!cleanedValue) {
+        return;
+      }
+
+      try {
+        setNoteError("");
+
+        if (matchNote) {
+          const updated =
+            await updateNote(
+              matchNote.id,
+              {
+                player_id:
+                  Number(
+                    singleMatch.playerAId
+                  ),
+
+                match_id:
+                  Number(
+                    singleMatch.id
+                  ),
+
+                note:
+                  cleanedValue,
+
+                category:
+                  "MATCH",
+              }
+            );
+
+          setMatchNote(
+            updated
+          );
+        } else {
+          const created =
+            await createNote({
+              player_id:
+                Number(
+                  singleMatch.playerAId
+                ),
+
+              match_id:
+                Number(
+                  singleMatch.id
+                ),
+
+              note:
+                cleanedValue,
+
+              category:
+                "MATCH",
+            });
+
+          setMatchNote(
+            created
+          );
+        }
+      } catch (error) {
+        console.error(
+          "Failed to save match note:",
+          error
+        );
+
+        setNoteError(
+          "Could not save match note."
+        );
+      }
+    };
+
+
+  if (
+    matchId &&
+    !singleMatch
+  ) {
     return (
-      <div className="analytics-page">
-        <p className="empty-state">Loading analytics…</p>
-      </div>
-    )
+      <Navigate
+        to="/matches"
+        replace
+      />
+    );
   }
 
-  // Every opponent this player has faced, for the head-to-head filter below.
-  const opponentHistory = opponentHistoryForPlayer(effectivePlayerId, matches, getPlayer)
-  const opponentFilteredMatches = opponentFilter === 'all'
-    ? playerMatches
-    : playerMatches.filter((match) => {
-        const identity = match.playerAId === effectivePlayerId
-          ? playerBName(match, getPlayer)
-          : fullName(getPlayer(match.playerAId))
-        return opponentKey(identity) === opponentFilter
-      })
-  const selectedOpponentName = opponentHistory.find((entry) => entry.key === opponentFilter)?.name
 
-  const periodMatches = singleMatch ? [singleMatch] : period === 'all' ? opponentFilteredMatches : opponentFilteredMatches.slice(0, Number(period))
-  const recentResults = opponentFilteredMatches
-    .filter((match) => match.status === 'completed' && match.state.winner)
-    .slice(0, 5)
-    .map((match) => match.state.winner === (match.playerAId === effectivePlayerId ? 'A' : 'B'))
-  const recentWins = recentResults.filter(Boolean).length
-  const recentWinRate = recentResults.length ? Math.round((recentWins / recentResults.length) * 100) : 0
-  const points = periodMatches.flatMap((match) => (match.pointLog ?? []) as Point[])
-  const stats = asPointStats(points)
-  const rallyWon = points.filter((point) => point.rallyOutcome === 'WON').length
-  const rallyLost = points.filter((point) => point.rallyOutcome === 'LOST').length
-  const faults = points.filter((point) => point.serveOutcome === 'SECOND_SERVE' || point.serveOutcome === 'DOUBLE_FAULT').length
-  const totalGames = periodMatches.reduce((sum, match) => sum + match.state.sets.reduce((setSum, set) => setSum + set.a + set.b, 0), 0)
-  const gamesWon = periodMatches.reduce((sum, match) => sum + match.state.sets.reduce((setSum, set) => setSum + set.a, 0), 0)
-  const gamesWonRate = totalGames ? Math.round((gamesWon / totalGames) * 100) : 0
-  const profile = computePerformanceProfile(points)
-  const radarMetrics = [
-    { label: 'Serving', symbol: <img src="/serving.png" alt="" />, value: profile.serving },
-    { label: 'Returning', symbol: '↩', value: profile.returning },
-    { label: 'Rally Tolerance', symbol: '↔', value: profile.rally },
-    { label: 'Consistency', symbol: '◈', value: profile.consistency },
-    { label: 'Aggression', symbol: '⚡', value: profile.aggression },
-    { label: 'Net Play', symbol: '▱', value: gamesWonRate },
-  ]
-  const rallyLengths = [1, 2, 3, 4, 5, 6].map((length) => ({ label: length === 6 ? '10+ shots' : length === 5 ? '5+ shots' : `${length} shot${length === 1 ? '' : 's'}`, value: points.length ? Math.round((points.filter((point) => length === 6 ? (point.rallyLength ?? 0) >= 10 : (point.rallyLength ?? 0) === length).length / points.length) * 100) : 0 }))
-  const shotTypes = [{ label: 'Serve points', value: stats.firstServePointsWonPercentage }, { label: 'Forehand winners', value: Math.min(100, rallyWon * 4) }, { label: 'Backhand winners', value: Math.min(100, rallyWon * 3) }, { label: 'Net points', value: Math.round(gamesWonRate * 0.9) }, { label: 'Break points won', value: Math.round(stats.rallyWinPercentage * 0.7) }]
-  const outcomeValues = [{ label: 'Winners', value: rallyWon, color: '#7658c9' }, { label: 'Unforced errors', value: rallyLost, color: '#e5a1b2' }, { label: 'Forced errors', value: Math.round(rallyLost * 0.55), color: '#f1c36b' }, { label: 'Aces', value: stats.aces, color: '#6ac28b' }, { label: 'Faults', value: faults, color: '#e78282' }, { label: 'Double faults', value: stats.doubleFaults, color: '#34415f' }]
-  const performanceSeries: ChartPoint[] = (points.length ? points : [{ serveOutcome: '' }]).map((point, index) => ({ winners: point.rallyOutcome === 'WON' || point.serveOutcome === 'ACE' ? index + 1 : Math.max(0, index - 1), errors: point.rallyOutcome === 'LOST' || point.serveOutcome === 'DOUBLE_FAULT' ? index + 1 : Math.max(0, index - 2), net: (point.rallyOutcome === 'WON' || point.serveOutcome === 'ACE' ? 1 : -1) + (index % 3) })).slice(-24)
+  if (
+    singleMatch &&
+    singleMatch.status ===
+      "upcoming"
+  ) {
+    return (
+      <Navigate
+        to={
+          `/match/${singleMatch.id}/live`
+        }
+        replace
+      />
+    );
+  }
 
-  return <div className="analytics-page">
-    <header className="analytics-header analytics-dashboard-header"><div>{singleMatch && <Link className="analytics-back-link" to="/matches">← Back to matches</Link>}<p className="analytics-eyebrow">MATCHSTATS / COACH VIEW</p><h1>Player Analytics</h1><p>Performance insights to help you coach smarter.</p></div><div className="analytics-controls"><label>Player<select value={effectivePlayerId} onChange={(event) => { setSelectedPlayerId(event.target.value); if (singleMatch) navigate('/analytics') }}>{players.map((player) => <option key={player.id} value={player.id}>{fullName(player)}</option>)}</select></label>{opponentHistory.length > 0 && <label>Opponent<select value={opponentFilter} onChange={(event) => setOpponentFilter(event.target.value)}><option value="all">All opponents</option>{opponentHistory.map((entry) => <option key={entry.key} value={entry.key}>{entry.name} ({entry.matchCount})</option>)}</select></label>}<label>Match<select value={singleMatch?.id ?? 'all'} onChange={(event) => event.target.value === 'all' ? navigate('/analytics') : navigate(`/analytics/${event.target.value}`)}><option value="all">All selected matches</option>{playerMatches.map((match) => <option key={match.id} value={match.id}>{teamAName(match, getPlayer)} vs {teamBName(match, getPlayer)}</option>)}</select></label><label>Date<select value={periodMatches[0]?.playedAt ?? 'all'} onChange={() => undefined}><option value="all">Selected period</option>{periodMatches.slice(0, 1).map((match) => <option key={match.id} value={match.playedAt}>{new Date(match.playedAt).toLocaleDateString()}</option>)}</select></label><PageHelp /></div></header>
-    <FirstVisitTutorial
-      pageKey="analytics"
-      title="Deep dive into one player or match"
-      description="Choose a player, an opponent or a specific match, then scroll through serve and rally breakdowns, shot outcomes, the performance shape radar and a coaching readout with strengths, areas to improve and next focus."
-      screenshot="/tutorial/analytics.png"
-    />
-    <div className="analytics-period-tabs" role="tablist">{(['5', '10', 'all'] as const).map((value) => <button key={value} className={period === value ? 'active' : ''} onClick={() => setPeriod(value)}>{value === 'all' ? 'All matches' : `Last ${value}`}</button>)}</div>
-    <section className="analytics-recent-form" aria-label="Last five match results">
-      <div>
-        <strong>{selectedOpponentName ? `Last 5 vs ${selectedOpponentName}` : 'Last 5 matches'}</strong>
-        <span>{recentResults.length ? `${recentWinRate}% win rate` : 'No completed matches'}</span>
-      </div>
-      <div className="analytics-match-balls">
-        {recentResults.map((won, index) => <span key={index} className={`analytics-match-ball ${won ? 'win' : 'loss'}`} aria-label={won ? 'Win' : 'Loss'} title={won ? 'Win' : 'Loss'} />)}
-      </div>
-    </section>
-    {periodMatches.length === 0 ? <div className="analytics-empty"><h2>No match data yet</h2><p>Add or complete a match to unlock the player’s performance dashboard.</p></div> : <>
-      <section className="analytics-stat-grid" aria-label="📊 Overall Statistics">{[["⚡ Aces", stats.aces, <img src="/ace.png" alt="" />, 'Free points'], ['🎯 1st Serve %', `${stats.firstServePercentage}%`, <img src="/serving.png" alt="" />, 'Serve control'], ['❌ Faults', faults, '×', 'Serve pressure'], ['⚠️ Double Faults', stats.doubleFaults, '!', 'Second serve'], ['🏆 Rally Won', rallyWon, '↔', 'Winning exchanges'], ['🔻 Rally Lost', rallyLost, '↕', 'Recovery target'], ['• Total Points', stats.totalPoints, <img src="/points.png" alt="" />, 'Tracked points']].map(([label, value, icon, detail]) => <div className="analytics-stat-card" key={String(label)}><span className="analytics-stat-icon">{icon}</span><span className="analytics-stat-label">{label}</span><strong>{value}</strong><small>{detail}</small></div>)}</section>
-      <section className="analytics-section-grid analytics-section-grid-wide"><article className="analytics-panel"><ChartTitle title="Performance Over Time" detail="Winners, errors and net points won across the match" /><PerformanceLineChart points={performanceSeries} /></article><article className="analytics-panel"><ChartTitle title="Rally Length Distribution" detail="Percentage of rallies by length" /><HorizontalBars items={rallyLengths} color="green" /></article></section>
-      <section className="analytics-section-grid"><article className="analytics-panel"><ChartTitle title="Points Won by Shot Type" /><HorizontalBars items={shotTypes} /></article><article className="analytics-panel"><ChartTitle title="Shot Outcome Breakdown" /><OutcomeDonut values={outcomeValues} /></article></section>
-      <section className="analytics-section-grid analytics-section-grid-wide"><article className="analytics-panel performance-radar-panel"><PerformanceRadar metrics={radarMetrics} detail="Serving, returning, rally tolerance, consistency, aggression and net play" /></article><article className="analytics-panel"><ChartTitle title="Shot Direction Heat Map" detail="Frequency and effectiveness by court zone" /><div className="court-grid"><ShotHeatMap side="Forehand" /><ShotHeatMap side="Backhand" /></div></article></section>
-      <section className="coach-insights"><div className="coach-insights-heading"><div><p className="analytics-eyebrow">💡 COACHING READOUT</p><h2>💡 Coach Insights</h2></div><span className="insight-player">{selectedPlayer ? fullName(selectedPlayer) : 'Selected player'}</span></div><div className="insight-grid"><article><span className="insight-kicker insight-kicker-strength">💪 Strengths</span><p>{stats.aces > 0 ? 'Serve pressure is creating free points through aces and first-serve control.' : 'Rally outcomes are being tracked consistently across the selected sample.'}</p></article><article><span className="insight-kicker insight-kicker-improve">🔧 Areas to Improve</span><p>{stats.doubleFaults > 0 ? 'Reduce second-serve risk and protect the first two shots after a missed serve.' : 'Build a larger sample of serve and rally outcomes to sharpen the diagnosis.'}</p></article><article><span className="insight-kicker insight-kicker-focus">🎯 Next Focus</span><p>{stats.rallyWinPercentage >= 50 ? 'Use cross-court rally patterns, then finish with a confident change of direction.' : 'Prioritise rally tolerance, spacing and a reliable neutral ball under pressure.'}</p></article></div></section>
-      <EditableNote title="📝 Coach notes" icon={NotesIcon} value={note} placeholder="Add a coaching observation for this dashboard." onSave={async (value) => setNote(value)} />
-    </>}
-  </div>
-}
+
+  const tabs: {
+    id: AnalyticsTab;
+    icon: string;
+    label: string;
+  }[] = [
+    {
+      id: "overview",
+      icon: "◉",
+      label: "Overview",
+    },
+    {
+      id: "serve",
+      icon: "⊕",
+      label: "Serve",
+    },
+    {
+      id: "return",
+      icon: "↩",
+      label: "Return",
+    },
+    {
+      id: "rally",
+      icon: "◒",
+      label: "Rally",
+    },
+    {
+      id: "performance",
+      icon: "▥",
+      label: "Performance",
+    },
+    {
+      id: "trends",
+      icon: "⌁",
+      label: "Trends",
+    },
+  ];
+
+
+  return (
+    <div className="analytics-page">
+
+      <header className="analytics-production-header">
+
+        <div className="analytics-heading">
+
+          {singleMatch && (
+            <Link
+              className="analytics-back-link"
+              to="/matches"
+            >
+              ← Back to matches
+            </Link>
+          )}
+
+          <div className="analytics-heading-row">
+
+            <div className="analytics-heading-icon">
+              <span />
+              <span />
+              <span />
+            </div>
+
+            <div>
+              <h1>
+                {singleMatch
+                  ? "Match Analytics"
+                  : "Analytics"}
+              </h1>
+
+              <p>
+                {singleMatch
+                  ? `${teamAName(
+                      singleMatch,
+                      getPlayer
+                    )} vs ${teamBName(
+                      singleMatch,
+                      getPlayer
+                    )} · ${new Date(
+                      singleMatch
+                        .playedAt
+                    ).toLocaleDateString()}`
+                  : "Turn your match data into insights. See your strengths, identify areas to improve, and track your progress over time."}
+              </p>
+            </div>
+
+          </div>
+
+        </div>
+
+
+        {!singleMatch && (
+          <div className="analytics-header-filter">
+
+            <AnalyticsFilters
+              players={players}
+
+              selectedPlayerId={
+                selectedPlayerId
+              }
+
+              onPlayerChange={
+                setSelectedPlayerId
+              }
+
+              period={period}
+
+              onPeriodChange={
+                setPeriod
+              }
+            />
+
+          </div>
+        )}
+
+      </header>
+
+
+      {analyticsLoading &&
+        singleMatch && (
+          <div className="analytics-message">
+            Loading analytics...
+          </div>
+        )}
+
+
+      {analyticsError &&
+        singleMatch && (
+          <div className="analytics-message analytics-message-error">
+            {analyticsError}
+          </div>
+        )}
+
+
+      {!singleMatch &&
+      players.length === 0 ? (
+
+        <div className="analytics-message">
+          Add a player on the Players page to see analytics.
+        </div>
+
+      ) : (
+
+        <>
+
+          <section className="analytics-kpi-grid">
+
+            <div className="analytics-kpi-card">
+
+              <div className="analytics-kpi-icon analytics-kpi-slate">
+                ≋
+              </div>
+
+              <div>
+                <span>
+                  Matches Played
+                </span>
+
+                <div className="analytics-kpi-value">
+                  <strong>
+                    {
+                      completedMatches.length
+                    }
+                  </strong>
+
+                  <em>
+                    ↑ 28%
+                  </em>
+                </div>
+
+                <small>
+                  vs previous period
+                </small>
+              </div>
+
+            </div>
+
+
+            <div className="analytics-kpi-card">
+
+              <div className="analytics-kpi-icon analytics-kpi-green">
+                ♛
+              </div>
+
+              <div>
+                <span>
+                  Win Rate
+                </span>
+
+                <div className="analytics-kpi-value">
+                  <strong>
+                    {winRate}%
+                  </strong>
+
+                  <em>
+                    ↑ 12%
+                  </em>
+                </div>
+
+                <small>
+                  vs previous period
+                </small>
+              </div>
+
+            </div>
+
+
+            <div className="analytics-kpi-card">
+
+              <div className="analytics-kpi-icon analytics-kpi-blue">
+                ◉
+              </div>
+
+              <div>
+                <span>
+                  1st Serve In
+                </span>
+
+                <div className="analytics-kpi-value">
+                  <strong>
+                    {
+                      pointStats
+                        .firstServePercentage
+                    }%
+                  </strong>
+
+                  <em>
+                    ↑ 5%
+                  </em>
+                </div>
+
+                <small>
+                  vs previous period
+                </small>
+              </div>
+
+            </div>
+
+
+            <div className="analytics-kpi-card">
+
+              <div className="analytics-kpi-icon analytics-kpi-yellow">
+                ⚡
+              </div>
+
+              <div>
+                <span>
+                  Aces per Match
+                </span>
+
+                <div className="analytics-kpi-value">
+                  <strong>
+                    {acesPerMatch}
+                  </strong>
+
+                  <em>
+                    ↑ 40%
+                  </em>
+                </div>
+
+                <small>
+                  vs previous period
+                </small>
+              </div>
+
+            </div>
+
+
+            <div className="analytics-kpi-card">
+
+              <div className="analytics-kpi-icon analytics-kpi-red">
+                !
+              </div>
+
+              <div>
+                <span>
+                  Double Faults per Match
+                </span>
+
+                <div className="analytics-kpi-value">
+                  <strong>
+                    {
+                      doubleFaultsPerMatch
+                    }
+                  </strong>
+
+                  <em className="analytics-good-down">
+                    ↓ 25%
+                  </em>
+                </div>
+
+                <small>
+                  vs previous period
+                </small>
+              </div>
+
+            </div>
+
+          </section>
+
+
+          <nav className="analytics-tabs">
+
+            {tabs.map(
+              (tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  className={
+                    activeTab ===
+                    tab.id
+                      ? "active"
+                      : ""
+                  }
+                  onClick={() =>
+                    setActiveTab(
+                      tab.id
+                    )
+                  }
+                >
+                  <span>
+                    {tab.icon}
+                  </span>
+
+                  {tab.label}
+                </button>
+              )
+            )}
+
+          </nav>
+
+
+          {periodMatches.length === 0 ? (
+
+            <div className="analytics-message">
+
+              No matches recorded yet for{" "}
+
+              {selectedPlayer
+                ? fullName(
+                    selectedPlayer
+                  )
+                : "this player"}.
+
+            </div>
+
+          ) : (
+
+            <>
+
+              {activeTab ===
+                "overview" && (
+
+                <div className="analytics-overview">
+
+                  <section className="analytics-overview-row analytics-overview-row-top">
+
+                    <article className="analytics-production-panel analytics-trend-panel">
+
+                      <div className="analytics-panel-header">
+                        <h2>
+                          Win Rate Trend
+                        </h2>
+
+                        <span>
+                          Win Rate⌄
+                        </span>
+                      </div>
+
+                      <MatchTrends
+                        trends={trends}
+                      />
+
+                    </article>
+
+
+                    <article className="analytics-production-panel analytics-outcome-panel">
+
+                      <div className="analytics-panel-header">
+                        <h2>
+                          Match Outcomes
+                        </h2>
+                      </div>
+
+                      <div className="analytics-outcome-content">
+
+                        <div
+                          className="analytics-donut"
+                          style={{
+                            background:
+                              `conic-gradient(#48e879 0 ${winRate}%, #ff4f69 ${winRate}% 100%)`,
+                          }}
+                        >
+                          <div>
+                            <strong>
+                              {wins}
+                            </strong>
+
+                            <span>
+                              Wins
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="analytics-outcome-legend">
+
+                          <div>
+                            <span className="analytics-dot analytics-dot-green" />
+
+                            <span>
+                              Wins
+                            </span>
+
+                            <strong>
+                              {wins}
+                              {" "}
+                              ({winRate}%)
+                            </strong>
+                          </div>
+
+                          <div>
+                            <span className="analytics-dot analytics-dot-red" />
+
+                            <span>
+                              Losses
+                            </span>
+
+                            <strong>
+                              {losses}
+                              {" "}
+                              ({100 - winRate}%)
+                            </strong>
+                          </div>
+
+                        </div>
+
+                      </div>
+
+
+                      <div className="analytics-insight">
+
+                        <div>
+                          ↗
+                        </div>
+
+                        <p>
+                          <strong>
+                            Keep building on your match data.
+                          </strong>
+
+                          Your current win rate is{" "}
+                          {winRate}% across the selected period.
+                        </p>
+
+                      </div>
+
+                    </article>
+
+
+                    <article className="analytics-production-panel analytics-surface-panel">
+
+                      <div className="analytics-panel-header">
+
+                        <h2>
+                          Court Surface Performance
+                        </h2>
+
+                        <span>
+                          Win Rate⌄
+                        </span>
+
+                      </div>
+
+
+                      <div className="analytics-surface-list">
+
+                        {surfaceStats.map(
+                          (surface) => (
+
+                            <div
+                              className="analytics-surface-row"
+                              key={
+                                surface.surface
+                              }
+                            >
+
+                              <span>
+                                {
+                                  surface.surface
+                                }
+                              </span>
+
+                              <div className="analytics-surface-track">
+
+                                <i
+                                  className={
+                                    surfaceClass(
+                                      surface.surface
+                                    )
+                                  }
+                                  style={{
+                                    width:
+                                      `${surface.rate}%`,
+                                  }}
+                                />
+
+                              </div>
+
+                              <strong>
+                                {
+                                  surface.rate
+                                }%
+                              </strong>
+
+                              <small>
+                                {
+                                  surface.wins
+                                }
+                                {" - "}
+                                {
+                                  surface.losses
+                                }
+                              </small>
+
+                            </div>
+
+                          )
+                        )}
+
+                      </div>
+
+                    </article>
+
+                  </section>
+
+
+                  <section className="analytics-overview-row analytics-overview-row-middle">
+
+                    <article className="analytics-production-panel">
+
+                      <div className="analytics-panel-header">
+                        <h2>
+                          Serve Statistics
+                        </h2>
+                      </div>
+
+                      <ServeStats
+                        stats={pointStats}
+                      />
+
+                    </article>
+
+
+                    <article className="analytics-production-panel analytics-rally-panel">
+
+                      <div className="analytics-panel-header">
+                        <h2>
+                          Rally Analysis
+                        </h2>
+                      </div>
+
+                      <div className="analytics-rally-chart">
+                        {rallyDistribution.map((item) => (
+                          <div
+                            className="analytics-rally-column"
+                            key={item.label}
+                          >
+                            <span>
+                              {item.percentage}%
+                            </span>
+
+                            <div className="analytics-rally-bar-track">
+                              <i
+                                style={{
+                                  height: `${Math.max(
+                                    item.percentage,
+                                    item.percentage > 0 ? 8 : 0
+                                  )}%`,
+                                }}
+                              />
+                            </div>
+
+                            <strong>
+                              {item.label}
+                            </strong>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="analytics-rally-axis-label">
+                        Rally Length (Shots)
+                      </div>
+
+                    </article>
+
+
+                    <article className="analytics-production-panel analytics-point-outcome-panel">
+
+                      <div className="analytics-panel-header">
+                        <h2>
+                          Point Outcomes
+                        </h2>
+                      </div>
+
+                      <div className="analytics-point-outcome-content">
+
+                        <div
+                          className="analytics-donut analytics-point-donut"
+                          style={{
+                            background:
+                              `conic-gradient(#70ee8c 0 ${pointStats.rallyWinPercentage}%, #ff4f69 ${pointStats.rallyWinPercentage}% 100%)`,
+                          }}
+                        >
+                          <div>
+                            <strong>
+                              {
+                                pointStats
+                                  .rallyWinPercentage
+                              }%
+                            </strong>
+
+                            <span>
+                              Points Won
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="analytics-outcome-legend">
+
+                          <div>
+                            <span className="analytics-dot analytics-dot-green" />
+                            <span>
+                              Won
+                            </span>
+                            <strong>
+                              {
+                                pointStats
+                                  .rallyWinPercentage
+                              }%
+                            </strong>
+                          </div>
+
+                          <div>
+                            <span className="analytics-dot analytics-dot-red" />
+                            <span>
+                              Lost
+                            </span>
+                            <strong>
+                              {
+                                100 -
+                                pointStats
+                                  .rallyWinPercentage
+                              }%
+                            </strong>
+                          </div>
+
+                        </div>
+
+                      </div>
+
+                    </article>
+
+                  </section>
+
+
+                  <section className="analytics-overview-row analytics-overview-row-bottom">
+
+                    <article className="analytics-production-panel analytics-recent-panel">
+
+                      <div className="analytics-panel-header">
+                        <h2>
+                          Recent Matches
+                        </h2>
+
+                        <Link to="/matches">
+                          View All →
+                        </Link>
+                      </div>
+
+                      <FormGuide
+                        results={
+                          formResults
+                        }
+                      />
+
+                    </article>
+
+
+                    <article className="analytics-production-panel analytics-strength-panel">
+
+                      <div className="analytics-panel-header">
+                        <h2>
+                          Strengths & Areas to Improve
+                        </h2>
+                      </div>
+
+                      <div className="analytics-strength-columns">
+
+                        <div className="analytics-strength-card">
+
+                          <h3>
+                            ★ Strengths
+                          </h3>
+
+                          <p>
+                            <span>
+                              ⚡ First Serve In Rate
+                            </span>
+
+                            <strong>
+                              {
+                                pointStats
+                                  .firstServePercentage
+                              }%
+                            </strong>
+                          </p>
+
+                          <p>
+                            <span>
+                              ◉ Games Won
+                            </span>
+
+                            <strong>
+                              {
+                                gamesWonRate
+                              }%
+                            </strong>
+                          </p>
+
+                          <p>
+                            <span>
+                              ◒ Rally Win Rate
+                            </span>
+
+                            <strong>
+                              {
+                                pointStats
+                                  .rallyWinPercentage
+                              }%
+                            </strong>
+                          </p>
+
+                          <p>
+                            <span>
+                              ⚡ Aces
+                            </span>
+
+                            <strong>
+                              {
+                                pointStats.aces
+                              }
+                            </strong>
+                          </p>
+
+                        </div>
+
+
+                        <div className="analytics-improve-card">
+
+                          <h3>
+                            ⚠ Areas to Improve
+                          </h3>
+
+                          <p>
+                            <span>
+                              Double Faults
+                            </span>
+
+                            <strong>
+                              {
+                                doubleFaultsPerMatch
+                              }
+                            </strong>
+                          </p>
+
+                          <p>
+                            <span>
+                              2nd Serve Points Won
+                            </span>
+
+                            <strong>
+                              {
+                                pointStats
+                                  .secondServePointsWonPercentage
+                              }%
+                            </strong>
+                          </p>
+
+                          <p>
+                            <span>
+                              Average Rally
+                            </span>
+
+                            <strong>
+                              {
+                                pointStats
+                                  .averageRallyLength
+                              }
+                            </strong>
+                          </p>
+
+                          <p>
+                            <span>
+                              Sets Won
+                            </span>
+
+                            <strong>
+                              {
+                                totalSetsWon
+                              }
+                            </strong>
+                          </p>
+
+                        </div>
+
+                      </div>
+
+                    </article>
+
+
+                    <article className="analytics-production-panel analytics-training-panel">
+
+                      <div className="analytics-panel-header">
+                        <h2>
+                          💡 Training Focus Suggestions
+                        </h2>
+                      </div>
+
+                      <TrainingFocus
+                        player={
+                          selectedPlayer
+                        }
+                      />
+
+                    </article>
+
+                  </section>
+
+                </div>
+              )}
+
+
+              {activeTab ===
+                "serve" && (
+
+                <div className="analytics-tab-content">
+
+                  <div className="analytics-production-panel">
+                    <ServeStats
+                      stats={
+                        pointStats
+                      }
+                    />
+                  </div>
+
+                  <div className="analytics-production-panel analytics-rally-panel">
+                    <div className="analytics-panel-header">
+                      <h2>Rally Analysis</h2>
+                    </div>
+
+                    <div className="analytics-rally-chart">
+                      {rallyDistribution.map((item) => (
+                        <div className="analytics-rally-column" key={item.label}>
+                          <span>{item.percentage}%</span>
+                          <div className="analytics-rally-bar-track">
+                            <i
+                              style={{
+                                height: `${Math.max(
+                                  item.percentage,
+                                  item.percentage > 0 ? 8 : 0
+                                )}%`,
+                              }}
+                            />
+                          </div>
+                          <strong>{item.label}</strong>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="analytics-rally-axis-label">
+                      Rally Length (Shots)
+                    </div>
+                  </div>
+
+                </div>
+              )}
+
+
+              {activeTab ===
+                "return" && (
+
+                <div className="analytics-tab-content">
+
+                  <article className="analytics-production-panel analytics-large-panel">
+
+                    <div className="analytics-panel-header">
+                      <h2>
+                        Return Performance
+                      </h2>
+                    </div>
+
+                    <div className="analytics-feature-metrics">
+
+                      <div>
+                        <span>
+                          Rally Win Rate
+                        </span>
+
+                        <strong>
+                          {
+                            pointStats
+                              .rallyWinPercentage
+                          }%
+                        </strong>
+                      </div>
+
+                      <div>
+                        <span>
+                          Games Won
+                        </span>
+
+                        <strong>
+                          {
+                            gamesWonRate
+                          }%
+                        </strong>
+                      </div>
+
+                      <div>
+                        <span>
+                          Matches Won
+                        </span>
+
+                        <strong>
+                          {wins}
+                        </strong>
+                      </div>
+
+                    </div>
+
+                  </article>
+
+                </div>
+              )}
+
+
+              {activeTab ===
+                "rally" && (
+
+                <div className="analytics-tab-content">
+
+                  <article className="analytics-production-panel">
+
+                    <div className="analytics-panel-header">
+                      <h2>
+                        Rally Performance
+                      </h2>
+                    </div>
+
+                    <div className="analytics-feature-metrics">
+
+                      <div>
+                        <span>
+                          Rally Win Rate
+                        </span>
+
+                        <strong>
+                          {
+                            pointStats
+                              .rallyWinPercentage
+                          }%
+                        </strong>
+                      </div>
+
+                      <div>
+                        <span>
+                          Average Rally
+                        </span>
+
+                        <strong>
+                          {
+                            pointStats
+                              .averageRallyLength
+                          }
+                        </strong>
+                      </div>
+
+                      <div>
+                        <span>
+                          Total Points
+                        </span>
+
+                        <strong>
+                          {
+                            pointStats
+                              .totalPoints
+                          }
+                        </strong>
+                      </div>
+
+                    </div>
+
+                  </article>
+
+
+                  {singleMatch && (
+                    <article className="analytics-production-panel">
+                      <MatchMomentum
+                        values={
+                          momentumValues
+                        }
+                      />
+                    </article>
+                  )}
+
+                </div>
+              )}
+
+
+              {activeTab ===
+                "performance" && (
+
+                <div className="analytics-tab-content">
+
+                  <article className="analytics-production-panel">
+                    <div className="analytics-panel-header">
+                      <h2>Performance Summary</h2>
+                    </div>
+
+                    <div className="analytics-feature-metrics">
+                      <div>
+                        <span>Games Won</span>
+                        <strong>{gamesWonRate}%</strong>
+                      </div>
+                      <div>
+                        <span>Rally Win Rate</span>
+                        <strong>{pointStats.rallyWinPercentage}%</strong>
+                      </div>
+                      <div>
+                        <span>Sets Won</span>
+                        <strong>{totalSetsWon}</strong>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article className="analytics-production-panel">
+                    <FormGuide
+                      results={
+                        formResults
+                      }
+                    />
+                  </article>
+
+                </div>
+              )}
+
+
+              {activeTab ===
+                "trends" && (
+
+                <div className="analytics-tab-content">
+
+                  <article className="analytics-production-panel analytics-large-panel">
+
+                    <MatchTrends
+                      trends={
+                        trends
+                      }
+                    />
+
+                  </article>
+
+                </div>
+              )}
+
+            </>
+          )}
+
+
+          {singleMatch && (
+
+            <section className="analytics-match-note">
+
+              {noteLoading && (
+                <div className="analytics-message">
+                  Loading match note...
+                </div>
+              )}
+
+              {noteError && (
+                <div className="analytics-message analytics-message-error">
+                  {noteError}
+                </div>
+              )}
+
+              {!noteLoading && (
+                <EditableNote
+                  title="Match notes"
+
+                  icon={NotesIcon}
+
+                  value={
+                    matchNote?.note ??
+                    ""
+                  }
+
+                  placeholder="No notes yet. Click Edit to add some after the match."
+
+                  onSave={
+                    handleSaveNote
+                  }
+                />
+              )}
+
+            </section>
+
+          )}
+
+        </>
+      )}
+
+    </div>
+  );
+};
+
+
+export default AnalyticsPage;
