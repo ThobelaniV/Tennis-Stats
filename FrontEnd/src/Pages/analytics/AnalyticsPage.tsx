@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Link,
   Navigate,
-  useLocation,
   useParams,
 } from "react-router-dom";
 
@@ -15,7 +14,7 @@ import MatchTrends from "../../Components/analytics/MatchTrends";
 import FormGuide from "../../Components/analytics/FormGuide";
 import MatchMomentum from "../../Components/analytics/MatchMomentum";
 import RallyAnalysis from "../../Components/analytics/RallyAnalysis";
-import TrainingFocus from "../../Components/analytics/TrainingFocus";
+import PerformanceRadar from "../../Components/analytics/PerformanceRadar";
 
 import { EditableNote } from "../../Components/common/EditableNote";
 import { NotesIcon } from "../../Components/dashboard/icons";
@@ -118,7 +117,6 @@ function surfaceClass(
 
 
 const AnalyticsPage = () => {
-  const { hash, key } = useLocation();
   const { matchId } =
     useParams<{
       matchId?: string;
@@ -147,10 +145,6 @@ const AnalyticsPage = () => {
   ] = useState<AnalyticsTab>(
     "overview"
   );
-
-  useEffect(() => {
-    if (hash === "#training-focus") setActiveTab("overview");
-  }, [hash, key]);
 
   const [
     backendAnalytics,
@@ -590,6 +584,35 @@ const AnalyticsPage = () => {
       : 0;
 
 
+  const radarMetrics = [
+    {
+      label: "1st Serve %",
+      symbol: <img src="/serving.png" alt="" />,
+      value: pointStats.firstServePercentage,
+    },
+    {
+      label: "1st Serve Won %",
+      symbol: "🎯",
+      value: pointStats.firstServePointsWonPercentage,
+    },
+    {
+      label: "2nd Serve Won %",
+      symbol: "↪",
+      value: pointStats.secondServePointsWonPercentage,
+    },
+    {
+      label: "Rally Win %",
+      symbol: "↔",
+      value: pointStats.rallyWinPercentage,
+    },
+    {
+      label: "Games Won %",
+      symbol: "🏆",
+      value: gamesWonRate,
+    },
+  ];
+
+
   const wins =
     completedMatches.filter(
       (match) =>
@@ -947,8 +970,17 @@ const AnalyticsPage = () => {
         </div>
 
 
-        {!singleMatch && (
-          <div className="analytics-header-filter">
+        <div className="analytics-header-actions">
+
+          <Link
+            className="analytics-training-focus-link"
+            to="/training-focus"
+          >
+            Training Focus
+          </Link>
+
+          {!singleMatch && (
+            <div className="analytics-header-filter">
 
             <AnalyticsFilters
               players={players}
@@ -968,8 +1000,10 @@ const AnalyticsPage = () => {
               }
             />
 
-          </div>
-        )}
+            </div>
+          )}
+
+        </div>
 
       </header>
 
@@ -1660,21 +1694,16 @@ const AnalyticsPage = () => {
                     </article>
 
 
-                    <article id="training-focus" tabIndex={-1} className="analytics-production-panel analytics-training-panel">
+                    <article className="analytics-production-panel">
 
-                      <div className="analytics-panel-header">
-                        <h2>
-                          💡 Training Focus Suggestions
-                        </h2>
-                      </div>
-
-                      <TrainingFocus
-                        player={
-                          selectedPlayer
+                      <PerformanceRadar
+                        metrics={
+                          radarMetrics
                         }
                       />
 
                     </article>
+
 
                   </section>
 
@@ -1897,6 +1926,12 @@ const AnalyticsPage = () => {
                   </article>
 
                   <article className="analytics-production-panel">
+                    <PerformanceRadar
+                      metrics={radarMetrics}
+                    />
+                  </article>
+
+                  <article className="analytics-production-panel analytics-large-panel">
                     <FormGuide
                       results={
                         formResults

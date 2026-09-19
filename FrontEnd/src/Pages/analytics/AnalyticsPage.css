@@ -99,6 +99,34 @@
   line-height: 1.45;
 }
 
+.analytics-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.analytics-training-focus-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 15px;
+  box-sizing: border-box;
+  border: 1px solid rgba(66, 238, 120, 0.4);
+  border-radius: 12px;
+  background: rgba(66, 238, 120, 0.1);
+  color: var(--green-bright);
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.analytics-training-focus-link:hover {
+  background: rgba(66, 238, 120, 0.18);
+}
+
 
 /* Green analytics icon */
 
@@ -579,9 +607,10 @@
 
 .analytics-overview-row-bottom {
   grid-template-columns:
-    0.95fr
-    1.34fr
-    0.83fr;
+    repeat(
+      4,
+      minmax(0, 1fr)
+    );
 }
 
 
@@ -1041,17 +1070,103 @@
 }
 
 
-/* Performance component receives the central space */
+/* ============================================================
+   PERFORMANCE RADAR
+   PerformanceRadar.tsx ships with no CSS of its own -- every page
+   that uses it defines the whole chart itself. The outer card
+   transparency/heading treatment comes from the shared
+   ".analytics-production-panel .analytics-card" rule above; this is
+   just the SVG sizing, grid/axis lines, and the label ring.
+   ============================================================ */
 
-.analytics-production-panel
-.performance-radar {
-  margin: 0;
+.radar-wrap {
+  position: relative;
 
-  border: 0;
+  width: 100%;
+  max-width: 320px;
 
-  background: transparent;
+  margin: 20px auto 8px;
+}
 
-  box-shadow: none;
+.radar-svg {
+  display: block;
+
+  width: 100%;
+  height: auto;
+}
+
+.radar-grid-ring,
+.radar-axis-line {
+  fill: none;
+  stroke: var(--border-soft);
+  stroke-width: 1;
+}
+
+.radar-data-shape {
+  fill: rgba(170, 104, 255, 0.22);
+  stroke: var(--purple);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.radar-data-point {
+  fill: var(--green);
+  stroke: #06131d;
+  stroke-width: 1.5;
+}
+
+.radar-labels {
+  position: absolute;
+  inset: 0;
+}
+
+.radar-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 2px;
+
+  text-align: center;
+  white-space: nowrap;
+}
+
+.radar-label-title {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 4px;
+
+  color: var(--muted);
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.radar-label-symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 14px;
+  height: 14px;
+}
+
+.radar-label-symbol img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+}
+
+.radar-label-value {
+  color: var(--purple);
+
+  font-size: 13px;
+  font-weight: 800;
 }
 
 
@@ -2019,6 +2134,13 @@ body,
 
 :root[data-theme="light"] .analytics-metric-bar-track {
   background: rgba(30, 60, 90, 0.1);
+}
+
+
+/* Performance Radar */
+
+:root[data-theme="light"] .radar-data-point {
+  stroke: #ffffff;
 }
 
 
