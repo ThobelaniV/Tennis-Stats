@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { Card } from '../../Components/dashboard/Card'
-import { StatTile } from '../../Components/dashboard/StatTile'
 import { EditableNote } from '../../Components/common/EditableNote'
 import { GenderIcon } from '../../Components/common/GenderIcon'
 import { FirstVisitTutorial } from '../../Components/common/FirstVisitTutorial'
@@ -10,7 +9,6 @@ import PerformanceEvolution from '../../Components/analytics/PerformanceEvolutio
 import PageHelp from '../../routes/PageHelp'
 import { useData } from '../../context/DataContext'
 import { computePlayerStats } from '../../utils/playerStats'
-import { computePlayerForm } from '../../utils/playerForm'
 import { computePerformanceProfile, computePointStats } from '../../utils/pointStats'
 import { initials } from '../../utils/initials'
 import { fullName } from '../../utils/playerName'
@@ -34,7 +32,7 @@ import {
   deleteTrainingFocus,
   type TrainingFocusItem,
 } from '../../services/trainingFocusService'
-import { MedalIcon, NotesIcon, PulseIcon, RacketIcon } from '../../Components/dashboard/icons'
+import { CalendarIcon, MedalIcon, NotesIcon, PulseIcon, RacketIcon, TrophyIcon } from '../../Components/dashboard/icons'
 import './PlayerAnalyticsPage.css'
 
 // Markers so the single player-level "Suggested training" / "Coach note" rows
@@ -61,6 +59,11 @@ export function PlayerAnalyticsPage() {
   const [profileForm, setProfileForm] = useState(emptyProfileForm)
   const [profileError, setProfileError] = useState('')
   const [profileSaving, setProfileSaving] = useState(false)
+
+  const [activeTab, setActiveTab] = useState<'evolution' | 'games' | 'radar' | 'court' | 'training' | 'notes'>('evolution')
+  const [gameSearch, setGameSearch] = useState('')
+  const [calendarMonth, setCalendarMonth] = useState(() => new Date())
+  const [calendarOpen, setCalendarOpen] = useState(false)
 
   // The roster page talks to the FastAPI backend, so a player opened from there
   // isn't in the local DataContext store yet. Pull the player (and their
@@ -312,8 +315,6 @@ export function PlayerAnalyticsPage() {
   const completedMatches = stats?.completedMatches ?? 0
   const winRate = stats?.winRate ?? 0
 
-  const form = computePlayerForm(player.id, matches)
-
   // Every match this player is part of, most recent first. Create Match always
   // assigns the roster pick to side A and the opponent as a free-text guest, so
   // in practice this player is always A -- but this also covers B in case a
@@ -380,15 +381,87 @@ export function PlayerAnalyticsPage() {
     ] as (Attr | null)[]
   ).filter((a): a is Attr => a !== null)
 
+  // Recent Games rows, each with the fields the table needs precomputed.
+  const gameRows = playerMatches.map((m) => {
+    const isPlayerA = m.playerAId === player.id
+    const opponentName = isPlayerA ? teamBName(m, getPlayer) : teamAName(m, getPlayer)
+    const isCompleted = m.status === 'completed'
+    const isUpcoming = m.status === 'upcoming'
+    const won = isCompleted && m.state.winner === (isPlayerA ? 'A' : 'B')
+    const resultLabel = isCompleted ? (won ? 'Win' : 'Loss') : isUpcoming ? 'Upcoming' : 'Live'
+    const resultClass = isCompleted ? (won ? 'tag tag-win' : 'tag tag-loss') : isUpcoming ? 'tag tag-upcoming' : 'tag tag-live'
+    const gameLink = isCompleted ? `/analytics/${m.id}` : `/matches/${m.id}`
+    return { match: m, opponentName, won, isCompleted, resultLabel, resultClass, gameLink }
+  })
+
+  const wins = gameRows.filter((g) => g.won).length
+
+  const filteredGameRows = gameSearch.trim()
+    ? gameRows.filter((g) => g.opponentName.toLowerCase().includes(gameSearch.trim().toLowerCase()))
+    : gameRows
+
+  // Match Calendar: a plain month grid (leading/trailing days from the
+  // neighbouring months included, dimmed) with a dot under any day that has
+  // one of this player's matches -- built from real match dates, nothing
+  // simulated.
+  const matchDateKeys = new Set(
+    playerMatches.map((m) => {
+      const d = new Date(m.playedAt)
+      return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
+    }),
+  )
+  const calYear = calendarMonth.getFullYear()
+  const calMonthIndex = calendarMonth.getMonth()
+  const calGridStart = new Date(calYear, calMonthIndex, 1 - new Date(calYear, calMonthIndex, 1).getDay())
+  const todayKey = new Date().toDateString()
+  const calendarCells = Array.from({ length: 42 }, (_, i) => {
+    const date = new Date(calGridStart)
+    date.setDate(calGridStart.getDate() + i)
+    return {
+      date,
+      inMonth: date.getMonth() === calMonthIndex,
+      isToday: date.toDateString() === todayKey,
+      hasMatch: matchDateKeys.has(`${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`),
+    }
+  })
+  const shiftCalendarMonth = (delta: number) =>
+    setCalendarMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() + delta, 1))
+
+  const tabs: { key: typeof activeTab; label: string }[] = [
+    { key: 'evolution', label: 'Performance Evolution' },
+    { key: 'games', label: 'Recent Games' },
+    { key: 'radar', label: 'Performance Radar' },
+    { key: 'court', label: 'On the court' },
+    { key: 'training', label: 'Suggested Training' },
+    { key: 'notes', label: 'Coach Notes' },
+  ]
+
   return (
-    <div className="page">
+    <div className="page pa-page">
       <header className="page-header">
         <div>
           <h1>{fullName(player)}</h1>
-          <p className="page-subtitle">Player profile</p>
+          <p className="page-subtitle">Player profile · Roster #{player.id}</p>
         </div>
 
         <div className="player-page-actions">
+          <label className="pa-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              type="search"
+              placeholder="Search recent games..."
+              value={gameSearch}
+              onChange={(e) => setGameSearch(e.target.value)}
+            />
+          </label>
+
+          <Link className="btn-primary pa-new-record" to="/create-match">
+            + New Record
+          </Link>
+
           <button
             type="button"
             className="btn-ghost"
@@ -415,267 +488,333 @@ export function PlayerAnalyticsPage() {
         screenshot="/tutorial/player-profile.png"
       />
 
-      {/* Profile + form sit side by side, above the stat tiles */}
-      <div className="player-hero">
-        <Card className="player-profile-card">
-          {player.photo && !photoBroken ? (
-            <img
-              className="player-photo"
-              src={player.photo}
-              alt={fullName(player)}
-              onError={() => setPhotoBroken(true)}
-            />
-          ) : (
-            <div className="player-photo player-photo--fallback">{initials(fullName(player))}</div>
-          )}
+      {/* Same KPI-card recipe as the Matches page's .match-kpi-card (icon
+          badge + label/value/detail) -- real numbers only, nothing simulated
+          (no tournaments/playing-time concept exists in this app's data
+          model, so those don't appear here). */}
+      <div className="pa-kpi-grid">
+        <article className="pa-kpi-card">
+          <div className="pa-kpi-icon kpi-green">
+            <PulseIcon size={20} />
+          </div>
+          <div>
+            <span>Matches Played</span>
+            <strong>{playerMatches.length}</strong>
+            <small>wins: {wins}</small>
+          </div>
+        </article>
 
-          {isEditingProfile ? (
-            <form className="player-profile-edit-form" onSubmit={saveProfile}>
-              <div className="player-profile-edit-header">
-                <h2>Edit profile</h2>
-              </div>
+        <article className="pa-kpi-card">
+          <div className="pa-kpi-icon kpi-blue">
+            <TrophyIcon size={20} />
+          </div>
+          <div>
+            <span>Win Rate</span>
+            <strong>{completedMatches === 0 ? '—' : `${Math.round(winRate * 100)}%`}</strong>
+            <small>{completedMatches === 0 ? 'No completed matches yet' : `${wins} of ${completedMatches} matches`}</small>
+          </div>
+        </article>
+      </div>
 
-              <div className="photo-picker-field">
-                <label htmlFor="edit-player-photo">Picture</label>
+      <div className="pa-main-grid">
+        <div className="pa-main-col">
+          <div className="pa-tabs" role="tablist">
+            {tabs.map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.key}
+                className={activeTab === tab.key ? 'active' : ''}
+                onClick={() => setActiveTab(tab.key)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
 
-                <label className="photo-picker">
-                  {profileForm.photo ? (
-                    <img className="photo-picker-preview" src={profileForm.photo} alt="Player preview" />
-                  ) : (
-                    <span className="photo-picker-placeholder">+</span>
-                  )}
+          <div className="pa-tab-panel">
+            {activeTab === 'evolution' && <PerformanceEvolution points={evolutionPoints} />}
 
-                  <input id="edit-player-photo" type="file" accept="image/*" onChange={handleProfilePhotoChange} />
-                </label>
-              </div>
+            {activeTab === 'radar' && <PerformanceRadar metrics={radarMetrics} />}
 
-              <div className="player-profile-edit-grid">
-                <div className="form-field">
-                  <label htmlFor="edit-player-name">Name</label>
-                  <input id="edit-player-name" value={profileForm.name} onChange={updateProfileField('name')} required />
+            {activeTab === 'games' && (
+              <Card>
+                <div className="help-head">
+                  <h3 className="heading-icon">
+                    <MedalIcon size={18} />
+                    Recent games
+                  </h3>
                 </div>
 
-                <div className="form-field">
-                  <label htmlFor="edit-player-surname">Surname</label>
-                  <input id="edit-player-surname" value={profileForm.surname} onChange={updateProfileField('surname')} required />
-                </div>
+                {playerMatches.length === 0 ? (
+                  <p className="empty-state">No matches recorded yet for this player.</p>
+                ) : filteredGameRows.length === 0 ? (
+                  <p className="empty-state">No games match "{gameSearch}".</p>
+                ) : (
+                  <div className="pa-games-table-wrap">
+                    <table className="pa-games-table">
+                      <thead>
+                        <tr>
+                          <th>Date</th>
+                          <th>Opponent</th>
+                          <th>Surface</th>
+                          <th>Type</th>
+                          <th>Score</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredGameRows.map(({ match: m, opponentName, resultLabel, resultClass, gameLink }) => (
+                          <tr key={m.id}>
+                            <td>
+                              <Link to={gameLink} className="pa-games-table-date-link">
+                                {new Date(m.playedAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}
+                              </Link>
+                            </td>
+                            <td>{opponentName}</td>
+                            <td>{m.surface}</td>
+                            <td>{m.format ?? 'Singles'}</td>
+                            <td>{formatMatchScore(m.state)}</td>
+                            <td>
+                              <span className={resultClass}>{resultLabel}</span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </Card>
+            )}
 
-                <div className="form-field">
-                  <label htmlFor="edit-player-age">Age</label>
-                  <input id="edit-player-age" type="number" min={1} value={profileForm.age} onChange={updateProfileField('age')} required />
-                </div>
-
-                <div className="form-field">
-                  <label htmlFor="edit-player-handedness">Handedness</label>
-                  <select id="edit-player-handedness" value={profileForm.handedness} onChange={updateProfileField('handedness')}>
-                    <option value="">Select handedness</option>
-                    <option value="Right">Right-handed</option>
-                    <option value="Left">Left-handed</option>
-                  </select>
-                </div>
-
-                <div className="form-field">
-                  <label htmlFor="edit-player-sex">Sex</label>
-                  <select id="edit-player-sex" value={profileForm.sex} onChange={updateProfileField('sex')}>
-                    <option value="">Select</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                  </select>
-                </div>
-
-                <div className="form-field">
-                  <label htmlFor="edit-player-height">Height (cm)</label>
-                  <input id="edit-player-height" type="number" min={1} value={profileForm.height} onChange={updateProfileField('height')} />
-                </div>
-              </div>
-
-              {profileError && <p className="error-message">{profileError}</p>}
-
-              <div className="player-profile-edit-actions">
-                <button type="submit" className="btn-primary" disabled={profileSaving}>
-                  {profileSaving ? 'Saving...' : 'Save changes'}
-                </button>
-
-                <button type="button" className="btn-ghost" onClick={() => setIsEditingProfile(false)}>
-                  Cancel
-                </button>
-              </div>
-            </form>
-          ) : (
-            <div className="player-profile-info">
-              <h2>{fullName(player)}</h2>
-              <p className="player-profile-sub">On your roster</p>
-
-              {attributes.length > 0 ? (
-                <dl className="player-attrs">
-                  {attributes.map((attr) => (
-                    <div key={attr.label}>
-                      <dt>{attr.label}</dt>
-                      <dd>{attr.value}</dd>
-                    </div>
-                  ))}
+            {activeTab === 'court' && (
+              <Card>
+                <h3 className="heading-icon">
+                  <RacketIcon size={18} />
+                  On the court
+                </h3>
+                <dl className="profile-details">
+                  <div>
+                    <dt>Aces / game</dt>
+                    <dd>{perGame(onCourtTotals.aces)}</dd>
+                  </div>
+                  <div>
+                    <dt>Aces / match</dt>
+                    <dd>{perMatch(onCourtTotals.aces)}</dd>
+                  </div>
+                  <div>
+                    <dt>Double faults / game</dt>
+                    <dd>{perGame(onCourtTotals.doubleFaults)}</dd>
+                  </div>
+                  <div>
+                    <dt>Double faults / match</dt>
+                    <dd>{perMatch(onCourtTotals.doubleFaults)}</dd>
+                  </div>
                 </dl>
-              ) : (
-                <p className="empty-state">No profile details captured yet.</p>
-              )}
-            </div>
-          )}
-        </Card>
+              </Card>
+            )}
 
-        <div className="dashboard-stat-grid">
-          <StatTile
-            label="Matches"
-            value={
-              <div className="match-ball-summary">
-                <div
-                  className="match-ball-count"
-                  aria-label={
-                    form.results.length === 0
-                      ? 'No completed matches yet'
-                      : `${form.results.filter(Boolean).length} wins in the last ${form.results.length} matches`
-                  }
-                  title={
-                    form.results.length === 0
-                      ? 'No completed matches yet'
-                      : `${form.results.filter(Boolean).length} wins in the last ${form.results.length} matches`
-                  }
-                >
-                  {form.results.length === 0 ? (
-                    <span className="match-ball-empty">—</span>
-                  ) : (
-                    form.results.map((won, index) => (
-                      <span
-                        key={index}
-                        className={`match-ball ${won ? 'match-ball-win' : 'match-ball-loss'}`}
-                        aria-hidden="true"
-                      />
-                    ))
-                  )}
+            {activeTab === 'training' && (
+              <EditableNote
+                title="Suggested training"
+                icon={RacketIcon}
+                value={trainingRow?.description ?? ''}
+                placeholder="No training notes yet. Click Edit to add some."
+                bulleted
+                onSave={saveTraining}
+              />
+            )}
+
+            {activeTab === 'notes' && (
+              <EditableNote
+                title="Coach note"
+                icon={NotesIcon}
+                value={coachNoteRow?.note ?? ''}
+                placeholder="No notes yet. Click Edit to add one."
+                onSave={saveCoachNote}
+              />
+            )}
+          </div>
+        </div>
+
+        <aside className="pa-sidebar">
+          <Card className="player-profile-card pa-identity-card">
+            {player.photo && !photoBroken ? (
+              <img
+                className="player-photo"
+                src={player.photo}
+                alt={fullName(player)}
+                onError={() => setPhotoBroken(true)}
+              />
+            ) : (
+              <div className="player-photo player-photo--fallback">{initials(fullName(player))}</div>
+            )}
+
+            {isEditingProfile ? (
+              <form className="player-profile-edit-form" onSubmit={saveProfile}>
+                <div className="player-profile-edit-header">
+                  <h2>Edit profile</h2>
                 </div>
-                <span className="match-ball-win-rate">
-                  Win rate: {completedMatches === 0 ? '—' : `${Math.round(winRate * 100)}%`}
-                </span>
-                <span className="match-ball-matches-played">
-                  Matches played: {playerMatches.length}
-                </span>
+
+                <div className="photo-picker-field">
+                  <label htmlFor="edit-player-photo">Picture</label>
+
+                  <label className="photo-picker">
+                    {profileForm.photo ? (
+                      <img className="photo-picker-preview" src={profileForm.photo} alt="Player preview" />
+                    ) : (
+                      <span className="photo-picker-placeholder">+</span>
+                    )}
+
+                    <input id="edit-player-photo" type="file" accept="image/*" onChange={handleProfilePhotoChange} />
+                  </label>
+                </div>
+
+                <div className="player-profile-edit-grid">
+                  <div className="form-field">
+                    <label htmlFor="edit-player-name">Name</label>
+                    <input id="edit-player-name" value={profileForm.name} onChange={updateProfileField('name')} required />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="edit-player-surname">Surname</label>
+                    <input id="edit-player-surname" value={profileForm.surname} onChange={updateProfileField('surname')} required />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="edit-player-age">Age</label>
+                    <input id="edit-player-age" type="number" min={1} value={profileForm.age} onChange={updateProfileField('age')} required />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="edit-player-handedness">Handedness</label>
+                    <select id="edit-player-handedness" value={profileForm.handedness} onChange={updateProfileField('handedness')}>
+                      <option value="">Select handedness</option>
+                      <option value="Right">Right-handed</option>
+                      <option value="Left">Left-handed</option>
+                    </select>
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="edit-player-sex">Sex</label>
+                    <select id="edit-player-sex" value={profileForm.sex} onChange={updateProfileField('sex')}>
+                      <option value="">Select</option>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                    </select>
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="edit-player-height">Height (cm)</label>
+                    <input id="edit-player-height" type="number" min={1} value={profileForm.height} onChange={updateProfileField('height')} />
+                  </div>
+                </div>
+
+                {profileError && <p className="error-message">{profileError}</p>}
+
+                <div className="player-profile-edit-actions">
+                  <button type="submit" className="btn-primary" disabled={profileSaving}>
+                    {profileSaving ? 'Saving...' : 'Save changes'}
+                  </button>
+
+                  <button type="button" className="btn-ghost" onClick={() => setIsEditingProfile(false)}>
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="player-profile-info">
+                <h2>{fullName(player)}</h2>
+                <p className="player-profile-sub">On your roster</p>
+
+                {attributes.length > 0 ? (
+                  <dl className="player-attrs">
+                    {attributes.map((attr) => (
+                      <div key={attr.label}>
+                        <dt>{attr.label}</dt>
+                        <dd>{attr.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <p className="empty-state">No profile details captured yet.</p>
+                )}
               </div>
-            }
-            icon={PulseIcon}
-          />
-        </div>
+            )}
+          </Card>
+
+          <button type="button" className="pa-calendar-launcher" onClick={() => setCalendarOpen(true)}>
+            <span className="pa-calendar-launcher-icon">
+              <CalendarIcon size={18} />
+            </span>
+            <span className="pa-calendar-launcher-copy">
+              <strong>Match Calendar</strong>
+              <small>View this player's schedule</small>
+            </span>
+            <span className="pa-calendar-launcher-arrow">→</span>
+          </button>
+        </aside>
       </div>
 
-      <PerformanceEvolution points={evolutionPoints} />
+      {calendarOpen && (
+        <div className="pa-calendar-modal-backdrop" onClick={() => setCalendarOpen(false)}>
+          <div className="pa-calendar-modal" onClick={(event) => event.stopPropagation()}>
+            <div className="pa-calendar-modal-header">
+              <div>
+                <span className="pa-modal-eyebrow">PLAYER SCHEDULE</span>
+                <h3>Match Calendar</h3>
+              </div>
 
-      {/* Performance shape and recent games sit side by side */}
-      <div className="player-analytics-row">
+              <button
+                type="button"
+                className="pa-modal-close"
+                onClick={() => setCalendarOpen(false)}
+                aria-label="Close match calendar"
+              >
+                ×
+              </button>
+            </div>
 
-      <PerformanceRadar metrics={radarMetrics} />
+            <div className="pa-calendar-head">
+              <p className="pa-calendar-month">
+                {calendarMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
+              </p>
+              <div className="pa-calendar-nav">
+                <button type="button" aria-label="Previous month" onClick={() => shiftCalendarMonth(-1)}>
+                  ‹
+                </button>
+                <button type="button" aria-label="Next month" onClick={() => shiftCalendarMonth(1)}>
+                  ›
+                </button>
+              </div>
+            </div>
 
-      {/* Recent games: opponent, result, score, plus when/where it was played */}
-      <Card>
-        <div className="help-head">
-          <h3 className="heading-icon">
-            <MedalIcon size={18} />
-            Recent games
-          </h3>
+            <div className="pa-calendar-grid">
+              {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
+                <span key={i} className="pa-calendar-weekday">
+                  {d}
+                </span>
+              ))}
+              {calendarCells.map((cell, i) => (
+                <span
+                  key={i}
+                  className={[
+                    'pa-calendar-day',
+                    cell.inMonth ? '' : 'pa-calendar-day-out',
+                    cell.isToday ? 'pa-calendar-day-today' : '',
+                    cell.hasMatch ? 'pa-calendar-day-match' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  {cell.date.getDate()}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
-
-        {playerMatches.length === 0 ? (
-          <p className="empty-state">No matches recorded yet for this player.</p>
-        ) : (
-          <ul className="recent-games-list">
-            {playerMatches.map((m) => {
-              const isPlayerA = m.playerAId === player.id
-              // teamAName/teamBName fold in each side's doubles partner (e.g.
-              // "Novak Djokovic / Daniil Medvedev") when the match is Doubles.
-              const opponentName = isPlayerA ? teamBName(m, getPlayer) : teamAName(m, getPlayer)
-              const myPartnerName = isPlayerA ? m.partnerName : m.opponentPartnerName
-              const isCompleted = m.status === 'completed'
-              const isUpcoming = m.status === 'upcoming'
-              const won = isCompleted && m.state.winner === (isPlayerA ? 'A' : 'B')
-              const resultLabel = isCompleted ? (won ? 'Win' : 'Loss') : isUpcoming ? 'Upcoming' : 'Live'
-              const resultClass = isCompleted
-                ? won
-                  ? 'tag tag-win'
-                  : 'tag tag-loss'
-                : isUpcoming
-                  ? 'tag tag-upcoming'
-                  : 'tag tag-live'
-
-              // A completed game goes straight to its analytics -- not the
-              // bare "match complete" summary screen (/matches/:id, which is
-              // LiveMatchPage's completed branch). A live match still resumes
-              // live scoring there.
-              const gameLink = isCompleted ? `/analytics/${m.id}` : `/matches/${m.id}`
-
-              return (
-                <li key={m.id}>
-                  <Link to={gameLink} className="game-row">
-                    <div className="game-main">
-                      <span className={resultClass}>{resultLabel}</span>
-                      <span className="game-opponent">vs {opponentName}</span>
-                      <span className="game-score">{formatMatchScore(m.state)}</span>
-                    </div>
-                    <div className="game-meta">
-                      {m.format === 'Doubles' && myPartnerName && <span>with {myPartnerName}</span>}
-                      <span>{new Date(m.playedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>
-                      <span>{m.location || 'Location not set'}</span>
-                    </div>
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </Card>
-
-      </div>
-
-      {/* On the court: averages derived from aces/double faults recorded during live
-          scoring across all of this player's matches -- real computed averages,
-          not placeholder numbers. */}
-      <Card>
-        <h3 className="heading-icon">
-          <RacketIcon size={18} />
-          On the court
-        </h3>
-        <dl className="profile-details">
-          <div>
-            <dt>Aces / game</dt>
-            <dd>{perGame(onCourtTotals.aces)}</dd>
-          </div>
-          <div>
-            <dt>Aces / match</dt>
-            <dd>{perMatch(onCourtTotals.aces)}</dd>
-          </div>
-          <div>
-            <dt>Double faults / game</dt>
-            <dd>{perGame(onCourtTotals.doubleFaults)}</dd>
-          </div>
-          <div>
-            <dt>Double faults / match</dt>
-            <dd>{perMatch(onCourtTotals.doubleFaults)}</dd>
-          </div>
-        </dl>
-      </Card>
-
-      <EditableNote
-        title="Suggested training"
-        icon={RacketIcon}
-        value={trainingRow?.description ?? ''}
-        placeholder="No training notes yet. Click Edit to add some."
-        bulleted
-        onSave={saveTraining}
-      />
-
-      <EditableNote
-        title="Coach note"
-        icon={NotesIcon}
-        value={coachNoteRow?.note ?? ''}
-        placeholder="No notes yet. Click Edit to add one."
-        onSave={saveCoachNote}
-      />
+      )}
     </div>
   )
 }
