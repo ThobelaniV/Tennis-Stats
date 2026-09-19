@@ -3,13 +3,16 @@ import {
   useState,
   type ChangeEvent,
 } from 'react'
+
 import {
   NavLink,
+  useLocation,
   useNavigate,
 } from 'react-router-dom'
 
 import { useAuth } from '../../context/AuthContext'
 import { initials } from '../../utils/initials'
+import { getPageHelp } from '../../routes/PageHelp'
 
 import {
   AnalyticsIcon,
@@ -51,6 +54,45 @@ function LiveMatchIcon({
       />
 
       <path d="M10 9L15 12L10 15V9Z" />
+    </svg>
+  )
+}
+
+
+function ComparisonIcon({
+  size = 18,
+}: SidebarIconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle
+        cx="7"
+        cy="7"
+        r="3"
+      />
+
+      <circle
+        cx="17"
+        cy="7"
+        r="3"
+      />
+
+      <path d="M2.5 19c0-3 2-5 4.5-5s4.5 2 4.5 5" />
+
+      <path d="M12.5 19c0-3 2-5 4.5-5s4.5 2 4.5 5" />
+
+      <path d="M10 11h4" />
+
+      <path d="M12 9v4" />
     </svg>
   )
 }
@@ -248,20 +290,39 @@ const mainLinks = [
     icon: MatchesIcon,
   },
   {
-    to: '/match/new',
+    /*
+     * A live match needs an existing match ID:
+     *
+     * /match/:id/live
+     *
+     * The sidebar therefore opens the Matches page,
+     * where the coach can choose/start the correct match.
+     */
+    to: '/matches',
     label: 'Live Match',
     icon: LiveMatchIcon,
+    navKey: 'live-match',
   },
   {
     to: '/analytics',
     label: 'Analytics',
     icon: AnalyticsIcon,
   },
+  {
+    to: '/compare',
+    label: 'Comparison',
+    icon: ComparisonIcon,
+  },
 ]
 
 
 export function Sidebar() {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const [helpOpen, setHelpOpen] = useState(false)
+  const help = getPageHelp(pathname)
+
+  useEffect(() => setHelpOpen(false), [pathname])
 
   const {
     user,
@@ -304,15 +365,19 @@ export function Sidebar() {
 
     setDraftName(user.name)
     setDraftEmail(user.email)
+
     setDraftRole(
       user.role || 'Coach'
     )
+
     setDraftAvatar(
       user.avatar ?? ''
     )
+
     setDraftPhone(
       user.phone ?? ''
     )
+
     setDraftQuickNotes(
       user.quickNotes ?? ''
     )
@@ -384,13 +449,16 @@ export function Sidebar() {
   return (
     <>
       <aside className="mp-sidebar">
+
         <div className="mp-sidebar-brand">
+
           <div className="mp-tennis-logo">
             <span className="mp-tennis-logo-line mp-tennis-logo-line-left" />
             <span className="mp-tennis-logo-line mp-tennis-logo-line-right" />
           </div>
 
           <div className="mp-brand-copy">
+
             <strong>
               MatchPoint
             </strong>
@@ -398,7 +466,9 @@ export function Sidebar() {
             <span>
               TRACK. ANALYSE. IMPROVE.
             </span>
+
           </div>
+
         </div>
 
 
@@ -406,32 +476,37 @@ export function Sidebar() {
           className="mp-sidebar-navigation"
           aria-label="Main navigation"
         >
+
           {mainLinks.map(
             ({
               to,
               label,
               icon: Icon,
+              navKey,
             }) => (
+
               <NavLink
-                key={to}
+                key={
+                  navKey ?? to
+                }
                 to={to}
                 end={
-                  to ===
-                  '/dashboard'
+                  to === '/dashboard'
                 }
                 className={({
                   isActive,
-                }) =>
-                  [
-                    'mp-nav-item',
-                    isActive
-                      ? 'mp-nav-item-active'
-                      : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')
+                }) => [
+                  'mp-nav-item',
+                  isActive &&
+                  label !== 'Live Match'
+                    ? 'mp-nav-item-active'
+                    : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')
                 }
               >
+
                 <span className="mp-nav-icon">
                   <Icon size={18} />
                 </span>
@@ -439,7 +514,9 @@ export function Sidebar() {
                 <span>
                   {label}
                 </span>
+
               </NavLink>
+
             )
           )}
 
@@ -448,7 +525,7 @@ export function Sidebar() {
             type="button"
             className="mp-nav-item mp-nav-button"
             onClick={() =>
-              navigate('/analytics')
+              navigate('/analytics#coach-notes')
             }
           >
             <span className="mp-nav-icon">
@@ -465,7 +542,7 @@ export function Sidebar() {
             type="button"
             className="mp-nav-item mp-nav-button"
             onClick={() =>
-              navigate('/analytics')
+              navigate('/analytics#training-focus')
             }
           >
             <span className="mp-nav-icon">
@@ -482,7 +559,7 @@ export function Sidebar() {
             type="button"
             className="mp-nav-item mp-nav-button"
             onClick={() =>
-              navigate('/matches')
+              navigate('/matches#opponents')
             }
           >
             <span className="mp-nav-icon">
@@ -495,17 +572,23 @@ export function Sidebar() {
               Opponents
             </span>
           </button>
+
         </nav>
 
 
         <div className="mp-sidebar-player-art">
+
           <div className="mp-player-silhouette">
+
             <div className="mp-player-head" />
+
             <div className="mp-player-body" />
+
             <div className="mp-player-racket">
               <div className="mp-racket-head" />
               <div className="mp-racket-handle" />
             </div>
+
           </div>
 
           <span className="mp-player-message">
@@ -517,13 +600,17 @@ export function Sidebar() {
             <br />
             Journeys
           </span>
+
         </div>
 
 
         <div className="mp-sidebar-bottom">
+
           <button
             type="button"
             className="mp-sidebar-utility"
+            disabled
+            title="Settings are not available yet"
           >
             <SettingsIcon
               size={17}
@@ -538,6 +625,9 @@ export function Sidebar() {
           <button
             type="button"
             className="mp-sidebar-utility"
+            onClick={() => setHelpOpen(value => !value)}
+            aria-expanded={helpOpen}
+            aria-controls="sidebar-help"
           >
             <HelpIcon size={17} />
 
@@ -547,8 +637,18 @@ export function Sidebar() {
           </button>
 
 
+          {helpOpen && (
+            <div id="sidebar-help" className="mp-sidebar-help" role="region" aria-label={help.title}>
+              <strong>{help.title}</strong>
+              {help.steps.map(step => <p key={step}>{step}</p>)}
+              <button type="button" onClick={() => setHelpOpen(false)}>Close help</button>
+            </div>
+          )}
+
           {user && (
+
             <div className="mp-sidebar-profile">
+
               <button
                 type="button"
                 className="mp-profile-main"
@@ -556,22 +656,31 @@ export function Sidebar() {
                   setIsEditing(true)
                 }
               >
+
                 <div className="mp-profile-avatar">
+
                   {user.avatar ? (
+
                     <img
                       src={user.avatar}
                       alt=""
                     />
+
                   ) : (
+
                     <span>
                       {initials(
                         user.name
                       )}
                     </span>
+
                   )}
+
                 </div>
 
+
                 <div className="mp-profile-copy">
+
                   <strong>
                     {user.name}
                   </strong>
@@ -579,12 +688,16 @@ export function Sidebar() {
                   <span>
                     Coach
                   </span>
+
                 </div>
+
 
                 <span className="mp-profile-chevron">
                   ›
                 </span>
+
               </button>
+
 
               <button
                 type="button"
@@ -599,27 +712,36 @@ export function Sidebar() {
                   size={17}
                 />
               </button>
+
             </div>
+
           )}
+
         </div>
+
       </aside>
 
 
       {isEditing && user && (
+
         <div
           className="mp-profile-modal-backdrop"
           onClick={() =>
             setIsEditing(false)
           }
         >
+
           <div
             className="mp-profile-modal"
             onClick={(event) =>
               event.stopPropagation()
             }
           >
+
             <div className="mp-profile-modal-header">
+
               <div>
+
                 <span className="mp-modal-eyebrow">
                   MATCHPOINT PROFILE
                 </span>
@@ -627,7 +749,9 @@ export function Sidebar() {
                 <h3>
                   Edit Coach Profile
                 </h3>
+
               </div>
+
 
               <button
                 type="button"
@@ -639,35 +763,43 @@ export function Sidebar() {
               >
                 ×
               </button>
+
             </div>
 
 
             <div className="mp-profile-photo-picker">
+
               <div className="mp-modal-avatar">
+
                 {draftAvatar ? (
+
                   <img
                     src={draftAvatar}
                     alt="Coach preview"
                   />
+
                 ) : (
+
                   <span>
                     {initials(
                       draftName ||
                         user.name
                     )}
                   </span>
+
                 )}
+
               </div>
 
+
               <div>
+
                 <strong>
                   Profile photo
                 </strong>
 
                 <p>
-                  Choose a photo for
-                  your MatchPoint
-                  profile.
+                  Choose a photo for your MatchPoint profile.
                 </p>
 
                 <label
@@ -685,12 +817,16 @@ export function Sidebar() {
                     handleAvatarChange
                   }
                 />
+
               </div>
+
             </div>
 
 
             <div className="mp-profile-form-grid">
+
               <label>
+
                 <span>
                   Coach Name
                 </span>
@@ -701,15 +837,16 @@ export function Sidebar() {
                     event
                   ) =>
                     setDraftName(
-                      event.target
-                        .value
+                      event.target.value
                     )
                   }
                 />
+
               </label>
 
 
               <label>
+
                 <span>
                   Email
                 </span>
@@ -721,15 +858,16 @@ export function Sidebar() {
                     event
                   ) =>
                     setDraftEmail(
-                      event.target
-                        .value
+                      event.target.value
                     )
                   }
                 />
+
               </label>
 
 
               <label>
+
                 <span>
                   Phone
                 </span>
@@ -741,16 +879,17 @@ export function Sidebar() {
                     event
                   ) =>
                     setDraftPhone(
-                      event.target
-                        .value
+                      event.target.value
                     )
                   }
                   placeholder="+27 00 000 0000"
                 />
+
               </label>
 
 
               <label>
+
                 <span>
                   Role
                 </span>
@@ -761,16 +900,17 @@ export function Sidebar() {
                     event
                   ) =>
                     setDraftRole(
-                      event.target
-                        .value
+                      event.target.value
                     )
                   }
                   placeholder="Coach"
                 />
+
               </label>
 
 
               <label className="mp-profile-notes">
+
                 <span>
                   Quick Notes
                 </span>
@@ -783,18 +923,20 @@ export function Sidebar() {
                     event
                   ) =>
                     setDraftQuickNotes(
-                      event.target
-                        .value
+                      event.target.value
                     )
                   }
                   rows={4}
                   placeholder="Add important coaching notes..."
                 />
+
               </label>
+
             </div>
 
 
             <div className="mp-profile-modal-actions">
+
               <button
                 type="button"
                 className="mp-modal-secondary"
@@ -814,10 +956,15 @@ export function Sidebar() {
               >
                 Save Changes
               </button>
+
             </div>
+
           </div>
+
         </div>
+
       )}
+
     </>
   )
 }

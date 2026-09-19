@@ -1080,3 +1080,22 @@
     grid-column: auto;
   }
 }
+.mp-sidebar-help {
+  position: fixed;
+  z-index: 100;
+  left: 86px;
+  bottom: 24px;
+  width: min(340px, calc(100vw - 110px));
+  max-height: 70vh;
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid #365268;
+  border-radius: 12px;
+  background: #102332;
+  color: #e7eef4;
+}
+
+.mp-sidebar-utility:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

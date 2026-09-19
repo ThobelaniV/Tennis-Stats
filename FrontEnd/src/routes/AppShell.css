@@ -1,3 +1,12 @@
+.route-not-found {
+  padding: 48px 24px;
+  color: #e7eef4;
+}
+
+.route-not-found a {
+  color: #6ee7b7;
+}
+
 .app-shell {
   min-height: 100vh;
   padding-left: 230px;

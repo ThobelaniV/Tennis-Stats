@@ -1222,6 +1222,8 @@ function MatchesPage() {
 
                 <select
                     value={opponentFilter}
+                    id="opponents"
+                    aria-label="Filter matches by opponent"
                     onChange={
                         event =>
                             setOpponentFilter(

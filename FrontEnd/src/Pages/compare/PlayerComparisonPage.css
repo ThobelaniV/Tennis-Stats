@@ -1,488 +1,1652 @@
+/* =========================================================
+   MATCHPOINT — PLAYER COMPARISON
+   ========================================================= */
+
 .compare-page {
-  --compare-a: #8455d6;
-  --compare-a-soft: #efe8fb;
-  --compare-b: #2f9bd6;
-  --compare-b-soft: #e6f4fc;
-  max-width: 1160px;
+    --compare-a: #b8ff36;
+    --compare-a-soft: rgba(184, 255, 54, 0.12);
+
+    --compare-b: #52a8ff;
+    --compare-b-soft: rgba(82, 168, 255, 0.12);
+
+    --compare-bg: #07131c;
+    --compare-card: #0d1c27;
+    --compare-card-alt: #10232f;
+    --compare-card-soft: #132631;
+
+    --compare-border: #1e3442;
+    --compare-border-light: #294453;
+
+    --compare-text: #f4f8fa;
+    --compare-muted: #8498a5;
+    --compare-muted-light: #afbec7;
+
+    --compare-green: #b8ff36;
+    --compare-red: #ff6577;
+    --compare-yellow: #ffc857;
+
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+
+    padding: 22px 26px 40px;
+
+    background: var(--compare-bg);
+    color: var(--compare-text);
+
+    box-sizing: border-box;
 }
+
+
+/* =========================================================
+   PAGE HEADER
+   ========================================================= */
+
+.compare-page .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    margin-bottom: 22px;
+}
+
+
+.compare-page .page-header h1 {
+    margin: 0;
+
+    color: #ffffff;
+
+    font-size: 28px;
+    font-weight: 800;
+
+    letter-spacing: -0.7px;
+}
+
+
+.compare-page .page-subtitle {
+    margin: 5px 0 0;
+
+    color: var(--compare-muted);
+
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+
+/* =========================================================
+   GENERIC CARDS INSIDE COMPARISON
+   ========================================================= */
+
+.compare-page > .card,
+.compare-page .compare-split-row > .card {
+    margin-bottom: 16px;
+}
+
+
+.compare-page .card {
+    border: 1px solid var(--compare-border);
+
+    border-radius: 12px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(15, 32, 43, 0.98),
+            rgba(10, 25, 35, 0.98)
+        );
+
+    color: var(--compare-text);
+
+    box-shadow:
+        0 12px 30px
+        rgba(0, 0, 0, 0.08);
+}
+
+
+.compare-page .card h3 {
+    margin: 0;
+
+    color: #ffffff;
+
+    font-size: 14px;
+    font-weight: 800;
+}
+
+
+.compare-page .heading-icon {
+    color: #ffffff;
+}
+
 
 .compare-a-text {
-  color: var(--compare-a);
+    color: var(--compare-a) !important;
 }
+
 
 .compare-b-text {
-  color: var(--compare-b);
+    color: var(--compare-b) !important;
 }
 
-.compare-page > .card {
-  margin-bottom: 20px;
+
+/* =========================================================
+   EMPTY STATE
+   ========================================================= */
+
+.compare-page .empty-state {
+    margin: 0;
+
+    padding: 28px 18px;
+
+    color: var(--compare-muted);
+
+    font-size: 12px;
+
+    text-align: center;
 }
 
-/* --- Player picker row --- */
+
+/* =========================================================
+   PLAYER PICKER
+   ========================================================= */
+
 .compare-picker-row {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 18px;
-  align-items: center;
-  margin-bottom: 20px;
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        54px
+        minmax(0, 1fr);
+
+    gap: 14px;
+
+    align-items: stretch;
+
+    margin-bottom: 16px;
 }
 
-/* Photo-left, details-right -- same placement as the player profile card on
-   the player page (Pages/players/PlayerAnalyticsPage.css's .player-photo). */
+
 .compare-picker-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 18px;
-  text-align: left;
-  border-top: 3px solid transparent;
+    position: relative;
+
+    min-width: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 17px;
+
+    padding: 17px !important;
+
+    overflow: hidden;
+
+    text-align: left;
+
+    border-top: 1px solid var(--compare-border) !important;
 }
 
-.compare-picker-a {
-  border-top-color: var(--compare-a);
+
+.compare-picker-card::before {
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    top: 0;
+    bottom: 0;
+
+    width: 3px;
+
+    border-radius:
+        12px
+        0
+        0
+        12px;
 }
 
-.compare-picker-b {
-  border-top-color: var(--compare-b);
+
+.compare-picker-a::before {
+    background: var(--compare-a);
+
+    box-shadow:
+        0 0 18px
+        rgba(184, 255, 54, 0.28);
 }
+
+
+.compare-picker-b::before {
+    background: var(--compare-b);
+
+    box-shadow:
+        0 0 18px
+        rgba(82, 168, 255, 0.28);
+}
+
+
+/* =========================================================
+   PLAYER PHOTO
+   ========================================================= */
 
 .compare-picker-photo {
-  flex-shrink: 0;
-  width: 108px;
-  height: 144px;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-bg-alt);
-  color: var(--color-text-muted);
-  font-size: 30px;
-  font-weight: 700;
+    width: 88px;
+    height: 105px;
+
+    flex:
+        0
+        0
+        88px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    border: 1px solid var(--compare-border-light);
+    border-radius: 10px;
+
+    background: #142936;
+
+    color: #ffffff;
+
+    font-size: 25px;
+    font-weight: 800;
 }
+
 
 .compare-picker-a .compare-picker-photo {
-  background: var(--compare-a-soft);
-  color: var(--compare-a);
+    border-color:
+        rgba(184, 255, 54, 0.25);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(184, 255, 54, 0.16),
+            rgba(17, 42, 44, 0.8)
+        );
+
+    color: var(--compare-a);
 }
+
 
 .compare-picker-b .compare-picker-photo {
-  background: var(--compare-b-soft);
-  color: var(--compare-b);
+    border-color:
+        rgba(82, 168, 255, 0.28);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(82, 168, 255, 0.16),
+            rgba(15, 38, 52, 0.8)
+        );
+
+    color: var(--compare-b);
 }
+
 
 .compare-picker-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
 }
+
+
+/* =========================================================
+   PICKER BODY
+   ========================================================= */
 
 .compare-picker-body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  min-width: 0;
-  flex: 1;
+    min-width: 0;
+
+    flex: 1;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    justify-content: center;
+
+    gap: 9px;
 }
 
-.compare-picker-select {
-  width: 100%;
-  max-width: 220px;
-  height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-alt);
-  font-size: 15px;
-  font-weight: 700;
-}
 
-.compare-picker-caption {
-  margin: 0;
-  font-size: 11px;
-  color: var(--color-text-muted);
-}
+/* =========================================================
+   OUR PLAYERS / OPPONENTS TOGGLE
+   ========================================================= */
 
-/* Sliding "our players / opponents" source toggle. */
 .compare-mode-toggle {
-  position: relative;
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 30px;
-  background: var(--color-bg-alt);
+    position: relative;
+
+    display: inline-flex;
+
+    padding: 3px;
+
+    border: 1px solid var(--compare-border);
+
+    border-radius: 7px;
+
+    background: #091821;
 }
+
 
 .compare-mode-toggle-thumb {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: calc(50% - 3px);
-  height: calc(100% - 6px);
-  border-radius: 30px;
-  background: var(--compare-a);
-  transition: transform 0.2s ease;
+    position: absolute;
+
+    top: 3px;
+    left: 3px;
+
+    width: calc(50% - 3px);
+    height: calc(100% - 6px);
+
+    border-radius: 5px;
+
+    background: var(--compare-a);
+
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease;
 }
+
 
 .compare-picker-b .compare-mode-toggle-thumb {
-  background: var(--compare-b);
+    background: var(--compare-b);
 }
 
-.compare-mode-toggle-thumb[data-mode='opponent'] {
-  transform: translateX(100%);
+
+.compare-mode-toggle-thumb[data-mode="opponent"] {
+    transform: translateX(100%);
 }
+
 
 .compare-mode-toggle button {
-  position: relative;
-  z-index: 1;
-  border: 0;
-  background: transparent;
-  padding: 6px 14px;
-  border-radius: 30px;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--color-text-muted);
-  cursor: pointer;
+    position: relative;
+
+    z-index: 1;
+
+    min-width: 76px;
+
+    padding: 6px 10px;
+
+    border: 0;
+
+    border-radius: 5px;
+
+    background: transparent;
+
+    color: var(--compare-muted);
+
+    font: inherit;
+
+    font-size: 9px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    transition:
+        color 0.15s ease;
 }
+
 
 .compare-mode-toggle button.active {
-  color: white;
+    color: #0a1b12;
 }
+
+
+.compare-picker-b
+.compare-mode-toggle button.active {
+    color: #07141e;
+}
+
 
 .compare-mode-toggle button:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
+    opacity: 0.35;
+
+    cursor: not-allowed;
 }
 
-.compare-note {
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-alt);
-  color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.5;
+
+/* =========================================================
+   PLAYER SELECT
+   ========================================================= */
+
+.compare-picker-select {
+    width: 100%;
+    max-width: 260px;
+    height: 38px;
+
+    padding:
+        0
+        34px
+        0
+        11px;
+
+    border: 1px solid var(--compare-border-light);
+    border-radius: 7px;
+
+    outline: none;
+
+    background: #0a1922;
+
+    color: #ffffff;
+
+    font-family: inherit;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    cursor: pointer;
 }
+
+
+.compare-picker-select:focus {
+    border-color: var(--compare-a);
+}
+
+
+.compare-picker-b
+.compare-picker-select:focus {
+    border-color: var(--compare-b);
+}
+
+
+.compare-picker-select option {
+    background: #0d1c27;
+
+    color: #ffffff;
+}
+
+
+.compare-picker-caption {
+    margin: -4px 0 0;
+
+    color: var(--compare-muted);
+
+    font-size: 9px;
+}
+
+
+/* =========================================================
+   PLAYER META
+   ========================================================= */
 
 .compare-picker-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--color-text-muted);
+    display: flex;
+
+    flex-wrap: wrap;
+
+    align-items: center;
+
+    gap: 7px;
+
+    color: var(--compare-muted-light);
+
+    font-size: 10px;
 }
 
-.compare-form-badge {
-  padding: 3px 10px;
-  border-radius: 30px;
-  font-size: 11px;
-  font-weight: 800;
-  background: var(--color-bg-alt);
-  color: var(--color-text-muted);
+
+.compare-picker-meta > span:not(.compare-form-badge) {
+    position: relative;
+
+    padding-right: 8px;
 }
+
+
+.compare-picker-meta >
+span:not(.compare-form-badge)::after {
+    content: "•";
+
+    position: absolute;
+
+    right: 0;
+
+    color: #45606e;
+}
+
+
+.compare-form-badge {
+    display: inline-flex;
+
+    align-items: center;
+
+    min-height: 23px;
+
+    padding:
+        3px
+        9px;
+
+    border-radius: 20px;
+
+    background: #142834;
+
+    color: var(--compare-muted-light);
+
+    font-size: 9px;
+    font-weight: 800;
+}
+
 
 .compare-form-badge-hot,
 .compare-form-badge-good {
-  background: var(--color-success-soft);
-  color: #2f6e12;
+    background:
+        rgba(184, 255, 54, 0.12);
+
+    color: var(--compare-green);
 }
+
 
 .compare-form-badge-mixed {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+    background:
+        rgba(255, 200, 87, 0.12);
+
+    color: var(--compare-yellow);
 }
+
 
 .compare-form-badge-cold {
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
+    background:
+        rgba(255, 101, 119, 0.12);
+
+    color: var(--compare-red);
 }
+
+
+/* =========================================================
+   VS
+   ========================================================= */
 
 .compare-vs-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--compare-a), var(--compare-b));
-  color: white;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  justify-self: center;
-}
+    width: 48px;
+    height: 48px;
 
-@media (max-width: 700px) {
-  .compare-picker-row {
-    grid-template-columns: 1fr;
-  }
+    align-self: center;
+    justify-self: center;
 
-  .compare-picker-card {
-    flex-direction: column;
+    display: flex;
+
     align-items: center;
-    text-align: center;
-  }
+    justify-content: center;
 
-  .compare-picker-body {
+    border: 1px solid
+        rgba(184, 255, 54, 0.25);
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle at 35% 30%,
+            #caff58,
+            #8fe51f 55%,
+            #55a80c 100%
+        );
+
+    color: #10220a;
+
+    font-size: 11px;
+    font-weight: 900;
+
+    letter-spacing: 0.04em;
+
+    box-shadow:
+        0
+        0
+        22px
+        rgba(184, 255, 54, 0.13);
+}
+
+
+/* =========================================================
+   INFO NOTE
+   ========================================================= */
+
+.compare-note {
+    margin:
+        12px
+        0
+        15px;
+
+    padding:
+        10px
+        12px;
+
+    border:
+        1px solid
+        rgba(82, 168, 255, 0.16);
+
+    border-radius: 7px;
+
+    background:
+        rgba(82, 168, 255, 0.06);
+
+    color: #94a8b4;
+
+    font-size: 10px;
+
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   HEAD-TO-HEAD / OVERVIEW
+   ========================================================= */
+
+.compare-h2h-card,
+.compare-overview-card,
+.compare-radar-card,
+.compare-trend-card {
+    padding: 18px !important;
+}
+
+
+.compare-page .help-head {
+    display: flex;
+
     align-items: center;
-  }
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin-bottom: 17px;
 }
 
-/* --- Head-to-head --- */
-.compare-h2h-list {
-  margin-top: 18px;
-  max-height: 220px;
-}
 
-/* --- Overview rows --- */
 .compare-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 14px;
 }
+
 
 .compare-row {
-  display: grid;
-  grid-template-columns: 64px 1fr 64px;
-  align-items: center;
-  gap: 12px;
+    display: grid;
+
+    grid-template-columns:
+        72px
+        minmax(0, 1fr)
+        72px;
+
+    align-items: center;
+
+    gap: 13px;
 }
+
 
 .compare-row-value {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--color-text-muted);
+    color: #d9e3e8;
+
+    font-size: 12px;
+    font-weight: 800;
 }
+
 
 .compare-row-value-a {
-  text-align: right;
+    text-align: right;
 }
+
 
 .compare-row-value-b {
-  text-align: left;
+    text-align: left;
 }
+
 
 .compare-row-value.winning.compare-row-value-a {
-  color: var(--compare-a);
+    color: var(--compare-a);
 }
+
 
 .compare-row-value.winning.compare-row-value-b {
-  color: var(--compare-b);
+    color: var(--compare-b);
 }
+
 
 .compare-row-mid {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+    min-width: 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 5px;
 }
+
 
 .compare-row-label {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+    color: var(--compare-muted);
+
+    font-size: 8px;
+    font-weight: 800;
+
+    letter-spacing: 0.06em;
+
+    text-align: center;
+    text-transform: uppercase;
 }
 
+
 .compare-row-bar {
-  display: flex;
-  width: 100%;
-  height: 10px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--color-bg-alt);
-  gap: 2px;
+    width: 100%;
+    height: 7px;
+
+    display: flex;
+
+    gap: 2px;
+
+    overflow: hidden;
+
+    border-radius: 20px;
+
+    background: #152733;
 }
+
 
 .compare-row-bar-a,
 .compare-row-bar-b {
-  min-width: 3px;
-  border-radius: 999px;
+    min-width: 2px;
+
+    border-radius: 20px;
 }
+
 
 .compare-row-bar-a {
-  background: var(--compare-a);
+    background:
+        linear-gradient(
+            90deg,
+            #83d91c,
+            var(--compare-a)
+        );
 }
+
 
 .compare-row-bar-b {
-  background: var(--compare-b);
+    background:
+        linear-gradient(
+            90deg,
+            var(--compare-b),
+            #2979c7
+        );
 }
 
-/* --- Radar --- */
-.compare-radar-wrap {
-  position: relative;
-  max-width: 380px;
-  margin: 0 auto;
+
+/* =========================================================
+   HEAD TO HEAD MATCH LIST
+   ========================================================= */
+
+.compare-h2h-list {
+    max-height: 230px;
+
+    margin:
+        20px
+        0
+        0;
+
+    padding: 0;
+
+    overflow-y: auto;
 }
+
+
+/* =========================================================
+   RECENT MATCH ROWS
+   ========================================================= */
+
+.compare-page .recent-games-list {
+    list-style: none;
+
+    margin:
+        14px
+        0
+        0;
+
+    padding: 0;
+}
+
+
+.compare-page .recent-games-list li {
+    border-bottom:
+        1px solid
+        rgba(44, 68, 82, 0.55);
+}
+
+
+.compare-page .recent-games-list li:last-child {
+    border-bottom: 0;
+}
+
+
+.compare-page .game-row {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 14px;
+
+    padding:
+        11px
+        3px;
+
+    color: inherit;
+
+    text-decoration: none;
+
+    transition:
+        background 0.15s ease;
+}
+
+
+.compare-page .game-row:hover {
+    background:
+        rgba(255, 255, 255, 0.02);
+}
+
+
+.compare-page .game-main {
+    min-width: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 9px;
+}
+
+
+.compare-page .game-opponent {
+    overflow: hidden;
+
+    color: #e5edf1;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+.compare-page .game-score {
+    color: #ffffff;
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+
+.compare-page .game-meta {
+    flex-shrink: 0;
+
+    color: var(--compare-muted);
+
+    font-size: 9px;
+}
+
+
+/* =========================================================
+   MATCH TAGS
+   ========================================================= */
+
+.compare-page .tag {
+    min-width: 46px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding:
+        4px
+        7px;
+
+    border-radius: 20px;
+
+    font-size: 8px;
+    font-weight: 900;
+}
+
+
+.compare-page .tag-win {
+    background:
+        rgba(184, 255, 54, 0.11);
+
+    color: var(--compare-green);
+}
+
+
+.compare-page .tag-loss {
+    background:
+        rgba(255, 101, 119, 0.11);
+
+    color: var(--compare-red);
+}
+
+
+.compare-page .tag-upcoming {
+    background:
+        rgba(255, 200, 87, 0.11);
+
+    color: var(--compare-yellow);
+}
+
+
+.compare-page .tag-live {
+    background:
+        rgba(82, 168, 255, 0.12);
+
+    color: var(--compare-b);
+}
+
+
+/* =========================================================
+   RADAR
+   ========================================================= */
+
+.compare-radar-card {
+    overflow: hidden;
+}
+
+
+.compare-radar-wrap {
+    position: relative;
+
+    width: 100%;
+    max-width: 330px;
+
+    margin:
+        0
+        auto;
+}
+
 
 .compare-radar-svg {
-  display: block;
-  width: 100%;
-  height: auto;
+    width: 100%;
+    height: auto;
+
+    display: block;
 }
+
 
 .compare-radar-ring {
-  fill: none;
-  stroke: var(--color-border-soft);
-  stroke-width: 1;
+    fill: none;
+
+    stroke: #29404d;
+
+    stroke-width: 1;
 }
+
 
 .compare-radar-axis {
-  stroke: var(--color-border-soft);
-  stroke-width: 1;
+    stroke: #243c49;
+
+    stroke-width: 1;
 }
+
 
 .compare-radar-shape-a {
-  fill: rgba(132, 85, 214, 0.16);
-  stroke: var(--compare-a);
-  stroke-width: 2;
+    fill:
+        rgba(184, 255, 54, 0.1);
+
+    stroke: var(--compare-a);
+
+    stroke-width: 2;
 }
+
 
 .compare-radar-shape-b {
-  fill: rgba(47, 155, 214, 0.14);
-  stroke: var(--compare-b);
-  stroke-width: 2;
+    fill:
+        rgba(82, 168, 255, 0.1);
+
+    stroke: var(--compare-b);
+
+    stroke-width: 2;
 }
+
 
 .compare-radar-dot-a {
-  fill: var(--compare-a);
+    fill: var(--compare-a);
+
+    stroke: #10220a;
+
+    stroke-width: 1;
 }
+
 
 .compare-radar-dot-b {
-  fill: var(--compare-b);
+    fill: var(--compare-b);
+
+    stroke: #07141e;
+
+    stroke-width: 1;
 }
+
+
+/* =========================================================
+   RADAR LABELS
+   ========================================================= */
 
 .compare-radar-labels {
-  position: absolute;
-  inset: 0;
+    position: absolute;
+
+    inset: 0;
+
+    pointer-events: none;
 }
+
 
 .compare-radar-label {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  text-align: center;
-  white-space: nowrap;
+    position: absolute;
+
+    transform:
+        translate(
+            -50%,
+            -50%
+        );
+
+    text-align: center;
+
+    white-space: nowrap;
 }
+
 
 .compare-radar-label-title {
-  display: block;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--color-text);
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 3px;
+
+    color: #e8eff2;
+
+    font-size: 8px;
+    font-weight: 800;
 }
+
+
+.compare-radar-label-title
+.radar-label-symbol {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    color: var(--compare-green);
+}
+
+
+.compare-radar-label-title
+.radar-label-symbol img {
+    width: 12px;
+    height: 12px;
+
+    object-fit: contain;
+}
+
 
 .compare-radar-label-values {
-  display: block;
-  font-size: 10px;
-  color: var(--color-text-muted);
+    display: block;
+
+    margin-top: 2px;
+
+    color: var(--compare-muted);
+
+    font-size: 7px;
 }
+
 
 .compare-radar-legend {
-  display: flex;
-  justify-content: center;
-  gap: 18px;
-  margin-top: 26px;
-  font-size: 13px;
-  font-weight: 700;
+    display: flex;
+
+    flex-wrap: wrap;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 18px;
+
+    margin-top: 8px;
+
+    color: #b7c5cd;
+
+    font-size: 9px;
+    font-weight: 700;
 }
+
 
 .compare-radar-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 6px;
 }
+
 
 .compare-legend-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: inline-block;
+    width: 7px;
+    height: 7px;
+
+    display: inline-block;
+
+    border-radius: 50%;
 }
+
 
 .compare-legend-dot-a {
-  background: var(--compare-a);
+    background: var(--compare-a);
+
+    box-shadow:
+        0
+        0
+        7px
+        rgba(184, 255, 54, 0.35);
 }
+
 
 .compare-legend-dot-b {
-  background: var(--compare-b);
+    background: var(--compare-b);
+
+    box-shadow:
+        0
+        0
+        7px
+        rgba(82, 168, 255, 0.35);
 }
+
+
+/* =========================================================
+   RADAR VIEW BUTTON
+   ========================================================= */
 
 .compare-radar-toggle {
-  margin-bottom: 16px;
+    min-height: 34px;
+
+    margin:
+        0
+        0
+        15px;
+
+    padding:
+        0
+        13px;
+
+    border:
+        1px solid
+        var(--compare-border-light);
+
+    border-radius: 7px;
+
+    background: #10232f;
+
+    color: #c9d5db;
+
+    font-size: 9px;
+    font-weight: 800;
+
+    cursor: pointer;
 }
+
+
+.compare-radar-toggle:hover {
+    border-color:
+        var(--compare-green);
+
+    color:
+        var(--compare-green);
+}
+
 
 .compare-radar-split {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            2,
+            minmax(0, 1fr)
+        );
+
+    gap: 18px;
 }
+
 
 .compare-radar-wrap-single {
-  max-width: 280px;
+    max-width: 270px;
 }
+
 
 .compare-radar-single-name {
-  margin: 26px 0 0;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 800;
+    margin:
+        2px
+        0
+        0;
+
+    text-align: center;
+
+    font-size: 10px;
+    font-weight: 900;
 }
 
-@media (max-width: 700px) {
-  .compare-radar-split {
-    grid-template-columns: 1fr;
-  }
+
+/* =========================================================
+   PERFORMANCE EVOLUTION
+   ========================================================= */
+
+.compare-trend-card {
+    overflow: hidden;
 }
 
-/* --- Performance Evolution (reuses .performance-evolution-* from
-   PlayerAnalyticsPage.css -- tabs, axis labels, chart-wrap -- bundled
-   globally, so only the two-series-specific pieces live here). --- */
-.compare-evolution-range {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 4px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--color-text-muted);
+
+.compare-page
+.performance-evolution-tabs {
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 5px;
+
+    margin-bottom: 14px;
 }
 
-.compare-evolution-legend {
-  margin-top: 14px;
+
+.compare-page
+.performance-evolution-tabs button {
+    min-height: 30px;
+
+    padding:
+        0
+        12px;
+
+    border:
+        1px solid
+        var(--compare-border);
+
+    border-radius: 6px;
+
+    background: #0a1922;
+
+    color: var(--compare-muted);
+
+    font-size: 8px;
+    font-weight: 800;
+
+    cursor: pointer;
 }
+
+
+.compare-page
+.performance-evolution-tabs button.active {
+    border-color:
+        rgba(184, 255, 54, 0.35);
+
+    background:
+        rgba(184, 255, 54, 0.1);
+
+    color: var(--compare-green);
+}
+
+
+.compare-page
+.performance-evolution-chart-wrap {
+    width: 100%;
+
+    overflow-x: auto;
+}
+
+
+.compare-page
+.performance-evolution-chart {
+    width: 100%;
+    min-width: 500px;
+    height: 210px;
+
+    display: block;
+}
+
+
+.compare-page
+.chart-grid-line {
+    stroke: #213845;
+
+    stroke-width: 1;
+}
+
+
+.compare-page
+.performance-evolution-axis-label {
+    fill: #708793;
+
+    font-size: 9px;
+}
+
 
 .compare-trend-line-a {
-  fill: none;
-  stroke: var(--compare-a);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-  stroke-linecap: round;
+    fill: none;
+
+    stroke: var(--compare-a);
+
+    stroke-width: 2.3;
+
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
+
 
 .compare-trend-line-b {
-  fill: none;
-  stroke: var(--compare-b);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-  stroke-linecap: round;
+    fill: none;
+
+    stroke: var(--compare-b);
+
+    stroke-width: 2.3;
+
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
-/* --- Recent games split row --- */
-.compare-split-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  margin-bottom: 20px;
+
+.compare-evolution-range {
+    display: flex;
+
+    justify-content: space-between;
+
+    margin:
+        4px
+        24px
+        0
+        36px;
+
+    color: var(--compare-muted);
+
+    font-size: 8px;
+    font-weight: 700;
 }
+
+
+.compare-evolution-legend {
+    margin-top: 13px;
+}
+
+
+/* =========================================================
+   RECENT GAMES SPLIT
+   ========================================================= */
+
+.compare-split-row {
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            2,
+            minmax(0, 1fr)
+        );
+
+    gap: 16px;
+
+    margin-bottom: 0;
+}
+
 
 .compare-split-row > .card {
-  margin-bottom: 0;
+    min-width: 0;
+
+    margin-bottom: 0;
+
+    padding: 17px !important;
 }
 
+
+/* =========================================================
+   SCROLLBAR
+   ========================================================= */
+
+.compare-page * {
+    scrollbar-width: thin;
+
+    scrollbar-color:
+        #294654
+        #0a1922;
+}
+
+
+.compare-page *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+
+.compare-page *::-webkit-scrollbar-track {
+    background: #0a1922;
+}
+
+
+.compare-page *::-webkit-scrollbar-thumb {
+    border-radius: 20px;
+
+    background: #294654;
+}
+
+
+/* =========================================================
+   RESPONSIVE — TABLET
+   ========================================================= */
+
+@media (max-width: 1050px) {
+
+    .compare-page {
+        padding:
+            20px
+            20px
+            35px;
+    }
+
+
+    .compare-picker-photo {
+        width: 75px;
+        height: 95px;
+
+        flex-basis: 75px;
+    }
+
+
+    .compare-picker-card {
+        gap: 12px;
+
+        padding: 14px !important;
+    }
+
+
+    .compare-mode-toggle button {
+        min-width: 65px;
+
+        padding:
+            6px
+            7px;
+    }
+}
+
+
+/* =========================================================
+   RESPONSIVE — SMALL TABLET
+   ========================================================= */
+
 @media (max-width: 900px) {
-  .compare-split-row {
-    grid-template-columns: 1fr;
-  }
+
+    .compare-split-row {
+        grid-template-columns: 1fr;
+    }
+
+
+    .compare-radar-split {
+        grid-template-columns: 1fr;
+    }
+
+
+    .compare-radar-wrap-single {
+        max-width: 320px;
+    }
+}
+
+
+/* =========================================================
+   RESPONSIVE — MOBILE
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .compare-page {
+        padding:
+            17px
+            14px
+            30px;
+    }
+
+
+    .compare-page .page-header {
+        align-items: center;
+    }
+
+
+    .compare-page .page-header h1 {
+        font-size: 24px;
+    }
+
+
+    .compare-picker-row {
+        grid-template-columns: 1fr;
+
+        gap: 12px;
+    }
+
+
+    .compare-vs-badge {
+        width: 42px;
+        height: 42px;
+    }
+
+
+    .compare-picker-card {
+        flex-direction: row;
+
+        align-items: center;
+    }
+
+
+    .compare-picker-body {
+        align-items: flex-start;
+    }
+
+
+    .compare-picker-select {
+        max-width: none;
+    }
+
+
+    .compare-row {
+        grid-template-columns:
+            55px
+            minmax(0, 1fr)
+            55px;
+
+        gap: 8px;
+    }
+
+
+    .compare-row-value {
+        font-size: 10px;
+    }
+
+
+    .compare-row-label {
+        font-size: 7px;
+    }
+}
+
+
+/* =========================================================
+   RESPONSIVE — PHONE
+   ========================================================= */
+
+@media (max-width: 470px) {
+
+    .compare-picker-card {
+        flex-direction: column;
+
+        align-items: stretch;
+    }
+
+
+    .compare-picker-photo {
+        width: 100%;
+        height: 155px;
+
+        flex-basis: auto;
+    }
+
+
+    .compare-picker-body {
+        width: 100%;
+    }
+
+
+    .compare-mode-toggle {
+        width: 100%;
+    }
+
+
+    .compare-mode-toggle button {
+        width: 50%;
+    }
+
+
+    .compare-row {
+        grid-template-columns:
+            45px
+            minmax(0, 1fr)
+            45px;
+    }
+
+
+    .compare-h2h-card,
+    .compare-overview-card,
+    .compare-radar-card,
+    .compare-trend-card {
+        padding: 14px !important;
+    }
+
+
+    .compare-page
+    .game-row {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+}
+
+
+/* =========================================================
+   FORCE PAGE INTO MATCHPOINT DARK THEME
+   ========================================================= */
+
+.compare-page select,
+.compare-page button {
+    font-family: inherit;
+}
+
+
+.compare-page a {
+    color: inherit;
+}
+
+
+.compare-page {
+    color-scheme: dark;
 }

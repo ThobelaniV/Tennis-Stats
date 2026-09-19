@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Link,
   Navigate,
+  useLocation,
   useParams,
 } from "react-router-dom";
 
@@ -116,6 +117,7 @@ function surfaceClass(
 
 
 const AnalyticsPage = () => {
+  const { hash, key } = useLocation();
   const { matchId } =
     useParams<{
       matchId?: string;
@@ -144,6 +146,10 @@ const AnalyticsPage = () => {
   ] = useState<AnalyticsTab>(
     "overview"
   );
+
+  useEffect(() => {
+    if (hash === "#training-focus") setActiveTab("overview");
+  }, [hash, key]);
 
   const [
     backendAnalytics,
@@ -1669,7 +1675,7 @@ const AnalyticsPage = () => {
                     </article>
 
 
-                    <article className="analytics-production-panel analytics-training-panel">
+                    <article id="training-focus" tabIndex={-1} className="analytics-production-panel analytics-training-panel">
 
                       <div className="analytics-panel-header">
                         <h2>
@@ -1928,9 +1934,9 @@ const AnalyticsPage = () => {
           )}
 
 
-          {singleMatch && (
-
-            <section className="analytics-match-note">
+            <section id="coach-notes" tabIndex={-1} className="analytics-match-note">
+              {!singleMatch && <p>Select a match in the analytics filters to view or edit its coach notes.</p>}
+              {singleMatch && <>
 
               {noteLoading && (
                 <div className="analytics-message">
@@ -1963,9 +1969,8 @@ const AnalyticsPage = () => {
                 />
               )}
 
+              </>}
             </section>
-
-          )}
 
         </>
       )}

@@ -7,7 +7,7 @@ type PageHelpContent = {
   steps: string[]
 }
 
-function getPageHelp(pathname: string): PageHelpContent {
+export function getPageHelp(pathname: string): PageHelpContent {
   if (pathname === '/dashboard') {
     return {
       title: 'Dashboard navigation',
