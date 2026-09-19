@@ -2528,6 +2528,8 @@ const LiveMatchPage = () => {
   }
 
 
+  const liveAnalytics = computePointStats(pointLog);
+
   /*
     * Live match screen -- full-screen, non-scrolling. Scoreboard across the
     * top, point controls centred beneath it, player card on the left and
@@ -2540,6 +2542,8 @@ const LiveMatchPage = () => {
       <header className="lm-topbar">
 
         <div className="lm-topbar-left">
+
+          <Link className="lm-back-link" to="/matches">‹ <span>Back to Matches</span></Link>
 
           <span className="lm-live">
             <span className="lm-live-dot" />
@@ -2693,27 +2697,39 @@ const LiveMatchPage = () => {
       </div>
 
 
-      <footer className="lm-lastbar">
+      <footer className="lm-bottom-grid">
+        <section className="lm-bottom-card lm-recent-card">
+          <div className="lm-bottom-heading">
+            <strong>Recent Points</strong>
+            <button type="button" className="lm-text-button" onClick={handleUndo} disabled={history.length === 0}>↶ Undo</button>
+          </div>
+          <div className="lm-point-dots">
+            {pointLog.slice(-10).map((point, index) => (
+              <span
+                key={`${index}-${point.serveOutcome}`}
+                className={`lm-point-dot ${pointWinner(point) === "A" ? "won" : "lost"}`}
+                title={describeLastPoint(point, playerAName, opponentName)}
+              />
+            ))}
+            {pointLog.length === 0 && <span className="lm-empty-points">No points yet</span>}
+          </div>
+        </section>
 
-        <span className="lm-last-text">
-          <strong>Last point:</strong>{" "}
-          {lastPoint
-            ? describeLastPoint(
-                lastPoint,
-                playerAName,
-                opponentName
-              )
-            : "No point recorded yet"}
-        </span>
+        <section className="lm-bottom-card lm-stats-card">
+          <strong>Match Stats</strong>
+          <div className="lm-stat-strip">
+            <div><b>{aces}</b><span>Aces</span></div>
+            <div><b>{doubleFaults}</b><span>Double Faults</span></div>
+            <div><b>{liveAnalytics.firstServePercentage}%</b><span>1st Serve In</span></div>
+            <div><b>{liveAnalytics.rallyWinPercentage}%</b><span>Rally Win %</span></div>
+          </div>
+        </section>
 
-        <button
-          type="button"
-          className="undo-button"
-          onClick={handleUndo}
-          disabled={history.length === 0}
-        >
-          ↶ Undo
-        </button>
+        <section className="lm-bottom-card lm-game-card">
+          <strong>Current Game</strong>
+          <span>Game Points</span>
+          <b>{playingTiebreak ? `${gamePoints.a} - ${gamePoints.b}` : `${gamePoints.a} - ${gamePoints.b}`}</b>
+        </section>
       </footer>
     </div>
   );
