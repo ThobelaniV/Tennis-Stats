@@ -526,6 +526,19 @@ const LiveMatchPage = () => {
 
 
   /*
+   * The "who's serving first?" popup. Only ever relevant before the
+   * first point is recorded -- once real points exist (a resumed
+   * match, or right after the coach answers) it stays closed and
+   * serve alternates by game as normal.
+   */
+  const [
+    serverChoiceMade,
+    setServerChoiceMade
+  ] =
+    useState(false);
+
+
+  /*
    * Kept for compatibility with the existing
    * LiveState/backend representation.
    *
@@ -2546,9 +2559,75 @@ const LiveMatchPage = () => {
     * top, point controls centred beneath it, player card on the left and
     * opponent card on the right.
    */
+  const chooseFirstServer = (side: Side) => {
+    setCurrentServer(side);
+    setServerChoiceMade(true);
+  };
+
+
   return (
 
     <div className="lm-root">
+
+      {pointLog.length === 0 && !serverChoiceMade && (
+
+        <div className="lm-serve-modal-backdrop">
+
+          <div className="lm-serve-modal">
+
+            <span className="lm-serve-modal-eyebrow">
+              BEFORE YOU START
+            </span>
+
+            <h2>
+              Who's serving first?
+            </h2>
+
+            <p>
+              Pick the player who won the toss.
+            </p>
+
+            <div className="lm-serve-modal-options">
+
+              <button
+                type="button"
+                className="lm-serve-modal-option"
+                onClick={() => chooseFirstServer("A")}
+              >
+
+                <span className="lm-serve-modal-avatar">
+                  {playerA?.photo
+                    ? <img src={playerA.photo} alt="" />
+                    : <span>{initials(playerAName) || "?"}</span>}
+                </span>
+
+                {playerAName}
+
+              </button>
+
+              <button
+                type="button"
+                className="lm-serve-modal-option"
+                onClick={() => chooseFirstServer("B")}
+              >
+
+                <span className="lm-serve-modal-avatar">
+                  {opponentPlayer?.photo
+                    ? <img src={opponentPlayer.photo} alt="" />
+                    : <span>{initials(opponentName) || "?"}</span>}
+                </span>
+
+                {opponentName}
+
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      )}
 
       <header className="lm-topbar">
 

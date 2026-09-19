@@ -14,6 +14,7 @@ import ServeStats from "../../Components/analytics/ServeStats";
 import MatchTrends from "../../Components/analytics/MatchTrends";
 import FormGuide from "../../Components/analytics/FormGuide";
 import MatchMomentum from "../../Components/analytics/MatchMomentum";
+import RallyAnalysis from "../../Components/analytics/RallyAnalysis";
 import TrainingFocus from "../../Components/analytics/TrainingFocus";
 
 import { EditableNote } from "../../Components/common/EditableNote";
@@ -1054,6 +1055,13 @@ const AnalyticsPage = () => {
                   </em>
                 </div>
 
+                <div className="analytics-kpi-bar-track">
+                  <i
+                    className="analytics-kpi-bar-green"
+                    style={{ width: `${winRate}%` }}
+                  />
+                </div>
+
                 <small>
                   vs previous period
                 </small>
@@ -1084,6 +1092,15 @@ const AnalyticsPage = () => {
                   <em>
                     ↑ 5%
                   </em>
+                </div>
+
+                <div className="analytics-kpi-bar-track">
+                  <i
+                    className="analytics-kpi-bar-blue"
+                    style={{
+                      width: `${pointStats.firstServePercentage}%`,
+                    }}
+                  />
                 </div>
 
                 <small>
@@ -1416,37 +1433,9 @@ const AnalyticsPage = () => {
                         </h2>
                       </div>
 
-                      <div className="analytics-rally-chart">
-                        {rallyDistribution.map((item) => (
-                          <div
-                            className="analytics-rally-column"
-                            key={item.label}
-                          >
-                            <span>
-                              {item.percentage}%
-                            </span>
-
-                            <div className="analytics-rally-bar-track">
-                              <i
-                                style={{
-                                  height: `${Math.max(
-                                    item.percentage,
-                                    item.percentage > 0 ? 8 : 0
-                                  )}%`,
-                                }}
-                              />
-                            </div>
-
-                            <strong>
-                              {item.label}
-                            </strong>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="analytics-rally-axis-label">
-                        Rally Length (Shots)
-                      </div>
+                      <RallyAnalysis
+                        distribution={rallyDistribution}
+                      />
 
                     </article>
 
@@ -1525,10 +1514,6 @@ const AnalyticsPage = () => {
                     <article className="analytics-production-panel analytics-recent-panel">
 
                       <div className="analytics-panel-header">
-                        <h2>
-                          Recent Matches
-                        </h2>
-
                         <Link to="/matches">
                           View All →
                         </Link>
@@ -1715,28 +1700,9 @@ const AnalyticsPage = () => {
                       <h2>Rally Analysis</h2>
                     </div>
 
-                    <div className="analytics-rally-chart">
-                      {rallyDistribution.map((item) => (
-                        <div className="analytics-rally-column" key={item.label}>
-                          <span>{item.percentage}%</span>
-                          <div className="analytics-rally-bar-track">
-                            <i
-                              style={{
-                                height: `${Math.max(
-                                  item.percentage,
-                                  item.percentage > 0 ? 8 : 0
-                                )}%`,
-                              }}
-                            />
-                          </div>
-                          <strong>{item.label}</strong>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="analytics-rally-axis-label">
-                      Rally Length (Shots)
-                    </div>
+                    <RallyAnalysis
+                      distribution={rallyDistribution}
+                    />
                   </div>
 
                 </div>
@@ -1769,6 +1735,14 @@ const AnalyticsPage = () => {
                               .rallyWinPercentage
                           }%
                         </strong>
+
+                        <div className="analytics-metric-bar-track">
+                          <i
+                            style={{
+                              width: `${pointStats.rallyWinPercentage}%`,
+                            }}
+                          />
+                        </div>
                       </div>
 
                       <div>
@@ -1781,6 +1755,14 @@ const AnalyticsPage = () => {
                             gamesWonRate
                           }%
                         </strong>
+
+                        <div className="analytics-metric-bar-track">
+                          <i
+                            style={{
+                              width: `${gamesWonRate}%`,
+                            }}
+                          />
+                        </div>
                       </div>
 
                       <div>
@@ -1827,6 +1809,14 @@ const AnalyticsPage = () => {
                               .rallyWinPercentage
                           }%
                         </strong>
+
+                        <div className="analytics-metric-bar-track">
+                          <i
+                            style={{
+                              width: `${pointStats.rallyWinPercentage}%`,
+                            }}
+                          />
+                        </div>
                       </div>
 
                       <div>
@@ -1888,10 +1878,16 @@ const AnalyticsPage = () => {
                       <div>
                         <span>Games Won</span>
                         <strong>{gamesWonRate}%</strong>
+                        <div className="analytics-metric-bar-track">
+                          <i style={{ width: `${gamesWonRate}%` }} />
+                        </div>
                       </div>
                       <div>
                         <span>Rally Win Rate</span>
                         <strong>{pointStats.rallyWinPercentage}%</strong>
+                        <div className="analytics-metric-bar-track">
+                          <i style={{ width: `${pointStats.rallyWinPercentage}%` }} />
+                        </div>
                       </div>
                       <div>
                         <span>Sets Won</span>
