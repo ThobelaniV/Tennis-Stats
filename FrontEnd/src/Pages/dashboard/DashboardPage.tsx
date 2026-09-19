@@ -347,6 +347,38 @@ function percentage(
 }
 
 
+function MetricBar({
+  value,
+  max,
+  accent,
+  label,
+}: {
+  value: number
+  max: number
+  accent: string
+  label: string
+}) {
+  const progress =
+    max > 0
+      ? percentage((value / max) * 100)
+      : 0
+
+  return (
+    <div
+      className="dashboard-metric-bar"
+      aria-label={`${label}: ${value}`}
+    >
+      <span
+        style={{
+          width: `${progress}%`,
+          background: accent,
+        }}
+      />
+    </div>
+  )
+}
+
+
 function CircularStat({
   value,
   label,
@@ -360,24 +392,23 @@ function CircularStat({
     percentage(value)
 
   return (
-    <div className="dashboard-circle-stat">
-      <div
-        className="dashboard-circle"
-        style={{
-          background:
-            `conic-gradient(${accent} ${safeValue * 3.6}deg, rgba(122, 148, 168, 0.12) 0deg)`,
-        }}
-      >
-        <div className="dashboard-circle-inner">
-          <strong>
-            {safeValue}%
-          </strong>
-        </div>
+    <div className="dashboard-bar-stat">
+      <div className="dashboard-bar-stat-heading">
+        <span>
+          {label}
+        </span>
+
+        <strong>
+          {safeValue}%
+        </strong>
       </div>
 
-      <span>
-        {label}
-      </span>
+      <MetricBar
+        value={safeValue}
+        max={100}
+        accent={accent}
+        label={label}
+      />
     </div>
   )
 }
@@ -644,6 +675,9 @@ export function DashboardPage() {
           completedMatches.length
         ).toFixed(1)
       : '0.0'
+
+  const averageAcesValue =
+    Number(averageAces)
 
 
   const firstServe =
@@ -1195,6 +1229,13 @@ export function DashboardPage() {
                 {matches.length}
               </strong>
 
+              <MetricBar
+                value={matches.length}
+                max={Math.max(matches.length, 10)}
+                accent="var(--dashboard-blue)"
+                label="Total matches"
+              />
+
               <small>
                 {completedMatches.length}{' '}
                 completed
@@ -1216,6 +1257,13 @@ export function DashboardPage() {
               <strong>
                 {overallWinRate}%
               </strong>
+
+              <MetricBar
+                value={overallWinRate}
+                max={100}
+                accent="var(--dashboard-green)"
+                label="Win rate"
+              />
 
               <small>
                 {totalWins}{' '}
@@ -1239,6 +1287,13 @@ export function DashboardPage() {
                 {setsWon}
               </strong>
 
+              <MetricBar
+                value={setsWon}
+                max={Math.max(setsWon, completedMatches.length * 3, 10)}
+                accent="var(--dashboard-purple)"
+                label="Sets won"
+              />
+
               <small>
                 Across completed
                 matches
@@ -1260,6 +1315,13 @@ export function DashboardPage() {
               <strong>
                 {averageAces}
               </strong>
+
+              <MetricBar
+                value={averageAcesValue}
+                max={Math.max(averageAcesValue, 10)}
+                accent="var(--dashboard-yellow)"
+                label="Average aces"
+              />
 
               <small>
                 {totalAces}{' '}
@@ -1419,6 +1481,13 @@ export function DashboardPage() {
               <strong>
                 {overallWinRate}%
               </strong>
+
+              <MetricBar
+                value={overallWinRate}
+                max={100}
+                accent="var(--dashboard-green)"
+                label="Current win rate"
+              />
 
               <span>
                 CURRENT WIN RATE
