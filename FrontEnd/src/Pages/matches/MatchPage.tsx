@@ -12,62 +12,70 @@ import {
     type Player
 } from "../../services/playerService";
 
-import {
-    getOpponentSticker
-} from "../../utils/opponentSticker";
-
-import {
-    CalendarIcon
-} from "../../Components/dashboard/icons";
-
 import PageHelp from "../../routes/PageHelp";
 import { FirstVisitTutorial } from "../../Components/common/FirstVisitTutorial";
 
 import "./MatchPage.css";
 
 
-// A SCHEDULED match whose start time passes without ever going LIVE is
-// announced and deleted outright by MatchReminders (mounted once for the
-// whole app in AppRouter) -- it doesn't linger here under a "cancelled"
-// status, so this page has nothing extra to compute for that case.
+type MatchTab =
+    | "All Matches"
+    | "Completed"
+    | "Live"
+    | "Scheduled";
+
+
 function MatchesPage() {
 
     const navigate = useNavigate();
     const location = useLocation();
 
-    // Create Match hands us { filter: "Upcoming" } via navigate(..., { state })
-    // so the coach lands straight on the match they just scheduled instead of
-    // "All Matches".
     const requestedFilter =
         (location.state as { filter?: string } | null)?.filter;
 
-    const [matches, setMatches] = useState<Match[]>([]);
-    const [players, setPlayers] = useState<Player[]>([]);
-    const [selectedFilter, setSelectedFilter] = useState(
-        requestedFilter ?? "All Matches"
-    );
+    const [matches, setMatches] =
+        useState<Match[]>([]);
 
-    // Who won each completed match, read straight off the backend's persisted
-    // live_state (the match row itself doesn't carry a winner column).
-    const outcomeById = useMemo(() => {
-        const map = new Map<string, "win" | "loss">();
+    const [players, setPlayers] =
+        useState<Player[]>([]);
 
-        for (const match of matches) {
-            const winner = match.live_state?.winner;
+    const [selectedTab, setSelectedTab] =
+        useState<MatchTab>(
+            requestedFilter === "Upcoming"
+                ? "Scheduled"
+                : "All Matches"
+        );
 
-            if (winner === "A" || winner === "B") {
-                map.set(String(match.id), winner === "A" ? "win" : "loss");
-            }
-        }
+    const [search, setSearch] = useState("");
 
-        return map;
-    }, [matches]);
+    const [playerFilter, setPlayerFilter] =
+        useState("all");
 
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-    const [startingId, setStartingId] = useState<number | null>(null);
-    const [calendarView, setCalendarView] = useState(false);
-    const [calendarMonth, setCalendarMonth] = useState(() => new Date());
+    const [opponentFilter, setOpponentFilter] =
+        useState("all");
+
+    const [surfaceFilter, setSurfaceFilter] =
+        useState("all");
+
+    const [typeFilter, setTypeFilter] =
+        useState("all");
+
+    const [loading, setLoading] =
+        useState(true);
+
+    const [error, setError] =
+        useState("");
+
+    const [startingId, setStartingId] =
+        useState<number | null>(null);
+
+    const [calendarMonth, setCalendarMonth] =
+        useState(() => new Date());
+
+    const [
+        selectedCalendarDate,
+        setSelectedCalendarDate
+    ] = useState(() => new Date());
 
 
     useEffect(() => {
@@ -88,7 +96,10 @@ function MatchesPage() {
             } catch (err) {
 
                 console.error(err);
-                setError("Could not load matches.");
+
+                setError(
+                    "Could not load matches."
+                );
 
             } finally {
 
@@ -102,13 +113,55 @@ function MatchesPage() {
     }, []);
 
 
-    function getPlayerName(playerId: number) {
+    const outcomeById = useMemo(() => {
 
-        const player = players.find(
-            player => player.id === playerId
+        const map =
+            new Map<string, "win" | "loss">();
+
+        for (const match of matches) {
+
+            const winner =
+                match.live_state?.winner;
+
+            if (
+                winner === "A" ||
+                winner === "B"
+            ) {
+
+                map.set(
+                    String(match.id),
+                    winner === "A"
+                        ? "win"
+                        : "loss"
+                );
+            }
+        }
+
+        return map;
+
+    }, [matches]);
+
+
+    function getPlayer(
+        playerId: number
+    ) {
+
+        return players.find(
+            player =>
+                player.id === playerId
         );
+    }
+
+
+    function getPlayerName(
+        playerId: number
+    ) {
+
+        const player =
+            getPlayer(playerId);
 
         if (!player) {
+
             return "Unknown Player";
         }
 
@@ -116,99 +169,42 @@ function MatchesPage() {
     }
 
 
-    function getFilteredMatches(): Match[] {
-
-        if (selectedFilter === "Upcoming") {
-
-            return matches
-                .filter(
-                    match => match.status === "SCHEDULED"
-                )
-                .sort((first, second) => {
-                    if (!first.match_date) return 1;
-                    if (!second.match_date) return -1;
-
-                    const firstDate = new Date(
-                        `${first.match_date}T${first.start_time || "00:00:00"}`
-                    ).getTime();
-                    const secondDate = new Date(
-                        `${second.match_date}T${second.start_time || "00:00:00"}`
-                    ).getTime();
-
-                    return firstDate - secondDate;
-                });
-
-        }
-
-        if (selectedFilter === "Recent") {
-
-            return matches
-                .filter(
-                    match => match.status !== "SCHEDULED"
-                )
-                .sort((a, b) => {
-                    if (!a.match_date) return 1;
-                    if (!b.match_date) return -1;
-                    return a.match_date < b.match_date ? 1 : -1;
-                });
-
-        }
-
-        if (selectedFilter === "Wins") {
-
-            return matches.filter(
-                match =>
-                    match.status === "COMPLETED" &&
-                    outcomeById.get(String(match.id)) === "win"
-            );
-
-        }
-
-        if (selectedFilter === "Losses") {
-
-            return matches.filter(
-                match =>
-                    match.status === "COMPLETED" &&
-                    outcomeById.get(String(match.id)) === "loss"
-            );
-
-        }
-
-        return matches;
-    }
-
-
-    function viewMatchAnalytics(matchId: number) {
-
-        navigate(`/analytics/${matchId}`);
-
-    }
-
-
-    function openLiveMatch(matchId: number) {
-
-        navigate(`/match/${matchId}/live`);
-
-    }
-
-
     function createMatch() {
 
         navigate("/create-match");
-
     }
 
 
-    // Starts an upcoming match straight from its card and drops the coach
-    // into live scoring -- no separate "Start match" screen in between.
-    async function startMatch(match: Match) {
+    function viewMatchAnalytics(
+        matchId: number
+    ) {
 
-        // Only one match can be live at a time.
-        const alreadyLive = matches.find(
-            other =>
-                other.status === "LIVE" &&
-                other.id !== match.id
+        navigate(
+            `/analytics/${matchId}`
         );
+    }
+
+
+    function openLiveMatch(
+        matchId: number
+    ) {
+
+        navigate(
+            `/match/${matchId}/live`
+        );
+    }
+
+
+    async function startMatch(
+        match: Match
+    ) {
+
+        const alreadyLive =
+            matches.find(
+                other =>
+                    other.status === "LIVE" &&
+                    other.id !== match.id
+            );
 
         if (alreadyLive) {
 
@@ -217,7 +213,6 @@ function MatchesPage() {
             );
 
             return;
-
         }
 
         try {
@@ -225,80 +220,696 @@ function MatchesPage() {
             setError("");
             setStartingId(match.id);
 
-            const updated = await updateMatch(match.id, {
-                status: "LIVE",
-            });
+            const updated =
+                await updateMatch(
+                    match.id,
+                    {
+                        status: "LIVE"
+                    }
+                );
 
-            setMatches(current =>
-                current.map(m =>
-                    m.id === updated.id ? updated : m
-                )
+            setMatches(
+                current =>
+                    current.map(
+                        item =>
+                            item.id ===
+                            updated.id
+                                ? updated
+                                : item
+                    )
             );
 
-            navigate(`/match/${updated.id}/live`);
+            navigate(
+                `/match/${updated.id}/live`
+            );
 
         } catch (err) {
 
             console.error(err);
-            setError("Could not start match.");
+
+            setError(
+                "Could not start match."
+            );
 
         } finally {
 
             setStartingId(null);
 
         }
-
     }
 
 
-    const filteredMatches = getFilteredMatches();
+    const completedMatches =
+        useMemo(
+            () =>
+                matches.filter(
+                    match =>
+                        match.status ===
+                        "COMPLETED"
+                ),
+            [matches]
+        );
 
-    const calendarDays = useMemo(() => {
-        const year = calendarMonth.getFullYear();
-        const month = calendarMonth.getMonth();
-        const firstDay = new Date(year, month, 1);
-        const start = new Date(year, month, 1 - firstDay.getDay());
 
-        return Array.from({ length: 42 }, (_, index) => {
-            const date = new Date(start);
-            date.setDate(start.getDate() + index);
-            return date;
-        });
-    }, [calendarMonth]);
+    const wins =
+        completedMatches.filter(
+            match =>
+                outcomeById.get(
+                    String(match.id)
+                ) === "win"
+        ).length;
 
-    const calendarMatchesByDate = useMemo(() => {
-        const grouped = new Map<string, Match[]>();
 
-        filteredMatches.forEach(match => {
-            if (!match.match_date) return;
-            const existing = grouped.get(match.match_date) ?? [];
-            existing.push(match);
-            grouped.set(match.match_date, existing);
-        });
+    const winRate =
+        completedMatches.length > 0
+            ? Math.round(
+                (
+                    wins /
+                    completedMatches.length
+                ) * 100
+            )
+            : 0;
 
-        return grouped;
-    }, [filteredMatches]);
 
-    const dateKey = (date: Date) => {
-        const month = String(date.getMonth() + 1).padStart(2, "0");
-        const day = String(date.getDate()).padStart(2, "0");
+    const setsWon =
+        completedMatches.reduce(
+            (total, match) => {
+
+                const sets =
+                    match.live_state?.sets;
+
+                if (!Array.isArray(sets)) {
+
+                    return total;
+                }
+
+                return total +
+                    sets.filter(
+                        set => {
+
+                            if (
+                                !set ||
+                                typeof set !==
+                                "object"
+                            ) {
+
+                                return false;
+                            }
+
+                            const typedSet =
+                                set as {
+                                    a?: number;
+                                    b?: number;
+                                };
+
+                            return (
+                                typeof typedSet.a ===
+                                "number" &&
+                                typeof typedSet.b ===
+                                "number" &&
+                                typedSet.a >
+                                typedSet.b
+                            );
+                        }
+                    ).length;
+            },
+            0
+        );
+
+
+    const totalPlayMinutes =
+        completedMatches.reduce(
+            (total, match) => {
+
+                const state =
+                    match.live_state;
+
+                if (
+                    !state ||
+                    typeof state !==
+                    "object"
+                ) {
+
+                    return total;
+                }
+
+                const duration =
+                    "duration_minutes" in state
+                        ? state.duration_minutes
+                        : undefined;
+
+                return total +
+                    (
+                        typeof duration ===
+                        "number"
+                            ? duration
+                            : 0
+                    );
+            },
+            0
+        );
+
+
+    const totalPlayTime =
+        totalPlayMinutes > 0
+            ? `${Math.floor(
+                totalPlayMinutes / 60
+            )}h ${
+                totalPlayMinutes % 60
+            }m`
+            : "—";
+
+
+    const playerOptions =
+        useMemo(
+            () =>
+                [...players].sort(
+                    (a, b) =>
+                        `${a.first_name} ${a.last_name}`
+                            .localeCompare(
+                                `${b.first_name} ${b.last_name}`
+                            )
+                ),
+            [players]
+        );
+
+
+    const opponentOptions =
+        useMemo(
+            () =>
+                Array.from(
+                    new Set(
+                        matches
+                            .map(
+                                match =>
+                                    match.opponent_name
+                            )
+                            .filter(Boolean)
+                    )
+                ).sort(),
+            [matches]
+        );
+
+
+    const surfaceOptions =
+        useMemo(
+            () =>
+                Array.from(
+                    new Set(
+                        matches
+                            .map(
+                                match =>
+                                    match.court_surface
+                            )
+                            .filter(Boolean)
+                    )
+                ).sort(),
+            [matches]
+        );
+
+
+    const typeOptions =
+        useMemo(
+            () =>
+                Array.from(
+                    new Set(
+                        matches
+                            .map(
+                                match =>
+                                    match.match_type
+                            )
+                            .filter(Boolean)
+                    )
+                ).sort(),
+            [matches]
+        );
+
+
+    const filteredMatches =
+        useMemo(() => {
+
+            const query =
+                search
+                    .trim()
+                    .toLowerCase();
+
+            return matches
+                .filter(match => {
+
+                    if (
+                        selectedTab ===
+                        "Completed" &&
+                        match.status !==
+                        "COMPLETED"
+                    ) {
+
+                        return false;
+                    }
+
+                    if (
+                        selectedTab ===
+                        "Live" &&
+                        match.status !==
+                        "LIVE"
+                    ) {
+
+                        return false;
+                    }
+
+                    if (
+                        selectedTab ===
+                        "Scheduled" &&
+                        match.status !==
+                        "SCHEDULED"
+                    ) {
+
+                        return false;
+                    }
+
+                    if (
+                        playerFilter !==
+                        "all" &&
+                        String(
+                            match.player_id
+                        ) !== playerFilter
+                    ) {
+
+                        return false;
+                    }
+
+                    if (
+                        opponentFilter !==
+                        "all" &&
+                        match.opponent_name !==
+                        opponentFilter
+                    ) {
+
+                        return false;
+                    }
+
+                    if (
+                        surfaceFilter !==
+                        "all" &&
+                        match.court_surface !==
+                        surfaceFilter
+                    ) {
+
+                        return false;
+                    }
+
+                    if (
+                        typeFilter !==
+                        "all" &&
+                        match.match_type !==
+                        typeFilter
+                    ) {
+
+                        return false;
+                    }
+
+                    if (query) {
+
+                        const haystack = [
+                            getPlayerName(
+                                match.player_id
+                            ),
+                            match.opponent_name,
+                            match.location ?? "",
+                            match.court_surface,
+                            match.match_type
+                        ]
+                            .join(" ")
+                            .toLowerCase();
+
+                        if (
+                            !haystack.includes(
+                                query
+                            )
+                        ) {
+
+                            return false;
+                        }
+                    }
+
+                    return true;
+
+                })
+                .sort((a, b) => {
+
+                    const aDate =
+                        `${a.match_date ?? ""}T${a.start_time ?? "00:00:00"}`;
+
+                    const bDate =
+                        `${b.match_date ?? ""}T${b.start_time ?? "00:00:00"}`;
+
+                    return bDate.localeCompare(
+                        aDate
+                    );
+                });
+
+        }, [
+            matches,
+            selectedTab,
+            search,
+            playerFilter,
+            opponentFilter,
+            surfaceFilter,
+            typeFilter,
+            players
+        ]);
+
+
+    const recentActivity =
+        useMemo(
+            () =>
+                filteredMatches.slice(
+                    0,
+                    4
+                ),
+            [filteredMatches]
+        );
+
+
+    const calendarDays =
+        useMemo(() => {
+
+            const year =
+                calendarMonth.getFullYear();
+
+            const month =
+                calendarMonth.getMonth();
+
+            const firstDay =
+                new Date(
+                    year,
+                    month,
+                    1
+                );
+
+            const start =
+                new Date(
+                    year,
+                    month,
+                    1 -
+                    firstDay.getDay()
+                );
+
+            return Array.from(
+                { length: 42 },
+                (_, index) => {
+
+                    const date =
+                        new Date(start);
+
+                    date.setDate(
+                        start.getDate() +
+                        index
+                    );
+
+                    return date;
+                }
+            );
+
+        }, [calendarMonth]);
+
+
+    function dateKey(
+        date: Date
+    ) {
+
+        const month =
+            String(
+                date.getMonth() + 1
+            ).padStart(2, "0");
+
+        const day =
+            String(
+                date.getDate()
+            ).padStart(2, "0");
+
         return `${date.getFullYear()}-${month}-${day}`;
-    };
+    }
 
-    // Once a match is live, every other "Start" button is disabled.
-    const hasLiveMatch = matches.some(
-        match => match.status === "LIVE"
-    );
+
+    const matchesByDate =
+        useMemo(() => {
+
+            const grouped =
+                new Map<
+                    string,
+                    Match[]
+                >();
+
+            matches.forEach(
+                match => {
+
+                    if (
+                        !match.match_date
+                    ) {
+
+                        return;
+                    }
+
+                    const current =
+                        grouped.get(
+                            match.match_date
+                        ) ?? [];
+
+                    current.push(match);
+
+                    grouped.set(
+                        match.match_date,
+                        current
+                    );
+                }
+            );
+
+            return grouped;
+
+        }, [matches]);
+
+
+    const selectedDateKey =
+        dateKey(
+            selectedCalendarDate
+        );
+
+
+    const selectedDayMatches =
+        matchesByDate.get(
+            selectedDateKey
+        ) ?? [];
+
+
+    const upcomingMatch =
+        useMemo(() => {
+
+            return matches
+                .filter(
+                    match =>
+                        match.status ===
+                        "SCHEDULED"
+                )
+                .slice()
+                .sort(
+                    (a, b) => {
+
+                        const aDate =
+                            `${a.match_date ?? "9999-12-31"}T${a.start_time ?? "23:59:59"}`;
+
+                        const bDate =
+                            `${b.match_date ?? "9999-12-31"}T${b.start_time ?? "23:59:59"}`;
+
+                        return aDate.localeCompare(
+                            bDate
+                        );
+                    }
+                )[0];
+
+        }, [matches]);
+
+
+    const hasLiveMatch =
+        matches.some(
+            match =>
+                match.status ===
+                "LIVE"
+        );
+
+
+    function formatDate(
+        match: Match
+    ) {
+
+        if (!match.match_date) {
+
+            return "Date TBD";
+        }
+
+        return new Date(
+            `${match.match_date}T00:00:00`
+        ).toLocaleDateString(
+            undefined,
+            {
+                month: "short",
+                day: "numeric",
+                year: "numeric"
+            }
+        );
+    }
+
+
+    function getScore(
+        match: Match
+    ) {
+
+        const sets =
+            match.live_state?.sets;
+
+        if (
+            !Array.isArray(sets) ||
+            sets.length === 0
+        ) {
+
+            return "—";
+        }
+
+        const score =
+            sets
+                .map(set => {
+
+                    if (
+                        !set ||
+                        typeof set !==
+                        "object"
+                    ) {
+
+                        return "";
+                    }
+
+                    const typedSet =
+                        set as {
+                            a?: number;
+                            b?: number;
+                        };
+
+                    if (
+                        typeof typedSet.a !==
+                        "number" ||
+                        typeof typedSet.b !==
+                        "number"
+                    ) {
+
+                        return "";
+                    }
+
+                    return `${typedSet.a}-${typedSet.b}`;
+                })
+                .filter(Boolean)
+                .join(", ");
+
+        return score || "—";
+    }
+
+
+    function statusLabel(
+        match: Match
+    ) {
+
+        if (
+            match.status ===
+            "COMPLETED"
+        ) {
+
+            const outcome =
+                outcomeById.get(
+                    String(match.id)
+                );
+
+            if (
+                outcome === "win"
+            ) {
+
+                return "Won";
+            }
+
+            if (
+                outcome === "loss"
+            ) {
+
+                return "Lost";
+            }
+
+            return "Completed";
+        }
+
+        if (
+            match.status ===
+            "SCHEDULED"
+        ) {
+
+            return "Scheduled";
+        }
+
+        if (
+            match.status ===
+            "LIVE"
+        ) {
+
+            return "Live";
+        }
+
+        return match.status;
+    }
+
+
+    function statusClass(
+        match: Match
+    ) {
+
+        if (
+            match.status ===
+            "COMPLETED"
+        ) {
+
+            const outcome =
+                outcomeById.get(
+                    String(match.id)
+                );
+
+            if (
+                outcome === "win"
+            ) {
+
+                return "won";
+            }
+
+            if (
+                outcome === "loss"
+            ) {
+
+                return "lost";
+            }
+
+            return "completed";
+        }
+
+        return match.status
+            .toLowerCase();
+    }
 
 
     if (loading) {
 
         return (
             <div className="matches-page">
-                <p>Loading matches...</p>
+
+                <div className="matches-state-card">
+                    Loading matches...
+                </div>
+
             </div>
         );
-
     }
 
 
@@ -306,489 +917,1272 @@ function MatchesPage() {
 
         <div className="matches-page">
 
-            <div className="matches-header">
+            <header className="matches-header">
 
-                <div>
+                <div className="matches-title-row">
 
-                    <h1>
-                        Matches
-                    </h1>
+                    <span
+                        className="matches-title-icon"
+                        aria-hidden="true"
+                    >
+                        ◫
+                    </span>
 
-                    <p>
-                        View and manage your players' match history.
-                    </p>
+                    <div>
+
+                        <h1>
+                            Matches
+                        </h1>
+
+                        <p>
+                            View, manage and analyse all your matches. Every match tells a story.
+                        </p>
+
+                    </div>
 
                 </div>
 
 
                 <div className="matches-header-actions">
 
+                    <label className="matches-header-search">
+
+                        <span>
+                            ⌕
+                        </span>
+
+                        <input
+                            value={search}
+                            onChange={
+                                event =>
+                                    setSearch(
+                                        event.target.value
+                                    )
+                            }
+                            placeholder="Search matches..."
+                        />
+
+                    </label>
+
+
                     <button
                         className="create-match-button"
+                        type="button"
                         onClick={createMatch}
                     >
-                        + Create Match
+                        <span>
+                            ＋
+                        </span>
+
+                        New Match
                     </button>
+
 
                     <PageHelp />
 
                 </div>
 
-            </div>
+            </header>
+
 
             <FirstVisitTutorial
                 pageKey="matches"
-                title="Every match, filterable"
-                description="Browse all matches or filter to Recent, Upcoming, Wins or Losses. Open any card to continue live scoring or review that match's analytics, or switch to the calendar view to see matches by date."
+                title="Every match, in one place"
+                description="Browse your match history, filter the list, start scheduled matches and open completed matches for analytics."
                 screenshot="/tutorial/matches.png"
             />
 
-            <div className="filters">
 
-                <div className="filter-tabs">
+            <section className="match-kpi-grid">
 
-                    {[
-                        "All Matches",
-                        "Recent",
-                        "Upcoming",
-                        "Wins",
-                        "Losses"
-                    ].map(filter => (
+                <article className="match-kpi-card">
 
-                        <button
-                            key={filter}
-                            className={
-                                selectedFilter === filter
-                                    ? "filter active"
-                                    : "filter"
-                            }
-                            onClick={() =>
-                                setSelectedFilter(filter)
-                            }
-                        >
-                            {filter}
-                        </button>
-
-                    ))}
-
-                </div>
-
-                <div className="match-view-toggle" aria-label="Match view">
-                    <button
-                        type="button"
-                        className={!calendarView ? "view-toggle active" : "view-toggle"}
-                        onClick={() => setCalendarView(false)}
-                    >
-                        List
-                    </button>
-                    <button
-                        type="button"
-                        className={calendarView ? "view-toggle active" : "view-toggle"}
-                        onClick={() => setCalendarView(true)}
-                        title="View matches in a calendar"
-                    >
-                        <CalendarIcon size={16} />
-                        Calendar
-                    </button>
-                </div>
-
-            </div>
-
-
-            <div className="matches-section-heading">
-                <h2 className="section-title">
-                    {calendarView ? "Match Calendar" : "Recent Match List"}
-                </h2>
-
-                {calendarView && (
-                    <div className="calendar-navigation">
-                        <button type="button" onClick={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() - 1, 1))} aria-label="Previous month">
-                            ‹
-                        </button>
-                        <strong>
-                            {calendarMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" })}
-                        </strong>
-                        <button type="button" onClick={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() + 1, 1))} aria-label="Next month">
-                            ›
-                        </button>
+                    <div className="match-kpi-icon kpi-green">
+                        ▣
                     </div>
-                )}
-            </div>
+
+                    <div>
+
+                        <span>
+                            Total Matches
+                        </span>
+
+                        <strong>
+                            {matches.length}
+                        </strong>
+
+                        <small>
+                            {completedMatches.length} completed
+                        </small>
+
+                    </div>
+
+                </article>
+
+
+                <article className="match-kpi-card">
+
+                    <div className="match-kpi-icon kpi-blue">
+                        ♛
+                    </div>
+
+                    <div>
+
+                        <span>
+                            Win Rate
+                        </span>
+
+                        <strong>
+                            {winRate}%
+                        </strong>
+
+                        <small>
+                            {wins} wins
+                        </small>
+
+                    </div>
+
+                </article>
+
+
+                <article className="match-kpi-card">
+
+                    <div className="match-kpi-icon kpi-yellow">
+                        ◉
+                    </div>
+
+                    <div>
+
+                        <span>
+                            Sets Won
+                        </span>
+
+                        <strong>
+                            {setsWon}
+                        </strong>
+
+                        <small>
+                            Across completed matches
+                        </small>
+
+                    </div>
+
+                </article>
+
+
+                <article className="match-kpi-card">
+
+                    <div className="match-kpi-icon kpi-purple">
+                        ◷
+                    </div>
+
+                    <div>
+
+                        <span>
+                            Total Play Time
+                        </span>
+
+                        <strong>
+                            {totalPlayTime}
+                        </strong>
+
+                        <small>
+                            Recorded match time
+                        </small>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+
+            <nav
+                className="match-tabs"
+                aria-label="Match status"
+            >
+
+                {(
+                    [
+                        "All Matches",
+                        "Completed",
+                        "Live",
+                        "Scheduled"
+                    ] as MatchTab[]
+                ).map(tab => (
+
+                    <button
+                        key={tab}
+                        type="button"
+                        className={
+                            selectedTab === tab
+                                ? "active"
+                                : ""
+                        }
+                        onClick={() =>
+                            setSelectedTab(tab)
+                        }
+                    >
+
+                        {tab}
+
+                        <span>
+
+                            {
+                                tab ===
+                                "All Matches"
+                                    ? matches.length
+
+                                    : tab ===
+                                    "Completed"
+                                        ? matches.filter(
+                                            match =>
+                                                match.status ===
+                                                "COMPLETED"
+                                        ).length
+
+                                        : tab ===
+                                        "Live"
+                                            ? matches.filter(
+                                                match =>
+                                                    match.status ===
+                                                    "LIVE"
+                                            ).length
+
+                                            : matches.filter(
+                                                match =>
+                                                    match.status ===
+                                                    "SCHEDULED"
+                                            ).length
+                            }
+
+                        </span>
+
+                    </button>
+
+                ))}
+
+            </nav>
+
+
+            <section className="match-filter-bar">
+
+                <label className="match-search-box">
+
+                    <span>
+                        ⌕
+                    </span>
+
+                    <input
+                        value={search}
+                        onChange={
+                            event =>
+                                setSearch(
+                                    event.target.value
+                                )
+                        }
+                        placeholder="Search player or opponent..."
+                    />
+
+                </label>
+
+
+                <select
+                    value={playerFilter}
+                    onChange={
+                        event =>
+                            setPlayerFilter(
+                                event.target.value
+                            )
+                    }
+                >
+
+                    <option value="all">
+                        All Players
+                    </option>
+
+                    {playerOptions.map(
+                        player => (
+
+                            <option
+                                key={player.id}
+                                value={String(
+                                    player.id
+                                )}
+                            >
+                                {player.first_name}{" "}
+                                {player.last_name}
+                            </option>
+
+                        )
+                    )}
+
+                </select>
+
+
+                <select
+                    value={opponentFilter}
+                    onChange={
+                        event =>
+                            setOpponentFilter(
+                                event.target.value
+                            )
+                    }
+                >
+
+                    <option value="all">
+                        All Opponents
+                    </option>
+
+                    {opponentOptions.map(
+                        opponent => (
+
+                            <option
+                                key={opponent}
+                                value={opponent}
+                            >
+                                {opponent}
+                            </option>
+
+                        )
+                    )}
+
+                </select>
+
+
+                <select
+                    value={surfaceFilter}
+                    onChange={
+                        event =>
+                            setSurfaceFilter(
+                                event.target.value
+                            )
+                    }
+                >
+
+                    <option value="all">
+                        All Surfaces
+                    </option>
+
+                    {surfaceOptions.map(
+                        surface => (
+
+                            <option
+                                key={surface}
+                                value={surface}
+                            >
+                                {surface}
+                            </option>
+
+                        )
+                    )}
+
+                </select>
+
+
+                <select
+                    value={typeFilter}
+                    onChange={
+                        event =>
+                            setTypeFilter(
+                                event.target.value
+                            )
+                    }
+                >
+
+                    <option value="all">
+                        All Match Types
+                    </option>
+
+                    {typeOptions.map(
+                        type => (
+
+                            <option
+                                key={type}
+                                value={type}
+                            >
+                                {type}
+                            </option>
+
+                        )
+                    )}
+
+                </select>
+
+            </section>
 
 
             {error && (
 
-                <p className="empty-state">
+                <div className="matches-error">
                     {error}
-                </p>
-
-            )}
-
-
-            {players.length === 0 && !error && (
-
-                <p className="empty-state">
-                    Add players on the Players page before creating a match.
-                </p>
-
-            )}
-
-
-            {!calendarView && (
-                <div className="matches-grid">
-
-                    {filteredMatches.map(match => (
-
-                    <MatchCard
-                        key={match.id}
-                        match={match}
-                        playerName={
-                            getPlayerName(match.player_id)
-                        }
-                        playerPhoto={
-                            players.find(player => player.id === match.player_id)?.photo ?? undefined
-                        }
-                        outcome={
-                            outcomeById.get(String(match.id))
-                        }
-                        onOpenAnalytics={
-                            viewMatchAnalytics
-                        }
-                        onOpenLive={
-                            openLiveMatch
-                        }
-                        onStart={
-                            startMatch
-                        }
-                        starting={
-                            startingId === match.id
-                        }
-                        blocked={
-                            hasLiveMatch
-                        }
-                    />
-
-                    ))}
-
                 </div>
+
             )}
 
-            {calendarView && (
-                <div className="match-calendar" aria-label="Match calendar">
-                    <div className="calendar-weekdays">
-                        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-                            <span key={day}>{day}</span>
-                        ))}
+
+            <div className="matches-layout">
+
+                <main className="matches-table-panel">
+
+                    <div className="matches-panel-heading">
+
+                        <div>
+
+                            <h2>
+                                Match History
+                            </h2>
+
+                            <p>
+                                {filteredMatches.length} matches shown
+                            </p>
+
+                        </div>
+
                     </div>
 
-                    <div className="calendar-grid">
-                        {calendarDays.map(day => {
-                            const matchesOnDay = calendarMatchesByDate.get(dateKey(day)) ?? [];
-                            const isCurrentMonth = day.getMonth() === calendarMonth.getMonth();
-                            const today = new Date();
-                            const isToday = day.getFullYear() === today.getFullYear()
-                                && day.getMonth() === today.getMonth()
-                                && day.getDate() === today.getDate();
 
-                            return (
-                                <div key={dateKey(day)} className={`calendar-day${isCurrentMonth ? "" : " outside-month"}${isToday ? " today" : ""}`}>
-                                    <span className="calendar-day-number">{day.getDate()}</span>
-                                    <div className="calendar-day-matches">
-                                        {matchesOnDay.map(match => (
-                                            <button
+                    <div className="matches-table-wrap">
+
+                        <table className="matches-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>
+                                        Date
+                                    </th>
+
+                                    <th>
+                                        Player
+                                    </th>
+
+                                    <th>
+                                        Opponent
+                                    </th>
+
+                                    <th>
+                                        Score
+                                    </th>
+
+                                    <th>
+                                        Surface
+                                    </th>
+
+                                    <th>
+                                        Type
+                                    </th>
+
+                                    <th>
+                                        Status
+                                    </th>
+
+                                    <th aria-label="Actions" />
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody>
+
+                                {filteredMatches.map(
+                                    match => {
+
+                                        const player =
+                                            getPlayer(
+                                                match.player_id
+                                            );
+
+                                        const isScheduled =
+                                            match.status ===
+                                            "SCHEDULED";
+
+                                        const isLive =
+                                            match.status ===
+                                            "LIVE";
+
+                                        return (
+
+                                            <tr
                                                 key={match.id}
-                                                type="button"
-                                                className={`calendar-match ${
-                                                    match.status === "SCHEDULED"
-                                                        ? "calendar-match-upcoming"
-                                                        : match.status === "CANCELLED"
-                                                            ? "calendar-match-cancelled"
-                                                            : match.status === "COMPLETED"
-                                                                ? `calendar-match-${outcomeById.get(String(match.id)) ?? "completed"}`
-                                                                : "calendar-match-live"
-                                                }`}
-                                                onClick={() => match.status === "LIVE" ? openLiveMatch(match.id) : match.status === "COMPLETED" ? viewMatchAnalytics(match.id) : undefined}
-                                                disabled={match.status === "SCHEDULED" || match.status === "CANCELLED"}
-                                                title={`${getPlayerName(match.player_id)} vs ${match.opponent_name}`}
+                                                onClick={() => {
+
+                                                    if (
+                                                        isLive
+                                                    ) {
+
+                                                        openLiveMatch(
+                                                            match.id
+                                                        );
+
+                                                    } else if (
+                                                        match.status ===
+                                                        "COMPLETED"
+                                                    ) {
+
+                                                        viewMatchAnalytics(
+                                                            match.id
+                                                        );
+                                                    }
+                                                }}
+                                                className={
+                                                    isLive ||
+                                                    match.status ===
+                                                    "COMPLETED"
+                                                        ? "clickable-row"
+                                                        : ""
+                                                }
                                             >
-                                                <span className="calendar-match-ball" aria-hidden="true" />
-                                                <strong>{getPlayerName(match.player_id)}</strong>
-                                                <span>{match.start_time?.slice(0, 5) ?? "Time TBD"}</span>
-                                            </button>
-                                        ))}
-                                    </div>
+
+                                                <td>
+
+                                                    <div className="match-date-cell">
+
+                                                        <strong>
+                                                            {formatDate(
+                                                                match
+                                                            )}
+                                                        </strong>
+
+                                                        <span>
+                                                            {
+                                                                match.start_time
+                                                                    ?.slice(
+                                                                        0,
+                                                                        5
+                                                                    ) ??
+                                                                "Time TBD"
+                                                            }
+                                                        </span>
+
+                                                    </div>
+
+                                                </td>
+
+
+                                                <td>
+
+                                                    <div className="match-person-cell">
+
+                                                        <span className="match-person-avatar">
+
+                                                            {
+                                                                player?.photo
+                                                                    ? (
+                                                                        <img
+                                                                            src={
+                                                                                player.photo
+                                                                            }
+                                                                            alt=""
+                                                                        />
+                                                                    )
+                                                                    : getPlayerName(
+                                                                        match.player_id
+                                                                    ).charAt(
+                                                                        0
+                                                                    )
+                                                            }
+
+                                                        </span>
+
+                                                        <strong>
+                                                            {getPlayerName(
+                                                                match.player_id
+                                                            )}
+                                                        </strong>
+
+                                                    </div>
+
+                                                </td>
+
+
+                                                <td>
+
+                                                    <div className="match-person-cell">
+
+                                                        <span className="match-opponent-avatar">
+                                                            {
+                                                                match.opponent_name
+                                                                    .charAt(
+                                                                        0
+                                                                    )
+                                                                    .toUpperCase()
+                                                            }
+                                                        </span>
+
+                                                        <strong>
+                                                            {match.opponent_name}
+                                                        </strong>
+
+                                                    </div>
+
+                                                </td>
+
+
+                                                <td>
+
+                                                    <strong className="match-score-text">
+                                                        {getScore(
+                                                            match
+                                                        )}
+                                                    </strong>
+
+                                                </td>
+
+
+                                                <td>
+
+                                                    <span
+                                                        className={
+                                                            `surface-badge surface-${
+                                                                match.court_surface
+                                                                    .toLowerCase()
+                                                                    .replace(
+                                                                        /\s+/g,
+                                                                        "-"
+                                                                    )
+                                                            }`
+                                                        }
+                                                    >
+                                                        {match.court_surface}
+                                                    </span>
+
+                                                </td>
+
+
+                                                <td>
+
+                                                    <span className="match-type-text">
+                                                        {match.match_type}
+                                                    </span>
+
+                                                </td>
+
+
+                                                <td>
+
+                                                    <span
+                                                        className={
+                                                            `status-badge status-${statusClass(
+                                                                match
+                                                            )}`
+                                                        }
+                                                    >
+
+                                                        <i />
+
+                                                        {statusLabel(
+                                                            match
+                                                        )}
+
+                                                    </span>
+
+                                                </td>
+
+
+                                                <td>
+
+                                                    {
+                                                        isScheduled
+                                                            ? (
+
+                                                                <button
+                                                                    type="button"
+                                                                    className="table-start-button"
+                                                                    disabled={
+                                                                        startingId ===
+                                                                        match.id ||
+                                                                        hasLiveMatch
+                                                                    }
+                                                                    onClick={
+                                                                        event => {
+
+                                                                            event.stopPropagation();
+
+                                                                            startMatch(
+                                                                                match
+                                                                            );
+                                                                        }
+                                                                    }
+                                                                >
+                                                                    {
+                                                                        startingId ===
+                                                                        match.id
+                                                                            ? "Starting..."
+                                                                            : "Start"
+                                                                    }
+                                                                </button>
+
+                                                            )
+                                                            : (
+
+                                                                <button
+                                                                    type="button"
+                                                                    className="table-more-button"
+                                                                    aria-label="Open match"
+                                                                    onClick={
+                                                                        event => {
+
+                                                                            event.stopPropagation();
+
+                                                                            if (
+                                                                                isLive
+                                                                            ) {
+
+                                                                                openLiveMatch(
+                                                                                    match.id
+                                                                                );
+
+                                                                            } else {
+
+                                                                                viewMatchAnalytics(
+                                                                                    match.id
+                                                                                );
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                >
+                                                                    ⋯
+                                                                </button>
+
+                                                            )
+                                                    }
+
+                                                </td>
+
+                                            </tr>
+
+                                        );
+                                    }
+                                )}
+
+                            </tbody>
+
+                        </table>
+
+
+                        {
+                            filteredMatches.length ===
+                            0 && (
+
+                                <div className="matches-empty">
+
+                                    <span>
+                                        ◫
+                                    </span>
+
+                                    <strong>
+                                        No matches found
+                                    </strong>
+
+                                    <p>
+                                        Try changing the filters or create a new match.
+                                    </p>
+
                                 </div>
-                            );
-                        })}
-                    </div>
-                </div>
-            )}
 
-
-            {filteredMatches.length === 0 && !error && (
-
-                <p className="empty-state">
-                    No matches found.
-                </p>
-
-            )}
-
-        </div>
-
-    );
-}
-
-
-interface MatchCardProps {
-
-    match: Match;
-
-    playerName: string;
-
-    playerPhoto?: string;
-
-    // Win/loss for a completed match, resolved from the local store. Undefined
-    // when the backend match has no local score data.
-    outcome?: "win" | "loss";
-
-    onOpenAnalytics:
-        (matchId: number) => void;
-
-    onOpenLive:
-        (matchId: number) => void;
-
-    onStart:
-        (match: Match) => void;
-
-    starting: boolean;
-
-    // True when another match is already live, disabling this card's
-    // Start button.
-    blocked: boolean;
-
-}
-
-
-function MatchCard({
-    match,
-    playerName,
-    playerPhoto,
-    outcome,
-    onOpenAnalytics,
-    onOpenLive,
-    onStart,
-    starting,
-    blocked
-}: MatchCardProps) {
-
-    const isCompleted =
-        match.status === "COMPLETED";
-
-    const isUpcoming =
-        match.status === "SCHEDULED";
-
-    const isLive =
-        match.status === "LIVE";
-
-
-    // A live match card resumes live scoring; a finished one opens its
-    // analytics. Upcoming cards aren't clickable (only their Start button is).
-    const openCard = isUpcoming
-        ? undefined
-        : isLive
-            ? () => onOpenLive(match.id)
-            : () => onOpenAnalytics(match.id);
-
-
-    const playerSide = match.partner_name
-        ? `${playerName} / ${match.partner_name}`
-        : playerName;
-
-
-    const opponentSide = match.opponent_partner_name
-        ? `${match.opponent_name} / ${match.opponent_partner_name}`
-        : match.opponent_name;
-
-
-    return (
-
-        <div
-            className={
-                isUpcoming
-                    ? "match-card match-card-static"
-                    : "match-card"
-            }
-            role={openCard ? "button" : undefined}
-            tabIndex={openCard ? 0 : undefined}
-
-            onClick={openCard}
-
-            onKeyDown={
-                openCard
-                    ? event => {
-
-                        if (
-                            event.key === "Enter" ||
-                            event.key === " "
-                        ) {
-
-                            event.preventDefault();
-
-                            openCard();
-
+                            )
                         }
 
-                    }
-                    : undefined
-            }
-        >
-
-            <div className="match-body">
-
-                <div className="match-matchup">
-
-                    <span className="match-side match-player">
-                        <span className="match-player-portrait">
-                            {playerPhoto ? (
-                                <img
-                                    src={playerPhoto}
-                                    alt=""
-                                />
-                            ) : (
-                                <span>
-                                    {playerName.charAt(0)}
-                                </span>
-                            )}
-                        </span>
-                        <span>{playerSide}</span>
-                    </span>
-
-                    <span className="match-vs">
-                        vs
-                    </span>
-
-                    <span className="match-side match-opponent">
-                        <span
-                            className="match-opponent-sticker"
-                            aria-label="Opponent picture"
-                        >
-                            {getOpponentSticker(match.id)}
-                        </span>
-                        <span>{opponentSide}</span>
-                    </span>
-
-                </div>
-
-
-                <div className="match-format-line">
-
-                    {match.match_type}
-                    {" · "}
-                    {match.court_surface}
-
-                    {match.best_of && (
-                        <>
-                            {" · "}
-                            Best of {match.best_of}
-                        </>
-                    )}
-
-                </div>
-
-
-                {match.location && (
-
-                    <div className="match-format-line">
-                        {match.location}
                     </div>
 
-                )}
+                </main>
 
 
-                <span
-                    className={
-                        isUpcoming
-                            ? "result upcoming"
-                            : isCompleted
-                                ? outcome === "loss"
-                                    ? "result loss"
-                                    : "result win"
-                                : "result live"
-                    }
-                >
+                <aside className="matches-side-column">
 
-                    {
-                        isUpcoming
-                            ? "UPCOMING"
-                            : isCompleted
-                                ? outcome === "win"
-                                    ? "WIN"
-                                    : outcome === "loss"
-                                        ? "LOSS"
-                                        : "COMPLETED"
-                                : isLive
-                                    ? "LIVE"
-                                    : match.status
-                    }
+                    <section className="matches-side-card calendar-card">
 
-                </span>
+                        <div className="side-card-heading">
+
+                            <div>
+
+                                <h2>
+                                    Match Calendar
+                                </h2>
+
+                                <p>
+                                    {
+                                        calendarMonth.toLocaleDateString(
+                                            undefined,
+                                            {
+                                                month: "long",
+                                                year: "numeric"
+                                            }
+                                        )
+                                    }
+                                </p>
+
+                            </div>
+
+
+                            <div className="calendar-controls">
+
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setCalendarMonth(
+                                            current =>
+                                                new Date(
+                                                    current.getFullYear(),
+                                                    current.getMonth() -
+                                                    1,
+                                                    1
+                                                )
+                                        )
+                                    }
+                                >
+                                    ‹
+                                </button>
+
+
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setCalendarMonth(
+                                            current =>
+                                                new Date(
+                                                    current.getFullYear(),
+                                                    current.getMonth() +
+                                                    1,
+                                                    1
+                                                )
+                                        )
+                                    }
+                                >
+                                    ›
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <div className="mini-calendar-weekdays">
+
+                            {
+                                [
+                                    "S",
+                                    "M",
+                                    "T",
+                                    "W",
+                                    "T",
+                                    "F",
+                                    "S"
+                                ].map(
+                                    (
+                                        day,
+                                        index
+                                    ) => (
+
+                                        <span
+                                            key={
+                                                `${day}-${index}`
+                                            }
+                                        >
+                                            {day}
+                                        </span>
+
+                                    )
+                                )
+                            }
+
+                        </div>
+
+
+                        <div className="mini-calendar-grid">
+
+                            {
+                                calendarDays.map(
+                                    day => {
+
+                                        const key =
+                                            dateKey(day);
+
+                                        const dayMatches =
+                                            matchesByDate.get(
+                                                key
+                                            ) ?? [];
+
+                                        const isCurrentMonth =
+                                            day.getMonth() ===
+                                            calendarMonth.getMonth();
+
+                                        const selected =
+                                            key ===
+                                            selectedDateKey;
+
+                                        return (
+
+                                            <button
+                                                key={key}
+                                                type="button"
+                                                className={
+                                                    [
+                                                        "mini-calendar-day",
+                                                        !isCurrentMonth
+                                                            ? "outside"
+                                                            : "",
+                                                        selected
+                                                            ? "selected"
+                                                            : "",
+                                                        dayMatches.length >
+                                                        0
+                                                            ? "has-match"
+                                                            : ""
+                                                    ]
+                                                        .filter(
+                                                            Boolean
+                                                        )
+                                                        .join(
+                                                            " "
+                                                        )
+                                                }
+                                                onClick={() =>
+                                                    setSelectedCalendarDate(
+                                                        day
+                                                    )
+                                                }
+                                            >
+
+                                                {day.getDate()}
+
+                                                {
+                                                    dayMatches.length >
+                                                    0 && (
+                                                        <i />
+                                                    )
+                                                }
+
+                                            </button>
+
+                                        );
+                                    }
+                                )
+                            }
+
+                        </div>
+
+
+                        {
+                            selectedDayMatches.length >
+                            0 && (
+
+                                <div className="selected-day-match">
+
+                                    <span>
+                                        Selected date
+                                    </span>
+
+                                    <strong>
+                                        {
+                                            getPlayerName(
+                                                selectedDayMatches[0]
+                                                    .player_id
+                                            )
+                                        }{" "}
+                                        vs{" "}
+                                        {
+                                            selectedDayMatches[0]
+                                                .opponent_name
+                                        }
+                                    </strong>
+
+                                </div>
+
+                            )
+                        }
+
+                    </section>
+
+
+                    <section className="matches-side-card next-match-card">
+
+                        <div className="side-card-heading">
+
+                            <div>
+
+                                <h2>
+                                    Next Match
+                                </h2>
+
+                                <p>
+                                    Upcoming schedule
+                                </p>
+
+                            </div>
+
+                            <span className="next-match-icon">
+                                ◷
+                            </span>
+
+                        </div>
+
+
+                        {
+                            upcomingMatch
+                                ? (
+                                    <>
+
+                                        <div className="next-match-date">
+
+                                            <strong>
+                                                {formatDate(
+                                                    upcomingMatch
+                                                )}
+                                            </strong>
+
+                                            <span>
+                                                {
+                                                    upcomingMatch
+                                                        .start_time
+                                                        ?.slice(
+                                                            0,
+                                                            5
+                                                        ) ??
+                                                    "Time TBD"
+                                                }
+                                            </span>
+
+                                        </div>
+
+
+                                        <div className="next-match-versus">
+
+                                            <div>
+
+                                                <span className="mini-avatar">
+                                                    {
+                                                        getPlayerName(
+                                                            upcomingMatch.player_id
+                                                        ).charAt(
+                                                            0
+                                                        )
+                                                    }
+                                                </span>
+
+                                                <strong>
+                                                    {
+                                                        getPlayerName(
+                                                            upcomingMatch.player_id
+                                                        )
+                                                    }
+                                                </strong>
+
+                                            </div>
+
+
+                                            <span>
+                                                VS
+                                            </span>
+
+
+                                            <div>
+
+                                                <span className="mini-avatar opponent">
+                                                    {
+                                                        upcomingMatch
+                                                            .opponent_name
+                                                            .charAt(
+                                                                0
+                                                            )
+                                                            .toUpperCase()
+                                                    }
+                                                </span>
+
+                                                <strong>
+                                                    {
+                                                        upcomingMatch
+                                                            .opponent_name
+                                                    }
+                                                </strong>
+
+                                            </div>
+
+                                        </div>
+
+
+                                        <div className="next-match-meta">
+
+                                            <span>
+                                                {
+                                                    upcomingMatch
+                                                        .court_surface
+                                                }
+                                            </span>
+
+                                            <span>
+                                                {
+                                                    upcomingMatch
+                                                        .match_type
+                                                }
+                                            </span>
+
+                                        </div>
+
+
+                                        <button
+                                            type="button"
+                                            className="next-match-start"
+                                            disabled={
+                                                startingId ===
+                                                upcomingMatch.id ||
+                                                hasLiveMatch
+                                            }
+                                            onClick={() =>
+                                                startMatch(
+                                                    upcomingMatch
+                                                )
+                                            }
+                                        >
+                                            {
+                                                startingId ===
+                                                upcomingMatch.id
+                                                    ? "Starting..."
+                                                    : "Start Match"
+                                            }
+                                        </button>
+
+                                    </>
+                                )
+                                : (
+
+                                    <div className="side-empty">
+                                        No scheduled match.
+                                    </div>
+
+                                )
+                        }
+
+                    </section>
+
+
+                    <section className="matches-side-card activity-card">
+
+                        <div className="side-card-heading">
+
+                            <div>
+
+                                <h2>
+                                    Recent Activity
+                                </h2>
+
+                                <p>
+                                    Latest match updates
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <div className="activity-list">
+
+                            {
+                                recentActivity.map(
+                                    match => (
+
+                                        <button
+                                            type="button"
+                                            key={match.id}
+                                            className="activity-item"
+                                            onClick={() => {
+
+                                                if (
+                                                    match.status ===
+                                                    "LIVE"
+                                                ) {
+
+                                                    openLiveMatch(
+                                                        match.id
+                                                    );
+
+                                                } else if (
+                                                    match.status ===
+                                                    "COMPLETED"
+                                                ) {
+
+                                                    viewMatchAnalytics(
+                                                        match.id
+                                                    );
+                                                }
+                                            }}
+                                        >
+
+                                            <span
+                                                className={
+                                                    `activity-dot ${statusClass(
+                                                        match
+                                                    )}`
+                                                }
+                                            />
+
+                                            <span>
+
+                                                <strong>
+                                                    {
+                                                        getPlayerName(
+                                                            match.player_id
+                                                        )
+                                                    }{" "}
+                                                    vs{" "}
+                                                    {
+                                                        match.opponent_name
+                                                    }
+                                                </strong>
+
+                                                <small>
+                                                    {
+                                                        statusLabel(
+                                                            match
+                                                        )
+                                                    }{" "}
+                                                    ·{" "}
+                                                    {
+                                                        formatDate(
+                                                            match
+                                                        )
+                                                    }
+                                                </small>
+
+                                            </span>
+
+                                        </button>
+
+                                    )
+                                )
+                            }
+
+
+                            {
+                                recentActivity.length ===
+                                0 && (
+
+                                    <div className="side-empty">
+                                        No recent activity.
+                                    </div>
+
+                                )
+                            }
+
+                        </div>
+
+                    </section>
+
+
+                    <blockquote className="match-quote-card">
+                        “Every match tells a story. Track the details,
+                        learn from the patterns, and take the next point.”
+                    </blockquote>
+
+                </aside>
 
             </div>
 
-
-            <div
-                className={
-                    isUpcoming
-                        ? "match-footer match-footer-upcoming"
-                        : "match-footer"
-                }
-            >
-
-                <span className="match-date">
-
-                    {
-                        match.match_date
-                            ? new Date(
-                                `${match.match_date}T00:00:00`
-                            ).toLocaleDateString()
-                            : "No date"
-                    }
-
-                    {match.start_time && (
-                        <>
-                            {" · "}
-                            {match.start_time.slice(0, 5)}
-                        </>
-                    )}
-
-                </span>
-
-                {isUpcoming && (
-
-                    <button
-                        className="match-start-button"
-                        disabled={starting || blocked}
-                        title={
-                            blocked
-                                ? "Another match is already live"
-                                : undefined
-                        }
-                        onClick={event => {
-                            event.stopPropagation();
-                            onStart(match);
-                        }}
-                    >
-                        {starting ? "Starting..." : "▶ Start"}
-                    </button>
-
-                )}
-
-            </div>
-
         </div>
-
     );
-
 }
 
 
