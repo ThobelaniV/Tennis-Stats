@@ -25,6 +25,12 @@ export interface LiveStatePoint {
 
 
 export interface LiveState {
+  opponent_profile?: {
+    player_id?: number;
+    age?: number;
+    sex?: 'Female' | 'Male' | 'Other' | null;
+    form: Array<'W' | 'L'>;
+  };
   sets?: Array<{
     a: number;
     b: number;

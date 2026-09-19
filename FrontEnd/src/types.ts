@@ -178,6 +178,7 @@ export interface PointData {
    ========================================================= */
 
 export interface Match {
+  opponentProfile?: { player_id?: number; age?: number; sex?: Sex | null; form: Array<'W' | 'L'> }
   id: string
 
   playerAId: string

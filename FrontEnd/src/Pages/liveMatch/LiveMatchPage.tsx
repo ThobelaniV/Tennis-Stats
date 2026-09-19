@@ -222,7 +222,7 @@ interface Snapshot {
 }
 
 
-const buildLiveState = (
+const serializeLiveState = (
   state: Snapshot["matchState"],
   gamePoints: GamePoints,
   aces: number,
@@ -720,6 +720,11 @@ const LiveMatchPage = () => {
       match,
       getPlayer
     );
+
+  const buildLiveState = (...args: Parameters<typeof serializeLiveState>): LiveState => ({
+    ...serializeLiveState(...args),
+    opponent_profile: match.opponentProfile,
+  });
 
 
   const opponentName =
@@ -2138,7 +2143,7 @@ const LiveMatchPage = () => {
               "SCHEDULED",
 
             live_state:
-              null
+              match.opponentProfile ? { opponent_profile: match.opponentProfile } : null
           }
         );
 
@@ -2305,7 +2310,7 @@ const LiveMatchPage = () => {
     recentForm(match.playerAId);
 
   const opponentForm =
-    recentForm(match.playerBId);
+    match.opponentProfile?.form ?? recentForm(match.playerBId);
 
 
   /*
@@ -2780,8 +2785,8 @@ const LiveMatchPage = () => {
         <Identity
           side="opponent"
           name={opponentName}
-          age={opponentPlayer?.age}
-          sex={opponentPlayer?.sex}
+          age={match.opponentProfile?.age ?? opponentPlayer?.age}
+          sex={match.opponentProfile?.sex !== undefined ? match.opponentProfile.sex ?? undefined : opponentPlayer?.sex}
           photo={opponentPlayer?.photo}
           form={opponentForm}
         />

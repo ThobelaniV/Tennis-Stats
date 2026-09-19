@@ -65,6 +65,8 @@ export function adaptBackendMatch(match: BackendMatch): Match {
     id: String(match.id),
     playerAId: String(match.player_id),
     opponentId: match.opponent_id != null ? String(match.opponent_id) : undefined,
+    playerBId: liveState?.opponent_profile?.player_id != null ? String(liveState.opponent_profile.player_id) : undefined,
+    opponentProfile: liveState?.opponent_profile,
     playerBName: match.opponent_name,
     opponentSticker: getOpponentSticker(match.id),
     partnerName: match.partner_name ?? undefined,

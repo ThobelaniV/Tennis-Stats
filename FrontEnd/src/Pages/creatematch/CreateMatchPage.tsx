@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
-import { useAuth } from "../../context/AuthContext";
 import { useData } from "../../context/DataContext";
 
 import {
@@ -36,6 +35,9 @@ interface MatchFormData {
     // Opponent record instead of leaving the backend to re-resolve it
     // purely from the name. Cleared whenever the name is edited by hand.
     opponentId: string;
+    // null uses a known age; an empty string explicitly leaves age unknown.
+    opponentAge: string | null;
+    opponentSex: string | null;
     opponentSticker: string;
     date: string;
     startTime: string;
@@ -49,6 +51,8 @@ const emptyFormData: MatchFormData = {
     playerId: "",
     opponentName: "",
     opponentId: "",
+    opponentAge: null,
+    opponentSex: null,
     opponentSticker: OPPONENT_STICKERS[0],
     date: "",
     startTime: "",
@@ -73,7 +77,6 @@ function todayDateString(): string {
 function CreateMatchPage() {
 
     const navigate = useNavigate();
-    const { user } = useAuth();
     const { matches, getPlayer, upsertMatch } = useData();
 
     const [players, setPlayers] = useState<Player[]>([]);
@@ -83,9 +86,16 @@ function CreateMatchPage() {
 
     const [creating, setCreating] = useState(false);
     const [error, setError] = useState("");
+    const [loadingPlayers, setLoadingPlayers] = useState(true);
+    const [playersError, setPlayersError] = useState("");
+    const [reloadPlayers, setReloadPlayers] = useState(0);
+    const submitting = useRef(false);
 
 
     useEffect(() => {
+        let current = true;
+        setLoadingPlayers(true);
+        setPlayersError("");
 
         async function loadPlayers() {
 
@@ -93,23 +103,25 @@ function CreateMatchPage() {
 
                 const data = await getPlayers();
 
-                setPlayers(data);
+                if (current) setPlayers(data);
 
             } catch (err) {
 
                 console.error(err);
 
-                setError(
+                if (current) setPlayersError(
                     "Could not load players."
                 );
-
+            } finally {
+                if (current) setLoadingPlayers(false);
             }
 
         }
 
         loadPlayers();
+        return () => { current = false; };
 
-    }, []);
+    }, [reloadPlayers]);
 
 
     function handleChange(
@@ -119,6 +131,7 @@ function CreateMatchPage() {
 
         setFormData(previous => ({
             ...previous,
+            ...(field === "playerId" ? { opponentAge: null, opponentSex: null } : {}),
             [field]: value
         }));
 
@@ -129,6 +142,34 @@ function CreateMatchPage() {
         player =>
             player.id === Number(formData.playerId)
     );
+
+    // Only associate a name when it uniquely identifies another roster player.
+    const matchingOpponents = players.filter(player =>
+        player.id !== Number(formData.playerId) &&
+        opponentKey(`${player.first_name} ${player.last_name}`) === opponentKey(formData.opponentName)
+    );
+    const knownOpponent = matchingOpponents.length === 1 ? matchingOpponents[0] : undefined;
+    const previousOpponentProfiles = formData.opponentName.trim() ? matches
+        .filter(match => match.opponentProfile &&
+            (formData.opponentId
+                ? match.opponentId === formData.opponentId
+                : opponentKey(match.playerBName ?? '') === opponentKey(formData.opponentName)))
+        .slice()
+        .sort((a, b) => b.playedAt.localeCompare(a.playedAt)).map(match => match.opponentProfile) : [];
+    const knownOpponentAge = knownOpponent?.age ?? previousOpponentProfiles.find(profile => profile?.age !== undefined)?.age;
+    const knownOpponentSex = knownOpponent?.sex ?? previousOpponentProfiles.find(profile => profile?.sex !== undefined)?.sex;
+    const opponentSex = (['Female', 'Male', 'Other'] as const).find(value => value === (formData.opponentSex ?? knownOpponentSex)) ?? '';
+    const opponentAgeInput = formData.opponentAge ?? (knownOpponentAge === undefined ? '' : String(knownOpponentAge));
+    const opponentAge = opponentAgeInput.trim() === '' ? undefined : Number(opponentAgeInput);
+    const validOpponentAge = opponentAge === undefined || (Number.isInteger(opponentAge) && opponentAge >= 1 && opponentAge <= 120);
+    const opponentForm = matches.filter(match =>
+        match.status === 'completed' && !!match.state.winner &&
+        (knownOpponent && (match.playerAId === String(knownOpponent.id) || match.playerBId === String(knownOpponent.id)) ||
+         (formData.opponentId ? match.opponentId === formData.opponentId : opponentKey(match.playerBName ?? '') === opponentKey(formData.opponentName)))
+    ).slice().sort((a, b) => a.playedAt.localeCompare(b.playedAt)).slice(-5).map(match => {
+        const isA = knownOpponent && match.playerAId === String(knownOpponent.id);
+        return (match.state.winner === (isA ? 'A' : 'B') ? 'W' : 'L') as 'W' | 'L';
+    });
 
 
     // Opponents this player has faced before, most recently played first --
@@ -148,6 +189,11 @@ function CreateMatchPage() {
 
 
     async function handleCreateMatch() {
+        if (submitting.current || loadingPlayers || playersError) return;
+        if (!validOpponentAge) {
+            setError("Opponent age must be a whole number between 1 and 120, or left blank.");
+            return;
+        }
 
         const opponentName =
             formData.opponentName.trim();
@@ -157,7 +203,7 @@ function CreateMatchPage() {
 
 
         if (
-            !formData.playerId ||
+            !selectedPlayer ||
             !opponentName
         ) {
 
@@ -203,7 +249,7 @@ function CreateMatchPage() {
 
 
         try {
-
+            submitting.current = true;
             setCreating(true);
             setError("");
 
@@ -248,12 +294,27 @@ function CreateMatchPage() {
                 best_of:
                     bestOf,
 
+                live_state: {
+                    opponent_profile: {
+                        ...(knownOpponent ? { player_id: knownOpponent.id } : {}),
+                        ...(opponentAge !== undefined ? { age: opponentAge } : {}),
+                        sex: opponentSex || null,
+                        form: opponentForm,
+                    },
+                },
+
                 status:
                     "SCHEDULED"
 
             });
 
-            saveOpponentSticker(createdMatch.id, formData.opponentSticker);
+            // A browser-storage failure must not turn a successful creation
+            // into a retry that creates a duplicate match.
+            try {
+                saveOpponentSticker(createdMatch.id, formData.opponentSticker);
+            } catch (storageError) {
+                console.warn("Could not save opponent picture preference", storageError);
+            }
 
             // Seed the new match into the shared store immediately -- otherwise
             // Dashboard/Analytics/Player Analytics won't see it until they
@@ -272,11 +333,11 @@ function CreateMatchPage() {
             console.error(err);
 
             setError(
-                "Could not create match."
+                err instanceof Error ? err.message : "Could not create match. Please try again."
             );
 
         } finally {
-
+            submitting.current = false;
             setCreating(false);
 
         }
@@ -286,8 +347,7 @@ function CreateMatchPage() {
 
     function cancelMatch() {
 
-        setFormData(emptyFormData);
-        setError("");
+        navigate("/matches");
 
     }
 
@@ -298,9 +358,11 @@ function CreateMatchPage() {
 
             <header className="top-bar">
 
-                <h1>
-                    Create New Match
-                </h1>
+                <div>
+                    <Link className="create-match-back" to="/matches">← Back to Matches</Link>
+                    <h1>New Match</h1>
+                    <p className="create-match-subtitle">Set up your next match and get ready to track every point.</p>
+                </div>
 
                 <PageHelp />
 
@@ -313,7 +375,12 @@ function CreateMatchPage() {
                 screenshot="/tutorial/create-match.png"
             />
 
-            <main className="match-layout">
+            {loadingPlayers && <p className="create-match-message" role="status">Loading your players…</p>}
+            {playersError && <div className="create-match-message create-match-error" role="alert">{playersError} <button type="button" onClick={() => setReloadPlayers(value => value + 1)}>Retry</button></div>}
+            {!loadingPlayers && !playersError && players.length === 0 && <p className="create-match-message">Add a player before creating a match. <Link to="/players">Go to Players</Link></p>}
+
+            <form onSubmit={event => { event.preventDefault(); void handleCreateMatch(); }}>
+            <fieldset className="match-layout" disabled={creating || loadingPlayers || !!playersError || players.length === 0}>
 
                 <section className="form-area">
 
@@ -328,11 +395,13 @@ function CreateMatchPage() {
 
                             <div className="form-field">
 
-                                <label>
+                                <label htmlFor="create-player">
                                     Select Player
                                 </label>
 
                                 <select
+                                    id="create-player"
+                                    required
                                     value={formData.playerId}
                                     onChange={event =>
                                         handleChange(
@@ -365,13 +434,13 @@ function CreateMatchPage() {
 
                             <div className="form-field opponent-sticker-field">
 
-                                <label>
+                                <span className="create-field-label">
                                     Opponent picture
-                                </label>
+                                </span>
 
                                 <div
                                     className="opponent-sticker-options"
-                                    role="radiogroup"
+                                    role="group"
                                     aria-label="Choose opponent picture"
                                 >
                                     {OPPONENT_STICKERS.map(sticker => (
@@ -395,11 +464,12 @@ function CreateMatchPage() {
 
                                 <div className="form-field">
 
-                                    <label>
+                                    <label htmlFor="create-previous-opponent">
                                         Previous opponents
                                     </label>
 
                                     <select
+                                        id="create-previous-opponent"
                                         value={
                                             opponentHistory.some(entry => entry.key === opponentKey(formData.opponentName))
                                                 ? opponentKey(formData.opponentName)
@@ -415,6 +485,8 @@ function CreateMatchPage() {
                                                     ...previous,
                                                     opponentName: entry.name,
                                                     opponentId: entry.opponentId ?? "",
+                                                    opponentAge: null,
+                                                    opponentSex: null,
                                                 }));
                                             }
                                         }}
@@ -445,11 +517,15 @@ function CreateMatchPage() {
 
                             <div className="form-field">
 
-                                <label>
+                                <label htmlFor="create-opponent">
                                     Enter Opponent Name
                                 </label>
 
                                 <input
+                                    id="create-opponent"
+                                    list="known-opponent-players"
+                                    required
+                                    maxLength={150}
                                     type="text"
                                     placeholder="Opponent name, or pick one above"
                                     value={formData.opponentName}
@@ -458,10 +534,49 @@ function CreateMatchPage() {
                                             ...previous,
                                             opponentName: event.target.value,
                                             opponentId: "",
+                                            opponentAge: null,
+                                            opponentSex: null,
                                         }))
                                     }
                                 />
+                                <datalist id="known-opponent-players">
+                                    {players.filter(player => player.id !== Number(formData.playerId)).map(player =>
+                                        <option key={player.id} value={`${player.first_name} ${player.last_name}`} />
+                                    )}
+                                </datalist>
 
+                            </div>
+
+                            <div className="form-field">
+                                <label htmlFor="create-opponent-age">Opponent age (optional)</label>
+                                <input
+                                    id="create-opponent-age"
+                                    type="number"
+                                    min={1}
+                                    max={120}
+                                    step={1}
+                                    placeholder="Enter age"
+                                    value={opponentAgeInput}
+                                    aria-describedby="create-opponent-age-help"
+                                    onChange={event => handleChange("opponentAge", event.target.value)}
+                                />
+                                <small id="create-opponent-age-help" className="create-match-footnote">
+                                    Enter an age or use the arrows. Known ages are filled in automatically; leave blank if unknown.
+                                </small>
+                            </div>
+
+                            <div className="form-field">
+                                <label htmlFor="create-opponent-sex">Opponent sex (optional)</label>
+                                <select
+                                    id="create-opponent-sex"
+                                    value={opponentSex}
+                                    onChange={event => handleChange("opponentSex", event.target.value)}
+                                >
+                                    <option value="">Not specified</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Other">Other</option>
+                                </select>
                             </div>
 
                         </div>
@@ -480,11 +595,12 @@ function CreateMatchPage() {
 
                             <div className="form-field">
 
-                                <label>
+                                <label htmlFor="create-date">
                                     Date of Match
                                 </label>
 
                                 <input
+                                    id="create-date"
                                     type="date"
                                     min={todayDateString()}
                                     value={formData.date}
@@ -501,11 +617,12 @@ function CreateMatchPage() {
 
                             <div className="form-field">
 
-                                <label>
+                                <label htmlFor="create-time">
                                     Start Time
                                 </label>
 
                                 <input
+                                    id="create-time"
                                     type="time"
                                     value={formData.startTime}
                                     onChange={event =>
@@ -521,11 +638,12 @@ function CreateMatchPage() {
 
                             <div className="form-field">
 
-                                <label>
+                                <label htmlFor="create-location">
                                     Location
                                 </label>
 
                                 <input
+                                    id="create-location"
                                     type="text"
                                     placeholder="Court or venue"
                                     value={formData.location}
@@ -542,9 +660,9 @@ function CreateMatchPage() {
 
                             <div className="form-field full-width">
 
-                                <label>
+                                <span className="create-field-label">
                                     Court Surface
-                                </label>
+                                </span>
 
                                 <div className="option-group">
 
@@ -556,6 +674,7 @@ function CreateMatchPage() {
 
                                         <button
                                             key={surface}
+                                            aria-pressed={formData.surface === surface}
                                             type="button"
                                             className={
                                                 formData.surface === surface
@@ -581,9 +700,9 @@ function CreateMatchPage() {
 
                             <div className="form-field full-width">
 
-                                <label>
+                                <span className="create-field-label">
                                     Game Format
-                                </label>
+                                </span>
 
                                 <div className="option-group">
 
@@ -594,6 +713,7 @@ function CreateMatchPage() {
 
                                         <button
                                             key={gameFormat}
+                                            aria-pressed={formData.gameFormat === gameFormat}
                                             type="button"
                                             className={
                                                 formData.gameFormat ===
@@ -624,7 +744,7 @@ function CreateMatchPage() {
 
                     {error && (
 
-                        <p className="empty-state">
+                        <p className="create-match-message create-match-error" role="alert">
                             {error}
                         </p>
 
@@ -636,7 +756,7 @@ function CreateMatchPage() {
                 <aside className="summary-card">
 
                     <h2>
-                        Match Setup Summary
+                        Match Preview
                     </h2>
 
                     <div className="summary-divider" />
@@ -678,6 +798,9 @@ function CreateMatchPage() {
                             <strong>
                                 {formData.opponentName || "Opponent"}
                             </strong>
+                            <span className="summary-participant-label">{opponentAge !== undefined && validOpponentAge ? `Age ${opponentAge}` : 'Age unknown'}</span>
+                            <span className="summary-participant-label">{opponentSex || 'Sex not specified'}</span>
+                            <span className="summary-participant-label">{opponentForm.length ? `Form: ${opponentForm.join(' · ')}` : 'No recorded form'}</span>
                         </div>
 
                     </div>
@@ -738,9 +861,8 @@ function CreateMatchPage() {
 
 
                         <button
-                            type="button"
+                            type="submit"
                             className="create-button"
-                            onClick={handleCreateMatch}
                             disabled={creating}
                         >
                             {
@@ -751,10 +873,12 @@ function CreateMatchPage() {
                         </button>
 
                     </div>
+                    <p className="create-match-footnote">The match will be saved to Upcoming. Open it when you’re ready to start scoring.</p>
 
                 </aside>
 
-            </main>
+            </fieldset>
+            </form>
 
         </div>
 
