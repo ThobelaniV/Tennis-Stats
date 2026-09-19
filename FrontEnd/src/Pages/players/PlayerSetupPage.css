@@ -208,6 +208,67 @@
   font-weight: 600;
 }
 
+.players-metric-bar {
+  width: 100%;
+  height: 5px;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(121, 150, 171, 0.14);
+}
+
+.players-metric-bar span {
+  display: block;
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  height: 100%;
+  min-width: 2px;
+  border-radius: inherit;
+}
+
+.players-tally {
+  min-height: 18px;
+  display: flex;
+  align-items: center;
+  grid-column: 1 / -1;
+  overflow: hidden;
+}
+
+.players-tally-group {
+  position: relative;
+  width: 22px;
+  height: 17px;
+  display: inline-flex;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 1px 2px;
+  margin-right: 6px;
+}
+
+.players-stat-card .players-tally span {
+  margin-bottom: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.players-tally-mark {
+  width: 2px;
+  border-radius: 999px;
+  background: #6f91ff;
+}
+
+.players-tally-mark-total {
+  position: absolute;
+  top: 0;
+  left: 10px;
+  height: 19px;
+  transform: rotate(58deg);
+  transform-origin: center;
+}
+
 
 /* =========================================================
    MAIN PAGE GRID
@@ -360,6 +421,13 @@
   margin-top: 2px;
   color: #9eafbb;
   font-size: 10px;
+}
+
+.featured-player-info span:has(svg),
+.selected-player-meta span:has(svg) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
 }
 
 .featured-player-stats {
@@ -594,6 +662,12 @@
   font-size: 8px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.all-player-identity span:has(svg) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
 }
 
 .all-player-stat {
@@ -1021,6 +1095,11 @@
   margin-top: 3px;
   color: #728795;
   font-size: 7px;
+}
+
+.quick-stat-card .players-metric-bar {
+  width: 100%;
+  margin: 5px 0 2px;
 }
 
 .quick-green svg {

@@ -17,19 +17,20 @@ export function GenderIcon({
   }
 
   return (
-    <img
-      src={sex === "Female" ? "/female.png" : "/male.png"}
-      alt={sex}
+    <span
+      role="img"
+      aria-label={sex}
       title={sex}
-      width={size}
-      height={size}
       className={className}
       style={{
         display: "inline-block",
         verticalAlign: "middle",
-        objectFit: "contain",
+        fontSize: size,
+        lineHeight: 1,
         opacity: 0.7,
       }}
-    />
+    >
+      {sex === "Female" ? "♀" : "♂"}
+    </span>
   );
 }

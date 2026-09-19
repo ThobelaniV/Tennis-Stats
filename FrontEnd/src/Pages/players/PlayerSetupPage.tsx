@@ -45,6 +45,9 @@ import {
   computePointStats,
 } from '../../utils/pointStats'
 
+import { GenderIcon } from '../../Components/common/GenderIcon'
+import { HandednessIcon } from '../../Components/common/HandednessIcon'
+
 import {
   formatMatchScore,
 } from '../../utils/tennisScoring'
@@ -80,6 +83,80 @@ type SortOption =
   | 'matches'
   | 'winRate'
   | 'sets'
+
+
+function MetricBar({
+  value,
+  max,
+  accent,
+  label,
+}: {
+  value: number
+  max: number
+  accent: string
+  label: string
+}) {
+  const progress = max > 0
+    ? Math.max(0, Math.min(100, (value / max) * 100))
+    : 0
+
+  return (
+    <div
+      className="players-metric-bar"
+      aria-label={`${label}: ${value}`}
+    >
+      <span
+        style={{
+          width: `${progress}%`,
+          background: accent,
+        }}
+      />
+    </div>
+  )
+}
+
+
+function PlayerTally({
+  value,
+}: {
+  value: number
+}) {
+  const groups = Math.floor(value / 5)
+  const remainder = value % 5
+
+  return (
+    <div
+      className="players-tally"
+      aria-label={`Total players: ${value}`}
+    >
+      {Array.from({ length: groups }, (_, groupIndex) => (
+        <span
+          className="players-tally-group"
+          key={`group-${groupIndex}`}
+          aria-hidden="true"
+        >
+          {Array.from({ length: 5 }, (_, markIndex) => (
+            <span
+              className={`players-tally-mark${markIndex === 4 ? ' players-tally-mark-total' : ''}`}
+              key={`mark-${markIndex}`}
+            />
+          ))}
+        </span>
+      ))}
+
+      {remainder > 0 && (
+        <span className="players-tally-group" aria-hidden="true">
+          {Array.from({ length: remainder }, (_, markIndex) => (
+            <span
+              className="players-tally-mark"
+              key={`remainder-${markIndex}`}
+            />
+          ))}
+        </span>
+      )}
+    </div>
+  )
+}
 
 
 function UsersIcon() {
@@ -1334,6 +1411,8 @@ export function PlayerSetupPage() {
                 {players.length}
               </strong>
 
+              <PlayerTally value={players.length} />
+
               <small>
                 Active roster
               </small>
@@ -1356,6 +1435,13 @@ export function PlayerSetupPage() {
                 {totalMatches}
               </strong>
 
+              <MetricBar
+                value={totalMatches}
+                max={Math.max(totalMatches, 10)}
+                accent="#20e67b"
+                label="Total matches played"
+              />
+
               <small>
                 Across all players
               </small>
@@ -1377,6 +1463,13 @@ export function PlayerSetupPage() {
                 {bestWinRate}%
               </strong>
 
+              <MetricBar
+                value={bestWinRate}
+                max={100}
+                accent="#ffc63e"
+                label="Best win rate"
+              />
+
               <small>
                 Active roster
               </small>
@@ -1397,6 +1490,13 @@ export function PlayerSetupPage() {
               <strong>
                 {totalSetsWon}
               </strong>
+
+              <MetricBar
+                value={totalSetsWon}
+                max={Math.max(totalSetsWon, 10)}
+                accent="#20e67b"
+                label="Total sets won"
+              />
 
               <small>
                 Across all matches
@@ -1518,16 +1618,21 @@ export function PlayerSetupPage() {
                             </strong>
 
                             <span>
-                              ◇{' '}
-                              {player.handedness
-                                ? `${player.handedness}-handed`
-                                : 'Handedness not set'}
+                              {player.handedness ? (
+                                <HandednessIcon
+                                  handedness={player.handedness}
+                                  size={18}
+                                />
+                              ) : 'Handedness not set'}
                             </span>
 
                             <span>
-                              ♙{' '}
-                              {player.sex ||
-                                'Player'}
+                              {player.sex ? (
+                                <GenderIcon
+                                  sex={player.sex}
+                                  size={18}
+                                />
+                              ) : 'Player'}
                             </span>
                           </div>
                         </div>
@@ -1552,6 +1657,13 @@ export function PlayerSetupPage() {
                               }
                               %
                             </strong>
+
+                              <MetricBar
+                                value={stats.winRate}
+                                max={100}
+                                accent="#20e67b"
+                                label="Win rate"
+                              />
 
                             <span>
                               Win Rate
@@ -1748,6 +1860,13 @@ export function PlayerSetupPage() {
                               %
                             </strong>
 
+                              <MetricBar
+                                value={stats.winRate}
+                                max={100}
+                                accent="#20e67b"
+                                label="Win rate"
+                              />
+
                             <span>
                               Win Rate
                             </span>
@@ -1861,16 +1980,21 @@ export function PlayerSetupPage() {
 
                       <div className="selected-player-meta">
                         <span>
-                          ◇{' '}
-                          {selectedPlayer.handedness
-                            ? `${selectedPlayer.handedness}-handed`
-                            : 'Handedness not set'}
+                          {selectedPlayer.handedness ? (
+                            <HandednessIcon
+                              handedness={selectedPlayer.handedness}
+                              size={20}
+                            />
+                          ) : 'Handedness not set'}
                         </span>
 
                         <span>
-                          ♙{' '}
-                          {selectedPlayer.sex ||
-                            'Player'}
+                          {selectedPlayer.sex ? (
+                            <GenderIcon
+                              sex={selectedPlayer.sex}
+                              size={20}
+                            />
+                          ) : 'Player'}
                         </span>
 
                         <span>
@@ -1989,6 +2113,13 @@ export function PlayerSetupPage() {
                               %
                             </strong>
 
+                            <MetricBar
+                              value={selectedStats.winRate}
+                              max={100}
+                              accent="#20e67b"
+                              label="Win rate"
+                            />
+
                             <span>
                               Win Rate
                             </span>
@@ -2002,6 +2133,13 @@ export function PlayerSetupPage() {
                                 selectedStats.setsWon
                               }
                             </strong>
+
+                            <MetricBar
+                              value={selectedStats.setsWon}
+                              max={Math.max(selectedStats.setsWon, 10)}
+                              accent="#6f91ff"
+                              label="Sets won"
+                            />
 
                             <span>
                               Sets Won
@@ -2018,6 +2156,13 @@ export function PlayerSetupPage() {
                               %
                             </strong>
 
+                            <MetricBar
+                              value={selectedStats.firstServe}
+                              max={100}
+                              accent="#35d7e8"
+                              label="First serve percentage"
+                            />
+
                             <span>
                               1st Serve
                             </span>
@@ -2031,6 +2176,13 @@ export function PlayerSetupPage() {
                                 1
                               )}
                             </strong>
+
+                            <MetricBar
+                              value={selectedStats.acesPerMatch}
+                              max={Math.max(selectedStats.acesPerMatch, 10)}
+                              accent="#ffc63e"
+                              label="Aces per match"
+                            />
 
                             <span>
                               Aces / Match

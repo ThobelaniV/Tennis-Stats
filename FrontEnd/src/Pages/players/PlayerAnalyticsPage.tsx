@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { Card } from '../../Components/dashboard/Card'
 import { EditableNote } from '../../Components/common/EditableNote'
 import { GenderIcon } from '../../Components/common/GenderIcon'
+import { HandednessIcon } from '../../Components/common/HandednessIcon'
 import { FirstVisitTutorial } from '../../Components/common/FirstVisitTutorial'
 import PerformanceRadar from '../../Components/analytics/PerformanceRadar'
 import PerformanceEvolution from '../../Components/analytics/PerformanceEvolution'
@@ -366,7 +367,16 @@ export function PlayerAnalyticsPage() {
     [
       player.age ? { label: 'Age', value: String(player.age) } : null,
       player.height ? { label: 'Height', value: `${player.height} cm` } : null,
-      player.handedness ? { label: 'Handedness', value: player.handedness } : null,
+      player.handedness
+        ? {
+            label: 'Handedness',
+            value: (
+              <span className="player-attr-handedness">
+                <HandednessIcon handedness={player.handedness} size={28} />
+              </span>
+            ),
+          }
+        : null,
       player.sex
         ? {
             label: 'Sex',
