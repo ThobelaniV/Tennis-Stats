@@ -290,6 +290,15 @@ const LiveMatchPage = () => {
   const recordingPoint =
     useRef(false);
 
+  const [scoringBusy, setScoringBusy] = useState(false);
+  const runScoringAction = async (action: () => Promise<void>) => {
+    if (recordingPoint.current) return;
+    recordingPoint.current = true;
+    setScoringBusy(true);
+    try { await action(); }
+    finally { recordingPoint.current = false; setScoringBusy(false); }
+  };
+
 
   const [
     hydrationFailed,
@@ -758,12 +767,14 @@ const LiveMatchPage = () => {
       }
 
       recordingPoint.current = true;
+      setScoringBusy(true);
       setPendingRally(null);
 
       try {
         await recordPoint(point);
       } finally {
         recordingPoint.current = false;
+        setScoringBusy(false);
       }
     };
 
@@ -2577,9 +2588,10 @@ const LiveMatchPage = () => {
         <div className="lm-topbar-right">
 
           <MatchControls
+            disabled={scoringBusy}
             onQuickNotes={() => setQuickNotesOpen(true)}
-            onCancelMatch={handleCancelMatch}
-            onEndMatch={handleEndMatch}
+            onCancelMatch={() => void runScoringAction(handleCancelMatch)}
+            onEndMatch={() => void runScoringAction(handleEndMatch)}
           />
 
           <PageHelp />
@@ -2672,13 +2684,14 @@ const LiveMatchPage = () => {
           </div>
 
           <PointButtons
+            disabled={scoringBusy}
             currentServer={currentServer}
             serveAttempt={serveAttempt}
             pendingRally={pendingRally}
             onPendingRally={(outcome) =>
               setPendingRally(outcome)
             }
-            onFault={handleFault}
+            onFault={() => void runScoringAction(handleFault)}
             onPointRecorded={handlePointRecorded}
           />
 
@@ -2701,7 +2714,7 @@ const LiveMatchPage = () => {
         <section className="lm-bottom-card lm-recent-card">
           <div className="lm-bottom-heading">
             <strong>Recent Points</strong>
-            <button type="button" className="lm-text-button" onClick={handleUndo} disabled={history.length === 0}>↶ Undo</button>
+            <button type="button" className="lm-text-button" onClick={() => void runScoringAction(handleUndo)} disabled={scoringBusy || history.length === 0}>↶ Undo</button>
           </div>
           <div className="lm-point-dots">
             {pointLog.slice(-10).map((point, index) => (

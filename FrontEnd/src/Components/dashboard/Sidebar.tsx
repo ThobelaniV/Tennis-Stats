@@ -290,15 +290,7 @@ const mainLinks = [
     icon: MatchesIcon,
   },
   {
-    /*
-     * A live match needs an existing match ID:
-     *
-     * /match/:id/live
-     *
-     * The sidebar therefore opens the Matches page,
-     * where the coach can choose/start the correct match.
-     */
-    to: '/matches',
+    to: '/live-match',
     label: 'Live Match',
     icon: LiveMatchIcon,
     navKey: 'live-match',
@@ -497,8 +489,7 @@ export function Sidebar() {
                   isActive,
                 }) => [
                   'mp-nav-item',
-                  isActive &&
-                  label !== 'Live Match'
+                  (isActive || (label === 'Live Match' && /^\/match\/[^/]+\/live$/.test(pathname)))
                     ? 'mp-nav-item-active'
                     : '',
                 ]

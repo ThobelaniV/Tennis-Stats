@@ -13,6 +13,7 @@ import MatchesPage from '../Pages/matches/MatchPage'
 import MatchDetailsPage from '../Pages/matches/MatchDetailsPage'
 import CreateMatchPage from '../Pages/creatematch/CreateMatchPage'
 import LiveMatchPage from '../Pages/liveMatch/LiveMatchPage'
+import LiveMatchEntryPage from '../Pages/liveMatch/LiveMatchEntryPage'
 import AnalyticsPage from '../Pages/analytics/AnalyticsPage'
 import PlayerComparisonPage from '../Pages/compare/PlayerComparisonPage'
 import OpponentsPage from '../Pages/opponents/OpponentsPage'
@@ -82,7 +83,7 @@ export function AppRouter() {
                 <Route path="/matches" element={<MatchesPage />} />
                 <Route path="/create-match" element={<CreateMatchPage />} />
                 <Route path="/match/new" element={<CreateMatchPage />} />
-                <Route path="/live-match" element={<Navigate to="/matches" replace />} />
+                <Route path="/live-match" element={<LiveMatchEntryPage />} />
                 <Route path="/match/:matchId/live" element={<LiveMatchPage />} />
                 {/* "View More" on the Matches list navigates here */}
                 <Route path="/matches/:matchId" element={<MatchDetailsPage />} />

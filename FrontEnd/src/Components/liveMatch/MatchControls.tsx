@@ -1,10 +1,11 @@
 type MatchControlsProps = {
+  disabled?: boolean;
   onCancelMatch: () => void;
   onEndMatch: () => void;
   onQuickNotes: () => void;
 };
 
-const MatchControls = ({ onCancelMatch, onEndMatch, onQuickNotes }: MatchControlsProps) => {
+const MatchControls = ({ onCancelMatch, onEndMatch, onQuickNotes, disabled = false }: MatchControlsProps) => {
   return (
     <div className="match-controls">
       <button
@@ -18,6 +19,7 @@ const MatchControls = ({ onCancelMatch, onEndMatch, onQuickNotes }: MatchControl
       <button
         type="button"
         className="cancel-match-button"
+        disabled={disabled}
         onClick={onCancelMatch}
       >
         Cancel Match
@@ -26,6 +28,7 @@ const MatchControls = ({ onCancelMatch, onEndMatch, onQuickNotes }: MatchControl
       <button
         type="button"
         className="end-match-button"
+        disabled={disabled}
         onClick={onEndMatch}
       >
         End Match

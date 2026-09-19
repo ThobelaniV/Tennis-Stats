@@ -1,4 +1,5 @@
 import type { PointData, Side } from "../../types";
+import { useEffect, useState } from "react";
 import {
   AceIcon,
   DoubleFaultIcon,
@@ -41,6 +42,12 @@ const PointButtons = ({
   disabled = false,
   side,
 }: PointButtonsProps) => {
+  const [shotType, setShotType] = useState<PointData['shotType']>();
+  const [rallyEnd, setRallyEnd] = useState<PointData['rallyEnd']>();
+  useEffect(() => {
+    setShotType(undefined);
+    setRallyEnd(undefined);
+  }, [pendingRally, currentServer, serveAttempt]);
   const faultLabel = serveAttempt === 1 ? "Fault" : "Double Fault";
 
   const recordAce = () => {
@@ -68,14 +75,7 @@ const PointButtons = ({
 
   const chooseShotType = (shotType: "FOREHAND" | "BACKHAND" | "NET_VOLLEY") => {
     if (disabled || !pendingRally) return;
-    const point: PointData = {
-      serveOutcome: serveAttempt === 1 ? "FIRST_SERVE" : "SECOND_SERVE",
-      rallyOutcome: pendingRally,
-      shotType,
-      server: currentServer,
-      breakPoint: false,
-    };
-    onPointRecorded(point);
+    setShotType(shotType);
   };
 
   const chooseRallyLength = (length: number) => {
@@ -84,6 +84,8 @@ const PointButtons = ({
       serveOutcome: serveAttempt === 1 ? "FIRST_SERVE" : "SECOND_SERVE",
       rallyOutcome: pendingRally,
       rallyLength: length,
+      shotType,
+      rallyEnd,
       server: currentServer,
       breakPoint: false,
     });
@@ -130,7 +132,8 @@ const PointButtons = ({
             <button
               key={shot.value}
               type="button"
-              className="rally-length-button"
+              className={`rally-length-button${shotType === shot.value ? ' selected' : ''}`}
+              aria-pressed={shotType === shot.value}
               onClick={() => chooseShotType(shot.value)}
               disabled={disabled || !pendingRally}
             >
@@ -143,16 +146,11 @@ const PointButtons = ({
             <button
               key={end.value}
               type="button"
-              className="rally-length-button"
+              className={`rally-length-button${rallyEnd === end.value ? ' selected' : ''}`}
+              aria-pressed={rallyEnd === end.value}
               onClick={() => {
                 if (disabled || !pendingRally) return;
-                onPointRecorded({
-                  serveOutcome: serveAttempt === 1 ? "FIRST_SERVE" : "SECOND_SERVE",
-                  rallyOutcome: pendingRally,
-                  rallyEnd: end.value as any,
-                  server: currentServer,
-                  breakPoint: false,
-                });
+                setRallyEnd(end.value);
               }}
               disabled={disabled || !pendingRally}
             >
@@ -185,9 +183,9 @@ const PointButtons = ({
 
       <p className="pb-hint">
         {disabled
-          ? "Match complete"
+          ? "Saving score…"
           : pendingRally
-            ? "Choose the decisive shot, how it ended, then the rally length"
+            ? "Optionally select the shot and ending, then tap rally length to record the point"
             : serveAttempt === 2
               ? "First-serve fault — second serve"
               : "Tap what happened on the point"}
