@@ -12,6 +12,7 @@ import type {
 
 import {
   API_URL,
+  AUTH_SESSION_EXPIRED_EVENT,
 } from "../services/api";
 
 
@@ -134,11 +135,14 @@ export function AuthProvider({
    * backend returns authenticated user
    */
   useEffect(() => {
+    let active = true;
+
     const restoreSession =
       async () => {
         const storedToken =
           getStoredToken();
 
+        const isCurrent = () => active && getStoredToken() === storedToken;
 
         if (!storedToken) {
           setLoading(
@@ -176,6 +180,7 @@ export function AuthProvider({
             BackendUser =
             await response.json();
 
+          if (!isCurrent()) return;
 
           setToken(
             storedToken,
@@ -187,7 +192,11 @@ export function AuthProvider({
               backendUser,
             ),
           );
+
+          setLoading(false);
         } catch (error) {
+          if (!isCurrent()) return;
+
           console.error(
             "Failed to restore authentication session:",
             error,
@@ -207,7 +216,6 @@ export function AuthProvider({
           setUser(
             null,
           );
-        } finally {
           setLoading(
             false,
           );
@@ -216,6 +224,31 @@ export function AuthProvider({
 
 
     restoreSession();
+
+    const clearSession = () => {
+      setToken(null);
+      setUser(null);
+      setLoading(false);
+    };
+
+    const syncSession = (event: StorageEvent) => {
+      if (event.key !== TOKEN_KEY && event.key !== null) return;
+
+      // Another tab changed accounts; hide the old data while verifying it.
+      setUser(null);
+      setToken(getStoredToken());
+      setLoading(true);
+      void restoreSession();
+    };
+
+    window.addEventListener(AUTH_SESSION_EXPIRED_EVENT, clearSession);
+    window.addEventListener("storage", syncSession);
+
+    return () => {
+      active = false;
+      window.removeEventListener(AUTH_SESSION_EXPIRED_EVENT, clearSession);
+      window.removeEventListener("storage", syncSession);
+    };
   }, []);
 
 
@@ -299,6 +332,8 @@ export function AuthProvider({
           data.user,
         ),
       );
+
+      setLoading(false);
     };
 
 
@@ -407,6 +442,8 @@ export function AuthProvider({
           data.user,
         ),
       );
+
+      setLoading(false);
     };
 
 
@@ -462,6 +499,8 @@ export function AuthProvider({
       setUser(
         null,
       );
+
+      setLoading(false);
     };
 
 

@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -26,11 +27,15 @@ import {
   type Match as BackendMatch,
 } from '../services/matchService'
 
+import { useAuth } from './AuthContext'
+import { getAccessToken } from '../services/api'
+import { getOpponentSticker } from '../utils/opponentSticker'
+
 interface DataContextValue {
   players: Player[]
   matches: Match[]
 
-  // True until the first backend load settles (either way).
+  // True while the latest backend load is pending.
   loading: boolean
   // True when the last backend load failed.
   error: boolean
@@ -325,6 +330,15 @@ function mapBackendMatch(
     playerBName:
       match.opponent_name,
 
+    playerBId:
+      liveState?.opponent_profile?.player_id != null
+        ? String(liveState.opponent_profile.player_id)
+        : undefined,
+
+    opponentProfile: liveState?.opponent_profile,
+
+    opponentSticker: getOpponentSticker(match.id),
+
     partnerName:
       match.partner_name ??
       undefined,
@@ -402,10 +416,28 @@ export function DataProvider({
 }: {
   children: ReactNode
 }) {
+  const { user, token, loading } = useAuth()
+  const sessionToken = !loading && user ? token : null
+
+  // Reset both shared data and page-local state when the session changes.
+  return (
+    <SessionDataProvider key={sessionToken ?? 'signed-out'} sessionToken={sessionToken}>
+      {children}
+    </SessionDataProvider>
+  )
+}
+
+function SessionDataProvider({
+  children,
+  sessionToken,
+}: {
+  children: ReactNode
+  sessionToken: string | null
+}) {
   /*
    * The FastAPI backend (PostgreSQL) is the only source of truth for
-   * players and matches. Nothing is cached in localStorage anymore --
-   * every render starts from what the API returns.
+   * players and matches. Each authenticated session starts with empty
+   * lists and replaces them with that account's API results.
    */
   const [players, setPlayers] =
     useState<Player[]>([])
@@ -414,10 +446,12 @@ export function DataProvider({
     useState<Match[]>([])
 
   const [loading, setLoading] =
-    useState(true)
+    useState(!!sessionToken)
 
   const [error, setError] =
     useState(false)
+
+  const requestVersion = useRef(0)
 
   /* =======================================================
      LOAD / REFRESH FROM BACKEND
@@ -426,6 +460,14 @@ export function DataProvider({
   const refreshBackendData =
     useCallback(
       async () => {
+        if (!sessionToken || getAccessToken() !== sessionToken) return
+
+        const version = ++requestVersion.current
+        const isCurrent = () =>
+          version === requestVersion.current && getAccessToken() === sessionToken
+
+        setLoading(true)
+
         try {
           const [
             backendPlayers,
@@ -435,6 +477,8 @@ export function DataProvider({
               getBackendPlayers(),
               getBackendMatches(),
             ])
+
+          if (!isCurrent()) return
 
           setPlayers(
             backendPlayers.map(
@@ -450,6 +494,8 @@ export function DataProvider({
 
           setError(false)
         } catch (err) {
+          if (!isCurrent()) return
+
           console.error(
             'Failed to load data from the backend:',
             err,
@@ -458,13 +504,15 @@ export function DataProvider({
           setError(true)
 
           throw err
+        } finally {
+          if (isCurrent()) setLoading(false)
         }
       },
-      [],
+      [sessionToken],
     )
 
   /* =======================================================
-     LOAD BACKEND DATA WHEN APP STARTS
+     LOAD BACKEND DATA FOR THIS SESSION
      ======================================================= */
 
   useEffect(() => {
@@ -472,9 +520,10 @@ export function DataProvider({
       .catch(() => {
         /* error flag is set inside refreshBackendData */
       })
-      .finally(() => {
-        setLoading(false)
-      })
+
+    return () => {
+      requestVersion.current += 1
+    }
   }, [refreshBackendData])
 
   /* =======================================================

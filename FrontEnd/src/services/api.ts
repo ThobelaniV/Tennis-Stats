@@ -5,6 +5,8 @@ export const API_URL =
 
 const TOKEN_KEY = "matchpoint_access_token";
 
+export const AUTH_SESSION_EXPIRED_EVENT = "matchpoint:session-expired";
+
 
 export function getAccessToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -13,6 +15,7 @@ export function getAccessToken(): string | null {
 
 export function clearAccessToken(): void {
   localStorage.removeItem(TOKEN_KEY);
+  window.dispatchEvent(new Event(AUTH_SESSION_EXPIRED_EVENT));
 }
 
 
@@ -42,6 +45,11 @@ export async function authFetch(
       headers,
     }
   );
+
+  // A response from a previous login must not affect the current session.
+  if (token !== getAccessToken()) {
+    throw new Error("Session changed while the request was in progress");
+  }
 
   if (response.status === 401) {
     clearAccessToken();
