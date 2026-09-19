@@ -262,6 +262,94 @@ function TennisBall() {
 }
 
 
+function AceBalls({
+  value,
+}: {
+  value: number
+}) {
+  const ballCount = Math.min(10, Math.ceil(value))
+  const fullBalls = Math.floor(value)
+  const partialWidth = Math.round((value - fullBalls) * 100)
+
+  return (
+    <div
+      className="dashboard-ace-balls"
+      aria-label={`Average aces: ${value.toFixed(1)}`}
+    >
+      {Array.from({ length: ballCount }, (_, index) => {
+        const isPartial = index === fullBalls && partialWidth > 0
+
+        return (
+          <span
+            className={`dashboard-ace-ball-wrap${isPartial ? ' dashboard-ace-ball-partial' : ''}`}
+            style={isPartial ? { width: `${partialWidth}%` } : undefined}
+            key={`ace-ball-${index}`}
+            aria-hidden="true"
+          >
+            <span className="dashboard-ace-ball">
+              <span className="dashboard-ace-ball-line dashboard-ace-ball-line-left" />
+              <span className="dashboard-ace-ball-line dashboard-ace-ball-line-right" />
+            </span>
+          </span>
+        )
+      })}
+    </div>
+  )
+}
+
+
+function SetRackets({
+  value,
+}: {
+  value: number
+}) {
+  const racketCount = Math.ceil(value / 10)
+
+  return (
+    <div
+      className="dashboard-set-rackets"
+      aria-label={`${value} sets won, represented by ${racketCount} racket${racketCount === 1 ? '' : 's'} at 10 sets each`}
+    >
+      {Array.from({ length: racketCount }, (_, index) => (
+        <svg
+          className="dashboard-set-racket"
+          viewBox="0 0 48 68"
+          role="img"
+          aria-label="10 sets"
+          key={`set-racket-${index}`}
+        >
+          <ellipse
+            className="dashboard-racket-frame"
+            cx="19"
+            cy="19"
+            rx="15"
+            ry="17"
+          />
+          <ellipse
+            className="dashboard-racket-string-bed"
+            cx="19"
+            cy="19"
+            rx="11"
+            ry="13"
+          />
+          <path className="dashboard-racket-strings" d="M10 12h18M7 19h24M10 26h18M13 8v22M19 5v28M25 8v22" />
+          <text
+            x="19"
+            y="21"
+            textAnchor="middle"
+          >
+            10
+          </text>
+          <path className="dashboard-racket-throat" d="M12 32 19 39 26 32" />
+          <path className="dashboard-racket-shaft" d="M19 38 29 55" />
+          <path className="dashboard-racket-grip" d="m27 54 5 9M30 53l5 9" />
+        </svg>
+      ))}
+    </div>
+  )
+}
+
+
 function getGreeting() {
   const hour =
     new Date().getHours()
@@ -1292,16 +1380,18 @@ export function DashboardPage() {
                 WIN RATE
               </span>
 
-              <strong>
-                {overallWinRate}%
-              </strong>
+              <div className="dashboard-win-rate-display">
+                <MetricBar
+                  value={overallWinRate}
+                  max={100}
+                  accent="var(--dashboard-green)"
+                  label="Win rate"
+                />
 
-              <MetricBar
-                value={overallWinRate}
-                max={100}
-                accent="var(--dashboard-green)"
-                label="Win rate"
-              />
+                <strong className="dashboard-win-rate-percent">
+                  {overallWinRate}%
+                </strong>
+              </div>
 
               <small>
                 {totalWins}{' '}
@@ -1325,12 +1415,7 @@ export function DashboardPage() {
                 {setsWon}
               </strong>
 
-              <MetricBar
-                value={setsWon}
-                max={Math.max(setsWon, completedMatches.length * 3, 10)}
-                accent="var(--dashboard-purple)"
-                label="Sets won"
-              />
+              <SetRackets value={setsWon} />
 
               <small>
                 Across completed
@@ -1354,12 +1439,7 @@ export function DashboardPage() {
                 {averageAces}
               </strong>
 
-              <MetricBar
-                value={averageAcesValue}
-                max={Math.max(averageAcesValue, 10)}
-                accent="var(--dashboard-yellow)"
-                label="Average aces"
-              />
+              <AceBalls value={averageAcesValue} />
 
               <small>
                 {totalAces}{' '}
@@ -1516,16 +1596,11 @@ export function DashboardPage() {
             </div>
 
             <div className="mp-trend-summary">
-              <strong>
-                {overallWinRate}%
-              </strong>
-
-              <MetricBar
-                value={overallWinRate}
-                max={100}
-                accent="var(--dashboard-green)"
-                label="Current win rate"
-              />
+              <div className="dashboard-win-rate-display">
+                <strong>
+                  {overallWinRate}%
+                </strong>
+              </div>
 
               <span>
                 CURRENT WIN RATE

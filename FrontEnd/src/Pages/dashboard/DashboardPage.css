@@ -1022,7 +1022,7 @@
 
 .dashboard-metric-bar {
   width: 100%;
-  height: 5px;
+  height: 12px;
 
   overflow: hidden;
 
@@ -1040,6 +1040,188 @@
   min-width: 2px;
 
   border-radius: inherit;
+}
+
+
+.dashboard-ace-balls {
+  min-height: 22px;
+
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  overflow: hidden;
+}
+
+
+.dashboard-ace-ball-wrap {
+  position: relative;
+
+  width: 22px;
+  height: 22px;
+
+  flex: 0 0 auto;
+
+  overflow: hidden;
+}
+
+
+.dashboard-ace-ball {
+  position: absolute;
+
+  width: 22px;
+  height: 22px;
+
+  overflow: hidden;
+
+  border-radius: 50%;
+
+  background:
+    radial-gradient(
+      circle at 33% 25%,
+      #e7ff70 0%,
+      #b9ee47 32%,
+      #84ca32 67%,
+      #4d8b22 100%
+    );
+
+  box-shadow:
+    inset -4px -5px 7px rgba(28, 74, 16, 0.28),
+    inset 2px 2px 5px rgba(255, 255, 185, 0.22);
+}
+
+
+.dashboard-ace-ball-line {
+  position: absolute;
+
+  top: -10%;
+
+  width: 10px;
+  height: 120%;
+
+  border: 1px solid rgba(244, 255, 211, 0.7);
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-radius: 50%;
+}
+
+
+.dashboard-ace-ball-line-left {
+  left: -4px;
+}
+
+
+.dashboard-ace-ball-line-right {
+  right: -4px;
+}
+
+
+.dashboard-set-rackets {
+  min-height: 32px;
+
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+
+.dashboard-set-racket {
+  width: 28px;
+  height: 38px;
+
+  overflow: visible;
+
+  color: var(--dashboard-purple);
+}
+
+
+.dashboard-racket-frame {
+  fill: rgba(167, 103, 255, 0.1);
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+
+
+.dashboard-racket-string-bed {
+  fill: rgba(167, 103, 255, 0.05);
+  stroke: currentColor;
+  stroke-width: 0.8;
+  opacity: 0.75;
+}
+
+
+.dashboard-set-racket text {
+  fill: currentColor;
+
+  font-family: inherit;
+  font-size: 7px;
+  font-weight: 800;
+}
+
+
+.dashboard-set-racket path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+
+.dashboard-racket-strings {
+  stroke-width: 0.6 !important;
+  opacity: 0.65;
+}
+
+
+.dashboard-racket-throat {
+  stroke-width: 1.8 !important;
+}
+
+
+.dashboard-racket-shaft {
+  stroke-width: 2.6 !important;
+}
+
+
+.dashboard-racket-grip {
+  stroke-width: 2.8 !important;
+}
+
+
+.dashboard-win-rate-display {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+}
+
+
+.dashboard-win-rate-display .dashboard-metric-bar {
+  flex: 1;
+  height: 12px;
+}
+
+
+.mp-kpi-green .dashboard-win-rate-display .dashboard-metric-bar {
+  height: 24px;
+}
+
+
+.dashboard-win-rate-display strong {
+  flex: 0 0 auto;
+
+  color: #ffffff;
+
+  font-size: 15px;
+  line-height: 1;
+}
+
+
+.mp-kpi-green .dashboard-win-rate-percent {
+  font-size: 11px;
 }
 
 
@@ -1109,6 +1291,11 @@
 
   background:
     rgba(66, 245, 121, 0.1);
+}
+
+
+.mp-kpi-green > div:last-child {
+  flex: 1;
 }
 
 
@@ -1485,6 +1672,16 @@
 
   display: flex;
   flex-direction: column;
+}
+
+
+.mp-trend-summary .dashboard-win-rate-display {
+  width: 100%;
+}
+
+
+.mp-trend-summary .dashboard-win-rate-display strong {
+  font-size: 21px;
 }
 
 
@@ -1920,7 +2117,7 @@
 
 
 .mp-surface-track {
-  height: 5px;
+  height: 10px;
 
   overflow: hidden;
 
