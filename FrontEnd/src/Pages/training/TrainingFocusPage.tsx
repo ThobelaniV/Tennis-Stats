@@ -4,6 +4,7 @@ import { getTrainingFocus, createTrainingFocus, updateTrainingFocus, deleteTrain
 import { getPlayers, type Player } from '../../services/playerService'
 import { getMatches, type Match } from '../../services/matchService'
 import PageHelp from '../../routes/PageHelp'
+import { FirstVisitTutorial } from '../../Components/common/FirstVisitTutorial'
 import '../notes/CoachNotesPage.css'
 import './TrainingFocusPage.css'
 
@@ -101,6 +102,12 @@ export default function TrainingFocusPage() {
 
   return <div className="coach-notes-page training-focus-page">
     <header className="cn-header"><div><span className="cn-eyebrow">FROM INSIGHT TO PRACTICE</span><h1>Training Focus</h1><p>Turn match insights into actionable training.</p></div><PageHelp /></header>
+    <FirstVisitTutorial
+      pageKey="training-focus"
+      title="Turn insight into practice"
+      description="Set a focus item for a player -- tied to a specific match or general training -- then mark it complete once it's been worked on. Current and completed items sit in their own tabs."
+      screenshot="/tutorial/training-focus.png"
+    />
     <div className="cn-toolbar"><select aria-label="Filter by player" value={playerFilter} onChange={event => setPlayerFilter(event.target.value)}><option value="">All Players</option>{players.map(player => <option key={player.id} value={player.id}>{playerName(player.id)}</option>)}</select><input type="search" aria-label="Search training focus" placeholder="Search training focus…" value={search} onChange={event => setSearch(event.target.value)} /><button className="cn-primary" disabled={loading || !!loadError || !players.length || saving} onClick={() => openEditor('new')}>+ Add Focus</button></div>
     <div className="tf-tabs" role="group" aria-label="Focus status"><button aria-pressed={!completed} onClick={() => setCompleted(false)}>Current Focus <span>{filtered.filter(item => !item.completed).length}</span></button><button aria-pressed={completed} onClick={() => setCompleted(true)}>Completed <span>{filtered.filter(item => item.completed).length}</span></button></div>
     {notice && <p className="cn-success" role="status">{notice}</p>}

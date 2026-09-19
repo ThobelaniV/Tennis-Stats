@@ -47,6 +47,7 @@ import {
 
 import { GenderIcon } from '../../Components/common/GenderIcon'
 import { HandednessIcon } from '../../Components/common/HandednessIcon'
+import { FirstVisitTutorial } from '../../Components/common/FirstVisitTutorial'
 
 import {
   formatMatchScore,
@@ -1386,6 +1387,14 @@ export function PlayerSetupPage() {
             Add Player
           </button>
         </header>
+
+
+        <FirstVisitTutorial
+          pageKey="players"
+          title="Your whole roster, at a glance"
+          description="Featured player cards up top, then everyone else underneath with their match count, win rate and sets won. Select a player to see their quick stats, surface performance and recent matches, or open their full profile."
+          screenshot="/tutorial/players.png"
+        />
 
 
         {error &&

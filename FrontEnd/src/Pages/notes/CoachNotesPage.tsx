@@ -4,6 +4,7 @@ import { getNotes, createNote, updateNote, deleteNote, type CoachNote } from '..
 import { getPlayers, type Player } from '../../services/playerService'
 import { getMatches, type Match } from '../../services/matchService'
 import PageHelp from '../../routes/PageHelp'
+import { FirstVisitTutorial } from '../../Components/common/FirstVisitTutorial'
 import './CoachNotesPage.css'
 
 const categories = ['Serve', 'Return', 'Movement', 'Rally', 'Tactics', 'Mental', 'Training']
@@ -105,6 +106,12 @@ export default function CoachNotesPage() {
 
   return <div className="coach-notes-page">
     <header className="cn-header"><div><span className="cn-eyebrow">COACHING JOURNAL</span><h1>Coach Notes</h1><p>Capture observations from matches and training.</p></div><PageHelp /></header>
+    <FirstVisitTutorial
+      pageKey="coach-notes"
+      title="Your coaching journal"
+      description="Capture observations from matches and training, tagged by player, match and category. Filter and search to find a note again, or open a player's profile to see their notes in context."
+      screenshot="/tutorial/coach-notes.png"
+    />
     <div className="cn-toolbar">
       <select aria-label="Filter by player" value={playerFilter} onChange={event => { setPlayerFilter(event.target.value); setMatchFilter('') }}><option value="">All Players</option>{players.map(player => <option key={player.id} value={player.id}>{playerName(player.id)}</option>)}</select>
       <select aria-label="Filter by match" value={matchFilter} onChange={event => setMatchFilter(event.target.value)}><option value="">All Matches</option><option value="general">General / training notes</option>{filterMatches.map(match => <option key={match.id} value={match.id}>{playerName(match.player_id)} · {matchName(match)}</option>)}</select>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getMatches, type Match } from '../../services/matchService'
 import { deleteOpponent, getOpponentHistory, getOpponents, saveOpponent, type Opponent, type OpponentHistory, type OpponentInput } from '../../services/opponentService'
 import PageHelp from '../../routes/PageHelp'
+import { FirstVisitTutorial } from '../../Components/common/FirstVisitTutorial'
 import './OpponentsPage.css'
 
 const emptyDraft: OpponentInput = { name: '', handedness: null, notes: null }
@@ -119,6 +120,12 @@ export default function OpponentsPage() {
           <PageHelp />
         </div>
       </header>
+      <FirstVisitTutorial
+        pageKey="opponents"
+        title="Every opponent, in one record"
+        description="Add opponents by hand or reuse them when creating a match. Track handedness and notes, then open any opponent to see their head-to-head history against your players."
+        screenshot="/tutorial/opponents.png"
+      />
       {notice && <p className="opponents-notice" role="status">{notice}</p>}
       {editor && <section className="opponents-panel" aria-labelledby="opponent-editor-title">
         <h2 id="opponent-editor-title">{editor === 'new' ? 'Add opponent' : 'Edit opponent'}</h2>

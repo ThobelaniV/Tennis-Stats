@@ -46,6 +46,10 @@ import {
   adaptBackendPlayer,
 } from '../../utils/backendMatch'
 
+import {
+  FirstVisitTutorial,
+} from '../../Components/common/FirstVisitTutorial'
+
 import type {
   Match,
 } from '../../types'
@@ -1269,6 +1273,14 @@ export function DashboardPage() {
           </button>
         </div>
       </header>
+
+
+      <FirstVisitTutorial
+        pageKey="dashboard"
+        title="Your coaching command centre"
+        description="Quick stats, recent results, your win-rate trend, key serve and rally numbers, and court surface performance -- all in one glance, with quick actions to add a match, add a player, or jump into analytics."
+        screenshot="/tutorial/dashboard.png"
+      />
 
 
       <div className="mp-dashboard-content">

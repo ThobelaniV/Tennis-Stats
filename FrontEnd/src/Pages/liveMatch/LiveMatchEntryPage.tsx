@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { getMatches, type Match } from '../../services/matchService'
 import { useData } from '../../context/DataContext'
 import { fullName } from '../../utils/playerName'
+import { FirstVisitTutorial } from '../../Components/common/FirstVisitTutorial'
 import '../notes/CoachNotesPage.css'
 
 export default function LiveMatchEntryPage() {
@@ -31,6 +32,12 @@ export default function LiveMatchEntryPage() {
 
   return <div className="coach-notes-page">
     <header className="cn-header"><div><h1>Live Match</h1><p>Choose a match to open the scoring page.</p></div></header>
+    <FirstVisitTutorial
+      pageKey="live-match-entry"
+      title="Pick a match to score"
+      description="Resume a match already in progress, or open scoring on the next match on your schedule. Nothing to score yet? Create a match first."
+      screenshot="/tutorial/live-match-entry.png"
+    />
     {loading ? <p role="status">Loading matches…</p> : error ? <section className="cn-panel" role="alert"><p className="cn-error">{error}</p><button onClick={() => setRetry(value => value + 1)}>Retry</button></section> : <section className="cn-panel">
       <h2>{live.length ? 'Resume a live match' : upcoming.length ? 'Choose an upcoming match' : 'No matches ready to score'}</h2>
       {choices.length ? <div className="cn-table-scroll"><table><thead><tr><th>Player</th><th>Opponent</th><th>Date</th><th>Action</th></tr></thead><tbody>{choices.map(match => {

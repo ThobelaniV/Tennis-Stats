@@ -18,6 +18,7 @@ import PerformanceRadar from "../../Components/analytics/PerformanceRadar";
 
 import { EditableNote } from "../../Components/common/EditableNote";
 import { NotesIcon } from "../../Components/dashboard/icons";
+import { FirstVisitTutorial } from "../../Components/common/FirstVisitTutorial";
 
 import { useData } from "../../context/DataContext";
 
@@ -1006,6 +1007,14 @@ const AnalyticsPage = () => {
         </div>
 
       </header>
+
+
+      <FirstVisitTutorial
+        pageKey="analytics"
+        title="Six ways to read a player's game"
+        description="Overview, Serve, Return, Rally, Performance and Trends tabs break down first-serve percentage, rally win rate, games won, match trends and more -- pick a player and a period, then dig into whichever tab tells you what you need."
+        screenshot="/tutorial/analytics.png"
+      />
 
 
       {analyticsLoading &&

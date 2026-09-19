@@ -6,6 +6,7 @@ import { getMatchAnalytics, type MatchAnalytics } from '../../services/analytics
 import { getMatchNotes, type CoachNote } from '../../services/noteService'
 import { getPlayerTrainingFocus, type TrainingFocusItem } from '../../services/trainingFocusService'
 import PageHelp from '../../routes/PageHelp'
+import { FirstVisitTutorial } from '../../Components/common/FirstVisitTutorial'
 import '../notes/CoachNotesPage.css'
 import './MatchDetailsPage.css'
 
@@ -76,6 +77,12 @@ export default function MatchDetailsPage() {
 
   return <div className="coach-notes-page match-details-page">
     <header className="cn-header"><div><Link to="/matches">← Back to Matches</Link><h1>Match Details</h1><p>{match.match_date || 'Date not recorded'} · {match.court_surface} · {match.match_type}{match.location ? ` · ${match.location}` : ''}</p></div><PageHelp /></header>
+    <FirstVisitTutorial
+      pageKey="match-details"
+      title="Everything about one match"
+      description="Set scores, serve and rally statistics, the full point-by-point timeline, plus any coach notes and training focus linked to this match -- split across tabs."
+      screenshot="/tutorial/match-details.png"
+    />
     <section className="cn-panel md-result" aria-label="Match result"><div className="md-player">{player?.photo && <img src={player.photo} alt="" />}<div><Link to={`/players/${match.player_id}`}>{playerTeam}</Link><span>Your player</span></div></div><div className="md-score"><span className={`md-result-badge ${result === 'Won' ? 'md-won' : ''}`}>{result}</span><strong>{sets.length ? sets.map(set => `${set.a}–${set.b}`).join(', ') : 'Score unavailable'}</strong></div><div className="md-player"><div><strong>{opponentTeam}</strong><span>Opponent</span></div></div></section>
     {sectionErrors.player && failure('player')}
     <div className="cn-actions md-links"><Link to={`/analytics/${match.id}`}>View full analytics</Link><Link to="/notes">Manage coach notes</Link></div>
