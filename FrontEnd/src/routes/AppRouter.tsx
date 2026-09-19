@@ -10,6 +10,7 @@ import { DashboardPage } from '../Pages/dashboard/DashboardPage'
 import { PlayerSetupPage } from '../Pages/players/PlayerSetupPage'
 import { PlayerAnalyticsPage } from '../Pages/players/PlayerAnalyticsPage'
 import MatchesPage from '../Pages/matches/MatchPage'
+import MatchDetailsPage from '../Pages/matches/MatchDetailsPage'
 import CreateMatchPage from '../Pages/creatematch/CreateMatchPage'
 import LiveMatchPage from '../Pages/liveMatch/LiveMatchPage'
 import AnalyticsPage from '../Pages/analytics/AnalyticsPage'
@@ -84,7 +85,7 @@ export function AppRouter() {
                 <Route path="/live-match" element={<Navigate to="/matches" replace />} />
                 <Route path="/match/:matchId/live" element={<LiveMatchPage />} />
                 {/* "View More" on the Matches list navigates here */}
-                <Route path="/matches/:matchId" element={<LiveMatchPage />} />
+                <Route path="/matches/:matchId" element={<MatchDetailsPage />} />
                 <Route path="/analytics" element={<AnalyticsPage />} />
                 {/* Clicking a match card navigates here to show that one match's analytics */}
                 <Route path="/analytics/:matchId" element={<AnalyticsPage />} />

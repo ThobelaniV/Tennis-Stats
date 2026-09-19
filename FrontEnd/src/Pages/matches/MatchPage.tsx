@@ -175,12 +175,12 @@ function MatchesPage() {
     }
 
 
-    function viewMatchAnalytics(
+    function viewMatchDetails(
         matchId: number
     ) {
 
         navigate(
-            `/analytics/${matchId}`
+            `/matches/${matchId}`
         );
     }
 
@@ -1424,7 +1424,7 @@ function MatchesPage() {
                                                         "COMPLETED"
                                                     ) {
 
-                                                        viewMatchAnalytics(
+                                                        viewMatchDetails(
                                                             match.id
                                                         );
                                                     }
@@ -1639,7 +1639,7 @@ function MatchesPage() {
 
                                                                             } else {
 
-                                                                                viewMatchAnalytics(
+                                                                                viewMatchDetails(
                                                                                     match.id
                                                                                 );
                                                                             }
@@ -2106,7 +2106,7 @@ function MatchesPage() {
                                                     "COMPLETED"
                                                 ) {
 
-                                                    viewMatchAnalytics(
+                                                    viewMatchDetails(
                                                         match.id
                                                     );
                                                 }

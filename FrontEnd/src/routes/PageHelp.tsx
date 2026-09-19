@@ -8,6 +8,16 @@ type PageHelpContent = {
 }
 
 export function getPageHelp(pathname: string): PageHelpContent {
+  if (/^\/matches\/[^/]+$/.test(pathname)) {
+    return {
+      title: 'Match details',
+      steps: [
+        'Review the recorded result, set scores and statistics for this completed match.',
+        'Use the section buttons to view the saved point sequence, notes and linked training focus.',
+        'Open full analytics for further analysis, or manage notes and training through their dedicated pages.',
+      ],
+    }
+  }
   if (pathname === '/training-focus') {
     return {
       title: 'Training focus',
