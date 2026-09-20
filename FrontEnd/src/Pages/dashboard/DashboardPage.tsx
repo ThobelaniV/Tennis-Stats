@@ -34,19 +34,6 @@ import {
 } from '../../utils/playerName'
 
 import {
-  getPlayers,
-} from '../../services/playerService'
-
-import {
-  getMatches,
-} from '../../services/matchService'
-
-import {
-  adaptBackendMatch,
-  adaptBackendPlayer,
-} from '../../utils/backendMatch'
-
-import {
   FirstVisitTutorial,
 } from '../../Components/common/FirstVisitTutorial'
 
@@ -557,21 +544,14 @@ export function DashboardPage() {
     players,
     matches,
     getPlayer,
-    upsertPlayer,
-    upsertMatch,
+    refreshBackendData,
+    loading,
+    error: backendError,
   } = useData()
 
-  const [
-    loading,
-    setLoading,
-  ] = useState(true)
-
-  const [
-    loadError,
-    setLoadError,
-  ] = useState<string | null>(
-    null
-  )
+  const loadError = backendError
+    ? 'Could not load the latest dashboard data.'
+    : null
 
   const [
     search,
@@ -585,74 +565,10 @@ export function DashboardPage() {
 
 
   useEffect(() => {
-    let cancelled =
-      false
-
-    const loadDashboard =
-      async () => {
-        setLoading(true)
-        setLoadError(null)
-
-        try {
-          const [
-            backendPlayers,
-            backendMatches,
-          ] =
-            await Promise.all([
-              getPlayers(),
-              getMatches(),
-            ])
-
-          if (cancelled) {
-            return
-          }
-
-          backendPlayers.forEach(
-            backendPlayer => {
-              upsertPlayer(
-                adaptBackendPlayer(
-                  backendPlayer
-                )
-              )
-            }
-          )
-
-          backendMatches.forEach(
-            backendMatch => {
-              upsertMatch(
-                adaptBackendMatch(
-                  backendMatch
-                )
-              )
-            }
-          )
-        } catch (error) {
-          console.error(
-            'Failed to load dashboard:',
-            error
-          )
-
-          if (!cancelled) {
-            setLoadError(
-              'Could not load the latest dashboard data.'
-            )
-          }
-        } finally {
-          if (!cancelled) {
-            setLoading(false)
-          }
-        }
-      }
-
-    loadDashboard()
-
-    return () => {
-      cancelled = true
-    }
-  }, [
-    upsertPlayer,
-    upsertMatch,
-  ])
+    refreshBackendData().catch(() => {
+      // The shared provider exposes loading and error for the latest request.
+    })
+  }, [refreshBackendData])
 
 
   const completedMatches =

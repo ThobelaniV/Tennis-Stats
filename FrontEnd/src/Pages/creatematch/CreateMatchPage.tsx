@@ -38,6 +38,7 @@ interface MatchFormData {
     // null uses a known age; an empty string explicitly leaves age unknown.
     opponentAge: string | null;
     opponentSex: string | null;
+    opponentHandedness: string | null;
     opponentSticker: string;
     date: string;
     startTime: string;
@@ -53,6 +54,7 @@ const emptyFormData: MatchFormData = {
     opponentId: "",
     opponentAge: null,
     opponentSex: null,
+    opponentHandedness: null,
     opponentSticker: OPPONENT_STICKERS[0],
     date: "",
     startTime: "",
@@ -131,7 +133,7 @@ function CreateMatchPage() {
 
         setFormData(previous => ({
             ...previous,
-            ...(field === "playerId" ? { opponentAge: null, opponentSex: null } : {}),
+            ...(field === "playerId" ? { opponentAge: null, opponentSex: null, opponentHandedness: null } : {}),
             [field]: value
         }));
 
@@ -159,6 +161,8 @@ function CreateMatchPage() {
     const knownOpponentAge = knownOpponent?.age ?? previousOpponentProfiles.find(profile => profile?.age !== undefined)?.age;
     const knownOpponentSex = knownOpponent?.sex ?? previousOpponentProfiles.find(profile => profile?.sex !== undefined)?.sex;
     const opponentSex = (['Female', 'Male', 'Other'] as const).find(value => value === (formData.opponentSex ?? knownOpponentSex)) ?? '';
+    const knownOpponentHandedness = knownOpponent?.handedness ?? previousOpponentProfiles.find(profile => profile?.handedness !== undefined)?.handedness;
+    const opponentHandedness = (['Right', 'Left', 'Ambidextrous'] as const).find(value => value === (formData.opponentHandedness ?? knownOpponentHandedness)) ?? '';
     const opponentAgeInput = formData.opponentAge ?? (knownOpponentAge === undefined ? '' : String(knownOpponentAge));
     const opponentAge = opponentAgeInput.trim() === '' ? undefined : Number(opponentAgeInput);
     const validOpponentAge = opponentAge === undefined || (Number.isInteger(opponentAge) && opponentAge >= 1 && opponentAge <= 120);
@@ -299,6 +303,7 @@ function CreateMatchPage() {
                         ...(knownOpponent ? { player_id: knownOpponent.id } : {}),
                         ...(opponentAge !== undefined ? { age: opponentAge } : {}),
                         sex: opponentSex || null,
+                        handedness: opponentHandedness || null,
                         form: opponentForm,
                     },
                 },
@@ -487,6 +492,7 @@ function CreateMatchPage() {
                                                     opponentId: entry.opponentId ?? "",
                                                     opponentAge: null,
                                                     opponentSex: null,
+                                                    opponentHandedness: null,
                                                 }));
                                             }
                                         }}
@@ -536,6 +542,7 @@ function CreateMatchPage() {
                                             opponentId: "",
                                             opponentAge: null,
                                             opponentSex: null,
+                                            opponentHandedness: null,
                                         }))
                                     }
                                 />
@@ -576,6 +583,20 @@ function CreateMatchPage() {
                                     <option value="Female">Female</option>
                                     <option value="Male">Male</option>
                                     <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div className="form-field">
+                                <label htmlFor="create-opponent-handedness">Opponent handedness (optional)</label>
+                                <select
+                                    id="create-opponent-handedness"
+                                    value={opponentHandedness}
+                                    onChange={event => handleChange("opponentHandedness", event.target.value)}
+                                >
+                                    <option value="">Not specified</option>
+                                    <option value="Right">Right-handed</option>
+                                    <option value="Left">Left-handed</option>
+                                    <option value="Ambidextrous">Ambidextrous</option>
                                 </select>
                             </div>
 
@@ -800,6 +821,7 @@ function CreateMatchPage() {
                             </strong>
                             <span className="summary-participant-label">{opponentAge !== undefined && validOpponentAge ? `Age ${opponentAge}` : 'Age unknown'}</span>
                             <span className="summary-participant-label">{opponentSex || 'Sex not specified'}</span>
+                            <span className="summary-participant-label">{opponentHandedness === 'Right' ? 'Right-handed' : opponentHandedness === 'Left' ? 'Left-handed' : opponentHandedness || 'Handedness not specified'}</span>
                             <span className="summary-participant-label">{opponentForm.length ? `Form: ${opponentForm.join(' · ')}` : 'No recorded form'}</span>
                         </div>
 

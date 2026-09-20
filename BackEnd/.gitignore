@@ -18,3 +18,7 @@ venv/
 # IDE
 .vscode/
 .idea/
+
+# Local demo import progress (no credentials) and generated preview
+.demo-imports/
+demo/showcase.json
