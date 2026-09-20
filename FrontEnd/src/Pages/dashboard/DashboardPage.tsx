@@ -257,12 +257,7 @@ function ArrowIcon() {
 
 
 function TennisBall() {
-  return (
-    <div className="dashboard-tennis-ball">
-      <span className="dashboard-ball-line dashboard-ball-line-left" />
-      <span className="dashboard-ball-line dashboard-ball-line-right" />
-    </div>
-  )
+  return <div className="dashboard-tennis-ball" />
 }
 
 
@@ -1399,10 +1394,6 @@ export function DashboardPage() {
                   accent="var(--dashboard-green)"
                   label="Win rate"
                 />
-
-                <strong className="dashboard-win-rate-percent">
-                  {overallWinRate}%
-                </strong>
               </div>
 
               <small>

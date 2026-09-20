@@ -141,3 +141,18 @@ button {
   -webkit-mask-image: url(/help.png);
   mask-image: url(/help.png);
 }
+
+.app-icon-handedness-left {
+  -webkit-mask-image: url(/handedness-left.png);
+  mask-image: url(/handedness-left.png);
+}
+
+/* The source art for left/right both point the same way (they differ only
+   in the thumb), so a Right icon next to a Left one read as identical at a
+   glance -- mirroring right.png here is what actually makes the two read as
+   opposite hands, while still using right.png as the source image. */
+.app-icon-handedness-right {
+  -webkit-mask-image: url(/handedness-right.png);
+  mask-image: url(/handedness-right.png);
+  transform: scaleX(-1);
+}

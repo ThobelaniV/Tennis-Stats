@@ -494,10 +494,7 @@ export function Sidebar() {
 
         <div className="mp-sidebar-brand">
 
-          <div className="mp-tennis-logo">
-            <span className="mp-tennis-logo-line mp-tennis-logo-line-left" />
-            <span className="mp-tennis-logo-line mp-tennis-logo-line-right" />
-          </div>
+          <div className="mp-tennis-logo" />
 
           <div className="mp-brand-copy">
 
@@ -606,34 +603,6 @@ export function Sidebar() {
           </NavLink>
 
         </nav>
-
-
-        <div className="mp-sidebar-player-art">
-
-          <div className="mp-player-silhouette">
-
-            <div className="mp-player-head" />
-
-            <div className="mp-player-body" />
-
-            <div className="mp-player-racket">
-              <div className="mp-racket-head" />
-              <div className="mp-racket-handle" />
-            </div>
-
-          </div>
-
-          <span className="mp-player-message">
-            Better
-            <br />
-            Players
-            <br />
-            Brighter
-            <br />
-            Journeys
-          </span>
-
-        </div>
 
 
         <div className="mp-sidebar-bottom">

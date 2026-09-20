@@ -276,7 +276,7 @@
 
 .players-main-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(330px, 0.95fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
@@ -770,28 +770,11 @@
   flex: 0 0 39px;
   overflow: hidden;
   border-radius: 50%;
-  background: #b9f43b;
-  box-shadow:
-    inset -7px -5px 10px rgba(55, 106, 12, 0.22),
-    0 4px 10px rgba(0, 0, 0, 0.14);
-}
-
-.players-tennis-ball span {
-  position: absolute;
-  width: 34px;
-  height: 48px;
-  border: 2px solid rgba(255, 255, 255, 0.76);
-  border-radius: 50%;
-}
-
-.players-tennis-ball span:first-child {
-  left: -25px;
-  top: -5px;
-}
-
-.players-tennis-ball span:last-child {
-  right: -25px;
-  top: -5px;
+  background-image: url("/tennisball-cutout.png");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
 }
 
 .players-banner-court {
@@ -1665,12 +1648,6 @@
    ========================================================= */
 
 @media (max-width: 1250px) {
-  .players-main-layout {
-    grid-template-columns:
-      minmax(0, 1.5fr)
-      minmax(310px, 0.9fr);
-  }
-
   .featured-player-photo {
     height: 190px;
   }

@@ -475,11 +475,11 @@ export function PlayerAnalyticsPage() {
             type="button"
             className="btn-ghost"
             onClick={() => {
-              setIsEditingProfile((current) => !current)
+              setIsEditingProfile(true)
               setProfileError('')
             }}
           >
-            {isEditingProfile ? 'Cancel' : 'Edit profile'}
+            Edit profile
           </button>
 
           <Link className="btn-ghost" to="/players">
@@ -660,97 +660,23 @@ export function PlayerAnalyticsPage() {
               <div className="player-photo player-photo--fallback">{initials(fullName(player))}</div>
             )}
 
-            {isEditingProfile ? (
-              <form className="player-profile-edit-form" onSubmit={saveProfile}>
-                <div className="player-profile-edit-header">
-                  <h2>Edit profile</h2>
-                </div>
+            <div className="player-profile-info">
+              <h2>{fullName(player)}</h2>
+              <p className="player-profile-sub">On your roster</p>
 
-                <div className="photo-picker-field">
-                  <label htmlFor="edit-player-photo">Picture</label>
-
-                  <label className="photo-picker">
-                    {profileForm.photo ? (
-                      <img className="photo-picker-preview" src={profileForm.photo} alt="Player preview" />
-                    ) : (
-                      <span className="photo-picker-placeholder">+</span>
-                    )}
-
-                    <input id="edit-player-photo" type="file" accept="image/*" onChange={handleProfilePhotoChange} />
-                  </label>
-                </div>
-
-                <div className="player-profile-edit-grid">
-                  <div className="form-field">
-                    <label htmlFor="edit-player-name">Name</label>
-                    <input id="edit-player-name" value={profileForm.name} onChange={updateProfileField('name')} required />
-                  </div>
-
-                  <div className="form-field">
-                    <label htmlFor="edit-player-surname">Surname</label>
-                    <input id="edit-player-surname" value={profileForm.surname} onChange={updateProfileField('surname')} required />
-                  </div>
-
-                  <div className="form-field">
-                    <label htmlFor="edit-player-age">Age</label>
-                    <input id="edit-player-age" type="number" min={1} value={profileForm.age} onChange={updateProfileField('age')} required />
-                  </div>
-
-                  <div className="form-field">
-                    <label htmlFor="edit-player-handedness">Handedness</label>
-                    <select id="edit-player-handedness" value={profileForm.handedness} onChange={updateProfileField('handedness')}>
-                      <option value="">Select handedness</option>
-                      <option value="Right">Right-handed</option>
-                      <option value="Left">Left-handed</option>
-                    </select>
-                  </div>
-
-                  <div className="form-field">
-                    <label htmlFor="edit-player-sex">Sex</label>
-                    <select id="edit-player-sex" value={profileForm.sex} onChange={updateProfileField('sex')}>
-                      <option value="">Select</option>
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
-                    </select>
-                  </div>
-
-                  <div className="form-field">
-                    <label htmlFor="edit-player-height">Height (cm)</label>
-                    <input id="edit-player-height" type="number" min={1} value={profileForm.height} onChange={updateProfileField('height')} />
-                  </div>
-                </div>
-
-                {profileError && <p className="error-message">{profileError}</p>}
-
-                <div className="player-profile-edit-actions">
-                  <button type="submit" className="btn-primary" disabled={profileSaving}>
-                    {profileSaving ? 'Saving...' : 'Save changes'}
-                  </button>
-
-                  <button type="button" className="btn-ghost" onClick={() => setIsEditingProfile(false)}>
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <div className="player-profile-info">
-                <h2>{fullName(player)}</h2>
-                <p className="player-profile-sub">On your roster</p>
-
-                {attributes.length > 0 ? (
-                  <dl className="player-attrs">
-                    {attributes.map((attr) => (
-                      <div key={attr.label}>
-                        <dt>{attr.label}</dt>
-                        <dd>{attr.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                ) : (
-                  <p className="empty-state">No profile details captured yet.</p>
-                )}
-              </div>
-            )}
+              {attributes.length > 0 ? (
+                <dl className="player-attrs">
+                  {attributes.map((attr) => (
+                    <div key={attr.label}>
+                      <dt>{attr.label}</dt>
+                      <dd>{attr.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <p className="empty-state">No profile details captured yet.</p>
+              )}
+            </div>
           </Card>
 
           <button type="button" className="pa-calendar-launcher" onClick={() => setCalendarOpen(true)}>
@@ -821,6 +747,107 @@ export function PlayerAnalyticsPage() {
                 </span>
               ))}
             </div>
+          </div>
+        </div>
+      )}
+
+      {isEditingProfile && (
+        <div className="player-modal-backdrop" onMouseDown={() => setIsEditingProfile(false)}>
+          <div className="player-modal" onMouseDown={(event) => event.stopPropagation()}>
+            <div className="player-modal-header">
+              <div>
+                <span>MATCHPOINT ROSTER</span>
+                <h2>Edit Player</h2>
+                <p>Update player profile information.</p>
+              </div>
+
+              <button
+                type="button"
+                className="player-modal-close"
+                onClick={() => setIsEditingProfile(false)}
+              >
+                ×
+              </button>
+            </div>
+
+            <form className="player-production-form" onSubmit={saveProfile}>
+              <div className="player-form-photo-row">
+                <label className="production-photo-picker" htmlFor="edit-player-photo">
+                  {profileForm.photo ? (
+                    <img src={profileForm.photo} alt="Player preview" />
+                  ) : (
+                    <span>+</span>
+                  )}
+
+                  <input id="edit-player-photo" type="file" accept="image/*" onChange={handleProfilePhotoChange} />
+                </label>
+
+                <div>
+                  <strong>Player Photo</strong>
+                  <p>Add a clear player image.</p>
+                  <label className="production-upload-button" htmlFor="edit-player-photo">
+                    Choose Photo
+                  </label>
+                </div>
+              </div>
+
+              <div className="player-form-grid">
+                <label>
+                  <span>First Name</span>
+                  <input value={profileForm.name} onChange={updateProfileField('name')} placeholder="First name" required />
+                </label>
+
+                <label>
+                  <span>Last Name</span>
+                  <input value={profileForm.surname} onChange={updateProfileField('surname')} placeholder="Surname" required />
+                </label>
+
+                <label>
+                  <span>Age</span>
+                  <input type="number" min={1} value={profileForm.age} onChange={updateProfileField('age')} placeholder="Age" required />
+                </label>
+
+                <label>
+                  <span>Height (cm)</span>
+                  <input type="number" min={1} value={profileForm.height} onChange={updateProfileField('height')} placeholder="e.g. 183" />
+                </label>
+
+                <label>
+                  <span>Handedness</span>
+                  <select value={profileForm.handedness} onChange={updateProfileField('handedness')}>
+                    <option value="">Select</option>
+                    <option value="Right">Right-handed</option>
+                    <option value="Left">Left-handed</option>
+                  </select>
+                </label>
+
+                <label>
+                  <span>Sex</span>
+                  <select value={profileForm.sex} onChange={updateProfileField('sex')}>
+                    <option value="">Select</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                </label>
+              </div>
+
+              {profileError && <div className="player-modal-error">{profileError}</div>}
+
+              <div className="player-modal-actions">
+                <button
+                  type="button"
+                  className="player-modal-cancel"
+                  onClick={() => setIsEditingProfile(false)}
+                  disabled={profileSaving}
+                >
+                  Cancel
+                </button>
+
+                <button type="submit" className="player-modal-save" disabled={profileSaving}>
+                  {profileSaving ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

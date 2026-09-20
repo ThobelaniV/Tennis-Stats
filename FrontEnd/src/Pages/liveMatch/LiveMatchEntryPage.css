@@ -1,0 +1,62 @@
+/* Action links on the Live Match picker -- same button recipe as the rest
+   of the app (.cn-primary / neutral button), just applied to <Link>
+   elements instead of <button>, since these are page navigations. */
+
+.coach-notes-page .lme-scoring-link,
+.coach-notes-page .lme-primary-link,
+.coach-notes-page .lme-ghost-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 9px 13px;
+
+  border: 1px solid;
+  border-radius: 7px;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  text-decoration: none;
+
+  cursor: pointer;
+
+  transition: border-color 0.15s ease, filter 0.15s ease;
+}
+
+.coach-notes-page .lme-scoring-link,
+.coach-notes-page .lme-primary-link {
+  color: #14270e;
+  background: linear-gradient(135deg, #a4eb67, #79d83f);
+  border-color: #94e65a;
+}
+
+.coach-notes-page .lme-scoring-link:hover,
+.coach-notes-page .lme-primary-link:hover {
+  filter: brightness(1.05);
+}
+
+.coach-notes-page .lme-ghost-link {
+  color: #e7eff5;
+  background: #1b3041;
+  border-color: #354d60;
+}
+
+.coach-notes-page .lme-ghost-link:hover {
+  border-color: #9be361;
+}
+
+:root[data-theme="light"] .coach-notes-page .lme-scoring-link,
+:root[data-theme="light"] .coach-notes-page .lme-primary-link {
+  color: #0b3d24;
+}
+
+:root[data-theme="light"] .coach-notes-page .lme-ghost-link {
+  border-color: rgba(30, 60, 90, 0.16);
+  background: #f2f4f8;
+  color: #16222e;
+}
+
+:root[data-theme="light"] .coach-notes-page .lme-ghost-link:hover {
+  border-color: #1a9e57;
+}

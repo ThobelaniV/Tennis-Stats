@@ -27,6 +27,8 @@
   --orange: #ff9b45;
   --purple: #aa68ff;
 
+  color-scheme: dark;
+
   width: 100%;
   min-height: 100vh;
 
@@ -246,6 +248,15 @@
   font-weight: 700;
 
   cursor: pointer;
+}
+
+/* The trigger blends into the pill via a transparent background, but the
+   native dropdown list is a separate overlay -- give it an explicit,
+   theme-matched background and a contrasting text colour of its own so it
+   doesn't fall back to the browser's default light popup. */
+.analytics-header-filter .filter-group select option {
+  background: var(--panel);
+  color: var(--text);
 }
 
 
@@ -1083,7 +1094,7 @@
   position: relative;
 
   width: 100%;
-  max-width: 320px;
+  max-width: 560px;
 
   margin: 20px auto 8px;
 }
@@ -1142,7 +1153,7 @@
 
   color: var(--muted);
 
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -1151,8 +1162,8 @@
   align-items: center;
   justify-content: center;
 
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
 .radar-label-symbol img {
@@ -1165,7 +1176,7 @@
 .radar-label-value {
   color: var(--purple);
 
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 800;
 }
 
@@ -1836,6 +1847,8 @@ body,
 }
 
 :root[data-theme="light"] .analytics-page {
+  color-scheme: light;
+
   --bg: #f4f6fa;
   --bg-deep: #eef1f6;
   --panel: #ffffff;

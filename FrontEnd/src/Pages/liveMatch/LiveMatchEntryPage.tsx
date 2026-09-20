@@ -5,6 +5,7 @@ import { useData } from '../../context/DataContext'
 import { fullName } from '../../utils/playerName'
 import { FirstVisitTutorial } from '../../Components/common/FirstVisitTutorial'
 import '../notes/CoachNotesPage.css'
+import './LiveMatchEntryPage.css'
 
 export default function LiveMatchEntryPage() {
   const { getPlayer } = useData()
@@ -42,9 +43,9 @@ export default function LiveMatchEntryPage() {
       <h2>{live.length ? 'Resume a live match' : upcoming.length ? 'Choose an upcoming match' : 'No matches ready to score'}</h2>
       {choices.length ? <div className="cn-table-scroll"><table><thead><tr><th>Player</th><th>Opponent</th><th>Date</th><th>Action</th></tr></thead><tbody>{choices.map(match => {
         const player = getPlayer(String(match.player_id))
-        return <tr key={match.id}><td>{player ? fullName(player) : `Player #${match.player_id}`}</td><td>{match.opponent_name}</td><td>{match.match_date || 'Not scheduled'}</td><td><Link to={`/match/${match.id}/live`}>{live.length ? 'Resume scoring' : 'Open scoring'}</Link></td></tr>
+        return <tr key={match.id}><td>{player ? fullName(player) : `Player #${match.player_id}`}</td><td>{match.opponent_name}</td><td>{match.match_date || 'Not scheduled'}</td><td><Link className="lme-scoring-link" to={`/match/${match.id}/live`}>{live.length ? 'Resume scoring' : 'Open scoring'}</Link></td></tr>
       })}</tbody></table></div> : <p>Create a match before recording points.</p>}
-      <div className="cn-actions"><Link to="/create-match">Create match</Link><Link to="/matches">View all matches</Link></div>
+      <div className="cn-actions"><Link className="lme-primary-link" to="/create-match">Create match</Link><Link className="lme-ghost-link" to="/matches">View all matches</Link></div>
     </section>}
   </div>
 }

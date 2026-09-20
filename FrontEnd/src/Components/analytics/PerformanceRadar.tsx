@@ -22,13 +22,15 @@ type PerformanceRadarProps = {
 
 // Sized so the label ring (LABEL_RADIUS) sits well inside the SIZE box even
 // without extra card padding -- the labels are absolutely positioned, so
-// they don't grow the card themselves, and the previous, larger radius let
-// the bottom label ("Consistency", straight down) render past the card's
-// edge into whatever came after it.
+// they don't grow the card themselves, and the card clips overflow, so a
+// label whose point sits too close to the edge gets its text cut off. 110
+// is as far out as LABEL_RADIUS can go before that happens (confirmed by
+// testing) -- so it's left fixed, and only RADIUS (the plotted shape/rings)
+// grows, tightening the gap between the two instead of pushing both out.
 const SIZE = 260;
 const CENTER = SIZE / 2;
-const RADIUS = 80;
-const LABEL_RADIUS = RADIUS + 30;
+const RADIUS = 92;
+const LABEL_RADIUS = 110;
 const RINGS = [25, 50, 75, 100];
 
 // Axis index 0 starts straight up, the rest go clockwise around the circle.

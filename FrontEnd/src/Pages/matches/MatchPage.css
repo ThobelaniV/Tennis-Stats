@@ -3,6 +3,8 @@
 ========================================== */
 
 .matches-page {
+    color-scheme: dark;
+
     --match-bg: #06131d;
     --match-panel: #0a1b28;
     --match-panel-2: #0d2231;
@@ -1869,6 +1871,8 @@ body,
 ========================================== */
 
 :root[data-theme="light"] .matches-page {
+    color-scheme: light;
+
     --match-bg: #f4f6fa;
     --match-panel: #ffffff;
     --match-panel-2: #f7f9fb;

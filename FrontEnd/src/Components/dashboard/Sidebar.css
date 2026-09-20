@@ -69,42 +69,13 @@
 
   border-radius: 50%;
 
-  background:
-    linear-gradient(
-      145deg,
-      #dfff42 0%,
-      #8cf44c 55%,
-      #58dd59 100%
-    );
+  background-image: url("/tennisball-cutout.png");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
 
   box-shadow:
     0 0 18px rgba(134, 255, 73, 0.18);
-}
-
-
-.mp-tennis-logo-line {
-  position: absolute;
-
-  top: -4px;
-
-  width: 15px;
-  height: 42px;
-
-  border: 2px solid #0b2730;
-  border-top-color: transparent;
-  border-bottom-color: transparent;
-
-  border-radius: 50%;
-}
-
-
-.mp-tennis-logo-line-left {
-  left: -6px;
-}
-
-
-.mp-tennis-logo-line-right {
-  right: -6px;
 }
 
 
@@ -257,162 +228,11 @@
 }
 
 
-.mp-sidebar-player-art {
-  position: relative;
-
-  flex: 1;
-
-  min-height: 110px;
-
-  overflow: hidden;
-
-  pointer-events: none;
-}
-
-
-.mp-player-silhouette {
-  position: absolute;
-
-  left: -15px;
-  bottom: -32px;
-
-  width: 185px;
-  height: 260px;
-
-  opacity: 0.3;
-}
-
-
-.mp-player-head {
-  position: absolute;
-
-  left: 72px;
-  top: 20px;
-
-  width: 48px;
-  height: 57px;
-
-  border-radius:
-    55% 45% 46% 54% /
-    42% 48% 52% 58%;
-
-  background:
-    linear-gradient(
-      145deg,
-      #142e3d,
-      #06111a
-    );
-
-  transform: rotate(-8deg);
-
-  box-shadow:
-    -9px -4px 0 -3px #122a38,
-    7px -7px 0 -5px #142e3d;
-}
-
-
-.mp-player-body {
-  position: absolute;
-
-  left: 38px;
-  top: 72px;
-
-  width: 120px;
-  height: 170px;
-
-  border-radius:
-    50% 50% 15% 15% /
-    22% 22% 8% 8%;
-
-  background:
-    linear-gradient(
-      150deg,
-      #173748 0%,
-      #0a1d29 48%,
-      #06111a 100%
-    );
-
-  transform:
-    rotate(8deg)
-    skewX(-5deg);
-}
-
-
-.mp-player-racket {
-  position: absolute;
-
-  left: 0;
-  top: 92px;
-
-  width: 85px;
-  height: 140px;
-
-  transform: rotate(18deg);
-}
-
-
-.mp-racket-head {
-  width: 64px;
-  height: 91px;
-
-  border: 4px solid #1b3d50;
-  border-radius: 50%;
-
-  background:
-    repeating-linear-gradient(
-      90deg,
-      transparent 0 8px,
-      rgba(30, 67, 84, 0.8) 8px 9px
-    ),
-    repeating-linear-gradient(
-      0deg,
-      transparent 0 8px,
-      rgba(30, 67, 84, 0.7) 8px 9px
-    );
-}
-
-
-.mp-racket-handle {
-  position: absolute;
-
-  left: 53px;
-  top: 78px;
-
-  width: 8px;
-  height: 67px;
-
-  border-radius: 4px;
-
-  background: #183647;
-
-  transform: rotate(-25deg);
-  transform-origin: top;
-}
-
-
-.mp-player-message {
-  position: absolute;
-
-  left: 58px;
-  bottom: 50px;
-
-  color: rgba(163, 187, 201, 0.52);
-
-  font-family:
-    'Segoe Print',
-    'Bradley Hand',
-    cursive;
-
-  font-size: 14px;
-  line-height: 1.25;
-
-  transform: rotate(-7deg);
-}
-
-
 .mp-sidebar-bottom {
   position: relative;
   z-index: 5;
+
+  margin-top: auto;
 
   display: flex;
   flex-direction: column;
@@ -991,16 +811,6 @@
     min-height: 36px;
   }
 
-  .mp-sidebar-player-art {
-    min-height: 70px;
-  }
-
-  .mp-player-silhouette {
-    transform:
-      scale(0.82);
-    transform-origin:
-      bottom left;
-  }
 }
 
 
@@ -1025,7 +835,6 @@
 
   .mp-brand-copy,
   .mp-nav-item > span:last-child,
-  .mp-sidebar-player-art,
   .mp-sidebar-utility span,
   .mp-profile-copy,
   .mp-profile-chevron {
@@ -1169,39 +978,6 @@
 
 :root[data-theme="light"] .mp-nav-item-active .mp-nav-icon {
   color: #0f7a44;
-}
-
-:root[data-theme="light"] .mp-player-silhouette {
-  opacity: 0.16;
-}
-
-:root[data-theme="light"] .mp-player-head,
-:root[data-theme="light"] .mp-player-body {
-  background: linear-gradient(150deg, #b9c8d4 0%, #93a7b8 100%);
-}
-
-:root[data-theme="light"] .mp-racket-head {
-  border-color: #b9c8d4;
-
-  background:
-    repeating-linear-gradient(
-      90deg,
-      transparent 0 8px,
-      rgba(147, 167, 184, 0.8) 8px 9px
-    ),
-    repeating-linear-gradient(
-      0deg,
-      transparent 0 8px,
-      rgba(147, 167, 184, 0.7) 8px 9px
-    );
-}
-
-:root[data-theme="light"] .mp-racket-handle {
-  background: #93a7b8;
-}
-
-:root[data-theme="light"] .mp-player-message {
-  color: rgba(76, 96, 112, 0.55);
 }
 
 :root[data-theme="light"] .mp-sidebar-utility {

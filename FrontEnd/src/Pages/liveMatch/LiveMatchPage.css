@@ -70,10 +70,14 @@
 @keyframes lm-pulse { 50% { opacity:.35; } }
 .lm-pill { padding:5px 9px; border:0; background:transparent; color:#c8d3d7; font-size:12px; font-weight:700; white-space:nowrap; }
 .lm-topbar .match-controls { display:flex; gap:8px; margin:0; }
-.lm-topbar .quick-notes-button,.lm-topbar .cancel-match-button,.lm-topbar .end-match-button { min-height:36px; padding:8px 13px; border-radius:9px; font-size:12px; font-weight:800; cursor:pointer; }
+.lm-topbar .quick-notes-button,.lm-topbar .cancel-match-button,.lm-topbar .end-match-button { min-height:38px; padding:0 16px; border-radius:7px; font-size:12px; font-weight:700; cursor:pointer; transition:border-color .15s ease, background .15s ease; }
 .lm-topbar .quick-notes-button { color:#dce8e4; background:#10232d; border:1px solid var(--lm-border); }
-.lm-topbar .cancel-match-button { color:#ffb4b4; background:#18232a; border:1px solid #6b3437; }
-.lm-topbar .end-match-button { color:#fff; background:#e94c50; border:1px solid #ff6b6e; }
+.lm-topbar .quick-notes-button:hover { border-color:var(--lm-green); }
+.lm-topbar .cancel-match-button { color:#ffb4b4; background:#18232a; border:1px solid #935757; }
+.lm-topbar .cancel-match-button:hover { border-color:#d8354a; }
+.lm-topbar .end-match-button { color:#fff; background:#d8354a; border:1px solid #ef6478; }
+.lm-topbar .end-match-button:hover { filter:brightness(1.08); }
+.lm-topbar .quick-notes-button:disabled,.lm-topbar .cancel-match-button:disabled,.lm-topbar .end-match-button:disabled { cursor:not-allowed; opacity:.5; }
 
 .lm-quick-notes { position:absolute; z-index:20; top:72px; right:20px; width:min(620px,calc(100% - 40px)); padding:18px; border:1px solid var(--lm-border); border-radius:14px; background:#0d2029; box-shadow:0 24px 60px rgba(0,0,0,.45); }
 .lm-quick-notes-header { display:flex; justify-content:space-between; gap:16px; margin-bottom:14px; }
@@ -84,8 +88,12 @@
 .lm-quick-note-option { min-height:52px; padding:8px; border:1px solid var(--lm-border); border-radius:9px; background:#102630; color:#e8f0ed; font-weight:700; cursor:pointer; }
 .lm-quick-note-option:hover:not(:disabled) { border-color:var(--lm-green); color:var(--lm-green); }
 
-.lm-scoreboard { flex:0 0 auto; width:min(520px,calc(100% - 48px)); margin:8px auto 0; padding:0; }
-.lm-scoreboard .score-board,.score-board { padding:8px 12px; border:1px solid #2a4650; border-radius:10px; background:rgba(10,28,36,.95); box-shadow:0 12px 30px rgba(0,0,0,.22); }
+/* Grid-matched to .lm-arena's own column template (below) so the
+   scoreboard's middle column is always exactly as wide as .lm-mid -- the
+   "Ace/Fault/Rally Won/Rally Lost" card -- at any viewport, instead of
+   guessing a fixed px width that drifts out of sync with it. */
+.lm-scoreboard { flex:0 0 auto; width:min(1180px,calc(100% - 40px)); margin:8px auto 0; padding:0; display:grid; grid-template-columns:minmax(210px,270px) minmax(430px,1fr) minmax(210px,270px); gap:12px; }
+.lm-scoreboard .score-board,.score-board { grid-column:2; width:100%; box-sizing:border-box; padding:8px 12px; border:1px solid #2a4650; border-radius:10px; background:rgba(10,28,36,.95); box-shadow:0 12px 30px rgba(0,0,0,.22); }
 .sb-grid { display:flex; flex-direction:column; gap:2px; }
 .lm-scoreboard .sb-head,.lm-scoreboard .sb-row,.sb-head,.sb-row { display:grid; grid-template-columns:minmax(0,1fr) 52px 52px 72px; align-items:center; gap:5px; }
 .sb-head { color:#78909a; font-size:9px; font-weight:800; text-transform:uppercase; }
@@ -99,11 +107,6 @@
 .sb-serve { width:19px; height:19px; display:inline-flex; }
 .sb-serve img { width:100%; height:100%; object-fit:contain; filter:brightness(0) invert(1); }
 .sb-serve-label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
-.sb-rally-track { grid-column:1; grid-row:1; justify-self:end; position:relative; width:46%; height:100%; pointer-events:none; }
-.sb-rally-ball { position:absolute; top:50%; left:0; width:18px; height:18px; margin-top:-9px; animation:sb-rally 2.5s ease-in-out infinite; filter:drop-shadow(0 0 5px rgba(168,239,42,.6)); }
-.sb-rally-ball circle { fill:var(--lm-green); }
-.sb-rally-ball path { fill:none; stroke:#49651e; stroke-width:1.3; }
-@keyframes sb-rally { 0%,100% { left:0; transform:translateY(4px) rotate(0); } 50% { left:calc(100% - 18px); transform:translateY(-9px) rotate(240deg); } }
 
 /* "Who's serving first?" modal -- pops up immediately when a fresh
    match (no points recorded yet) opens for scoring. Same backdrop +
@@ -169,7 +172,7 @@
 .point-button.danger svg { color:#ff6969; }
 .point-button:disabled { opacity:.38; cursor:not-allowed; }
 .pb-rally-label { display:block; margin-bottom:5px; color:#8ea2aa; font-size:9px; font-weight:900; letter-spacing:.1em; text-transform:uppercase; }
-.pb-rally-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:5px; }
+.pb-rally-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; }
 .rally-length-button { width:100%; height:30px; border:1px solid #35505a; border-radius:7px; background:#102630; color:#dce6e3; font-size:10px; font-weight:800; cursor:pointer; }
 .rally-length-button:hover:not(:disabled) { border-color:var(--lm-green); }
 .rally-length-button:disabled { opacity:.35; }
@@ -202,6 +205,8 @@
 @media (max-width:980px) {
   .lm-root { overflow:auto; }
   .lm-arena { grid-template-columns:1fr; width:calc(100% - 28px); }
+  .lm-scoreboard { grid-template-columns:1fr; width:calc(100% - 28px); }
+  .lm-scoreboard .score-board,.score-board { grid-column:1; }
   .lm-id { min-height:220px; }
   .lm-id-avatar { inset:0 55% 0 0; }
   .lm-mid { order:2; min-height:390px; }
@@ -230,7 +235,7 @@
   .point-button { min-height:48px; }
 }
 
-@media (prefers-reduced-motion:reduce) { .lm-live-dot,.sb-rally-ball { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .lm-live-dot { animation:none; } }
 
 /* ==========================================
    LIGHT MODE
@@ -275,8 +280,6 @@
 :root[data-theme="light"] .sb-cell-games { background:rgba(26,158,87,.12); }
 :root[data-theme="light"] .sb-cell-points { background:rgba(30,60,90,.06); }
 :root[data-theme="light"] .sb-serve img { filter:brightness(0); }
-:root[data-theme="light"] .sb-rally-ball { filter:drop-shadow(0 0 5px rgba(26,158,87,.5)); }
-:root[data-theme="light"] .sb-rally-ball path { stroke:rgba(26,158,87,.4); }
 
 :root[data-theme="light"] .lm-id { background:linear-gradient(180deg,#ffffff 0%,#f7f9fb 100%); }
 :root[data-theme="light"] .lm-id-player { border-color:#1a9e57; box-shadow:inset 0 0 40px rgba(26,158,87,.10); }

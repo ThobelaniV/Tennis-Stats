@@ -1,4 +1,4 @@
-.opponents-page { max-width: 1600px; margin: 0 auto; padding: 40px 32px; color: #e8eff5; }
+.opponents-page { max-width: 1600px; margin: 0 auto; padding: 40px 32px; color: #e8eff5; color-scheme: dark; }
 .opponents-header, .opponents-tools, .opponents-list-heading, .opponents-actions { display: flex; align-items: center; gap: 12px; }
 .opponents-header, .opponents-list-heading { justify-content: space-between; }
 .opponents-header { margin-bottom: 30px; flex-wrap: wrap; }
@@ -48,7 +48,7 @@
 }
 
 /* LIGHT MODE */
-:root[data-theme="light"] .opponents-page { color: #16222e; }
+:root[data-theme="light"] .opponents-page { color: #16222e; color-scheme: light; }
 :root[data-theme="light"] .opponents-eyebrow { color: #1a9e57; }
 :root[data-theme="light"] .opponents-page p,
 :root[data-theme="light"] .opponents-page small { color: #5c7186; }

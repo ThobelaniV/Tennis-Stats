@@ -1,4 +1,4 @@
-.coach-notes-page { max-width: 1600px; margin: 0 auto; padding: 40px 32px; color: #e7eff5; }
+.coach-notes-page { max-width: 1600px; margin: 0 auto; padding: 40px 32px; color: #e7eff5; color-scheme: dark; }
 .cn-header, .cn-toolbar, .cn-actions, .cn-result-heading { display: flex; align-items: center; gap: 12px; }
 .cn-header, .cn-result-heading { justify-content: space-between; }
 .cn-header { margin-bottom: 28px; }
@@ -46,7 +46,7 @@
 }
 
 /* LIGHT MODE */
-:root[data-theme="light"] .coach-notes-page { color: #16222e; }
+:root[data-theme="light"] .coach-notes-page { color: #16222e; color-scheme: light; }
 :root[data-theme="light"] .cn-eyebrow { color: #1a9e57; }
 :root[data-theme="light"] .coach-notes-page p,
 :root[data-theme="light"] .coach-notes-page small { color: #5c7186; }

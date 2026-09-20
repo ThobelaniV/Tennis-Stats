@@ -1,5 +1,4 @@
 import type { PointData, Side } from "../../types";
-import { useEffect, useState } from "react";
 import {
   AceIcon,
   DoubleFaultIcon,
@@ -18,19 +17,15 @@ type PointButtonsProps = {
   side?: "left" | "right";
 };
 
-const RALLY_LENGTHS = [1, 2, 3, 4, 5, 10];
-const SHOT_TYPES = [
-  { value: "FOREHAND", label: "Forehand" },
-  { value: "BACKHAND", label: "Backhand" },
-  { value: "NET_VOLLEY", label: "Net/Volley" },
-] as const;
-const RALLY_ENDS = [
-  { value: "WINNER", label: "Winner" },
-  { value: "OPPONENT_HIT_NET", label: "Opp net" },
-  { value: "OPPONENT_HIT_OUT", label: "Opp out" },
-  { value: "PLAYER_HIT_NET", label: "Player net" },
-  { value: "PLAYER_HIT_OUT", label: "Player out" },
-] as const;
+// Each range records its midpoint as the point's rallyLength -- the closest
+// single number a coach could otherwise have tapped exactly.
+const RALLY_LENGTHS = [
+  { value: 2, label: "1-3" },
+  { value: 5, label: "4-6" },
+  { value: 8, label: "7-9" },
+  { value: 11, label: "10-12" },
+  { value: 14, label: "13+" },
+];
 
 const PointButtons = ({
   currentServer,
@@ -42,12 +37,6 @@ const PointButtons = ({
   disabled = false,
   side,
 }: PointButtonsProps) => {
-  const [shotType, setShotType] = useState<PointData['shotType']>();
-  const [rallyEnd, setRallyEnd] = useState<PointData['rallyEnd']>();
-  useEffect(() => {
-    setShotType(undefined);
-    setRallyEnd(undefined);
-  }, [pendingRally, currentServer, serveAttempt]);
   const faultLabel = serveAttempt === 1 ? "Fault" : "Double Fault";
 
   const recordAce = () => {
@@ -73,19 +62,12 @@ const PointButtons = ({
     });
   };
 
-  const chooseShotType = (shotType: "FOREHAND" | "BACKHAND" | "NET_VOLLEY") => {
-    if (disabled || !pendingRally) return;
-    setShotType(shotType);
-  };
-
   const chooseRallyLength = (length: number) => {
     if (disabled || !pendingRally) return;
     onPointRecorded({
       serveOutcome: serveAttempt === 1 ? "FIRST_SERVE" : "SECOND_SERVE",
       rallyOutcome: pendingRally,
       rallyLength: length,
-      shotType,
-      rallyEnd,
       server: currentServer,
       breakPoint: false,
     });
@@ -126,58 +108,19 @@ const PointButtons = ({
       </div>
 
       <div className="pb-rally" aria-disabled={!pendingRally}>
-        <span className="pb-rally-label">Shot + rally end</span>
-        <div className="pb-rally-grid pb-shot-grid">
-          {SHOT_TYPES.map((shot) => (
-            <button
-              key={shot.value}
-              type="button"
-              className={`rally-length-button${shotType === shot.value ? ' selected' : ''}`}
-              aria-pressed={shotType === shot.value}
-              onClick={() => chooseShotType(shot.value)}
-              disabled={disabled || !pendingRally}
-            >
-              {shot.label}
-            </button>
-          ))}
-        </div>
-        <div className="pb-rally-grid pb-end-grid">
-          {RALLY_ENDS.map((end) => (
-            <button
-              key={end.value}
-              type="button"
-              className={`rally-length-button${rallyEnd === end.value ? ' selected' : ''}`}
-              aria-pressed={rallyEnd === end.value}
-              onClick={() => {
-                if (disabled || !pendingRally) return;
-                setRallyEnd(end.value);
-              }}
-              disabled={disabled || !pendingRally}
-            >
-              {end.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="pb-rally" aria-disabled={!pendingRally}>
         <span className="pb-rally-label">Rally length</span>
         <div className="pb-rally-grid">
-          {RALLY_LENGTHS.map((length) => {
-            const label = length === 5 ? "5+" : length === 10 ? "10+" : String(length);
-
-            return (
-              <button
-                key={length}
-                type="button"
-                className="rally-length-button"
-                onClick={() => chooseRallyLength(length)}
-                disabled={disabled || !pendingRally}
-              >
-                {label}
-              </button>
-            );
-          })}
+          {RALLY_LENGTHS.map((range) => (
+            <button
+              key={range.label}
+              type="button"
+              className="rally-length-button"
+              onClick={() => chooseRallyLength(range.value)}
+              disabled={disabled || !pendingRally}
+            >
+              {range.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -185,7 +128,7 @@ const PointButtons = ({
         {disabled
           ? "Saving score…"
           : pendingRally
-            ? "Optionally select the shot and ending, then tap rally length to record the point"
+            ? "Tap the rally length to record the point"
             : serveAttempt === 2
               ? "First-serve fault — second serve"
               : "Tap what happened on the point"}

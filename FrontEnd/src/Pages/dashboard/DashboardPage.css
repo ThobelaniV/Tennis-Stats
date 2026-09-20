@@ -774,57 +774,14 @@
 
   border-radius: 50%;
 
-  background:
-    radial-gradient(
-      circle at 33% 25%,
-      #e7ff70 0%,
-      #b9ee47 32%,
-      #84ca32 67%,
-      #4d8b22 100%
-    );
+  background-image: url("/tennisball-cutout.png");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
 
   box-shadow:
-    inset -15px -18px 25px
-    rgba(28, 74, 16, 0.28),
-    inset 8px 7px 18px
-    rgba(255, 255, 185, 0.22),
     0 18px 24px
     rgba(0, 0, 0, 0.3);
-
-  transform:
-    rotate(-15deg);
-}
-
-
-.dashboard-ball-line {
-  position: absolute;
-
-  top: -10%;
-
-  width: 39px;
-  height: 120%;
-
-  border:
-    3px solid
-    rgba(244, 255, 211, 0.7);
-
-  border-top-color:
-    transparent;
-
-  border-bottom-color:
-    transparent;
-
-  border-radius: 50%;
-}
-
-
-.dashboard-ball-line-left {
-  left: -16px;
-}
-
-
-.dashboard-ball-line-right {
-  right: -16px;
 }
 
 
@@ -1217,11 +1174,6 @@
 
   font-size: 15px;
   line-height: 1;
-}
-
-
-.mp-kpi-green .dashboard-win-rate-percent {
-  font-size: 11px;
 }
 
 
@@ -2798,9 +2750,9 @@
   background: rgba(20, 90, 60, 0.12);
 }
 
-/* .dashboard-tennis-ball, .dashboard-ball-line and .mp-hero-ball-shadow are
-   left untouched -- the ball is a self-contained illustration with its own
-   intrinsic colors and stays identical in both themes. */
+/* .dashboard-tennis-ball and .mp-hero-ball-shadow are left untouched -- the
+   ball is a real photo with its own intrinsic colors and stays identical in
+   both themes. */
 
 :root[data-theme="light"] .mp-daily-quote {
   border-color: rgba(30, 60, 90, 0.1);

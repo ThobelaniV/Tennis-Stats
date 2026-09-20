@@ -50,33 +50,272 @@
   font-size: 22px;
 }
 
-.player-profile-edit-form {
-  width: 100%;
+
+/* ==========================================
+   EDIT PLAYER MODAL
+   Byte-for-byte the same recipe as the Players
+   page's Add/Edit Player modal (.player-modal*),
+   scoped here so both look identical.
+========================================== */
+
+.pa-page .player-modal-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(1, 8, 13, 0.76);
+  backdrop-filter: blur(5px);
 }
 
-.player-profile-edit-header h2 {
-  margin: 0;
+.pa-page .player-modal {
+  width: min(650px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border: 1px solid #1c3a4c;
+  border-radius: 12px;
+  background: #091a26;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.48);
+}
+
+.pa-page .player-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid #173141;
+}
+
+.pa-page .player-modal-header > div > span {
+  color: #26df78;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.pa-page .player-modal-header h2 {
+  margin: 6px 0 3px;
+  color: #f2f7fa;
   font-size: 22px;
 }
 
-.player-profile-edit-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+.pa-page .player-modal-header p {
+  margin: 0;
+  color: #788d9a;
+  font-size: 11px;
 }
 
-.player-profile-edit-actions {
+.pa-page .player-modal-close {
+  width: 31px;
+  height: 31px;
+  border: 1px solid #1a394a;
+  border-radius: 6px;
+  background: #0c2130;
+  color: #91a3ae;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.pa-page .player-modal-close:hover {
+  border-color: #2ce37d;
+  color: #2ce37d;
+}
+
+.pa-page .player-production-form {
+  padding: 22px 24px 24px;
+}
+
+.pa-page .player-form-photo-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 22px;
 }
 
-@media (max-width: 700px) {
-  .player-profile-edit-grid {
+.pa-page .production-photo-picker {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  flex: 0 0 78px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px dashed #355366;
+  border-radius: 10px;
+  background: #0c2230;
+  color: #8299a7;
+  font-size: 27px;
+  cursor: pointer;
+}
+
+.pa-page .production-photo-picker:hover {
+  border-color: #27e47b;
+}
+
+.pa-page .production-photo-picker img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pa-page .production-photo-picker input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pa-page .player-form-photo-row > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.pa-page .player-form-photo-row strong {
+  color: #dbe5eb;
+  font-size: 12px;
+}
+
+.pa-page .player-form-photo-row p {
+  margin: 4px 0 8px;
+  color: #738995;
+  font-size: 10px;
+}
+
+.pa-page .production-upload-button {
+  padding: 6px 10px;
+  border: 1px solid #25523d;
+  border-radius: 5px;
+  background: rgba(27, 218, 108, 0.06);
+  color: #29df79;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pa-page .player-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.pa-page .player-form-grid label {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.pa-page .player-form-grid label > span {
+  color: #95a7b2;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.pa-page .player-form-grid input,
+.pa-page .player-form-grid select {
+  width: 100%;
+  height: 39px;
+  box-sizing: border-box;
+  padding: 0 11px;
+  border: 1px solid #1c394a;
+  border-radius: 6px;
+  outline: none;
+  background: #071722;
+  color: #dbe5eb;
+  font: inherit;
+  font-size: 11px;
+  transition: border-color 0.15s ease;
+}
+
+.pa-page .player-form-grid input:focus,
+.pa-page .player-form-grid select:focus {
+  border-color: #24df78;
+}
+
+.pa-page .player-form-grid input::placeholder {
+  color: #536a78;
+}
+
+.pa-page .player-modal-error {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 86, 86, 0.28);
+  border-radius: 6px;
+  background: rgba(255, 67, 67, 0.07);
+  color: #ff8b8b;
+  font-size: 10px;
+}
+
+.pa-page .player-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #173040;
+}
+
+.pa-page .player-modal-actions button {
+  min-height: 36px;
+  padding: 0 15px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.pa-page .player-modal-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pa-page .player-modal-cancel {
+  border: 1px solid #254151;
+  background: #0b1e2a;
+  color: #879aa6;
+}
+
+.pa-page .player-modal-save {
+  border: 1px solid #34ec86;
+  background: #20e477;
+  color: #04130a;
+}
+
+.pa-page .player-modal::-webkit-scrollbar {
+  width: 7px;
+}
+
+.pa-page .player-modal::-webkit-scrollbar-track {
+  background: #07151f;
+}
+
+.pa-page .player-modal::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #1c3949;
+}
+
+@media (max-width: 560px) {
+  .pa-page .player-modal-backdrop {
+    padding: 10px;
+  }
+
+  .pa-page .player-modal-header,
+  .pa-page .player-production-form {
+    padding-left: 17px;
+    padding-right: 17px;
+  }
+
+  .pa-page .player-form-photo-row {
+    align-items: flex-start;
+  }
+
+  .pa-page .player-form-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -116,7 +355,6 @@
 .player-attr-handedness {
   display: inline-flex;
   align-items: center;
-  color: var(--color-text);
 }
 
 @media (max-width: 480px) {
@@ -248,6 +486,8 @@
    blue/green/purple/yellow KPI badge rotation. Leans on .app-content
    (AppShell.css) for the dark canvas itself rather than painting its own. */
 .pa-page {
+  color-scheme: dark;
+
   --player-bg: #071521;
   --player-panel: #0b1c29;
   --player-panel-light: #0e2231;
@@ -345,8 +585,7 @@
   color: #04150c;
 }
 
-.pa-page .player-profile-info h2,
-.pa-page .player-profile-edit-header h2 {
+.pa-page .player-profile-info h2 {
   color: var(--player-text);
 }
 
@@ -473,7 +712,7 @@
 .pa-page .radar-wrap {
   position: relative;
   width: 100%;
-  max-width: 260px;
+  max-width: 560px;
   margin: 12px auto 0;
 }
 
@@ -527,7 +766,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--player-muted);
 }
@@ -536,8 +775,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
 .pa-page .radar-label-symbol img {
@@ -547,7 +786,7 @@
 }
 
 .pa-page .radar-label-value {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 800;
   color: var(--player-purple);
 }
@@ -762,15 +1001,6 @@
 .pa-page .pa-identity-card .player-attrs {
   text-align: left;
   width: 100%;
-}
-
-.pa-page .pa-identity-card .player-profile-edit-form {
-  text-align: left;
-  width: 100%;
-}
-
-.pa-page .pa-identity-card .player-profile-edit-grid {
-  grid-template-columns: 1fr;
 }
 
 /* ==========================================
@@ -1051,6 +1281,8 @@
 ========================================== */
 
 :root[data-theme="light"] .pa-page {
+  color-scheme: light;
+
   --player-text: #16222e;
   --player-muted: #5c7186;
   --player-green: #1a9e57;
@@ -1112,7 +1344,6 @@
 }
 
 :root[data-theme="light"] .pa-page .player-profile-info h2,
-:root[data-theme="light"] .pa-page .player-profile-edit-header h2,
 :root[data-theme="light"] .pa-page .analytics-card h2 {
   color: #16222e;
 }
@@ -1178,6 +1409,109 @@
   color: #16222e;
   background: linear-gradient(145deg, #ffffff, #f7f9fb);
   box-shadow: 0 30px 90px rgba(20, 40, 60, 0.18);
+}
+
+:root[data-theme="light"] .pa-page .player-modal-backdrop {
+  background: rgba(60, 75, 90, 0.35);
+}
+
+:root[data-theme="light"] .pa-page .player-modal {
+  border-color: rgba(30, 60, 90, 0.12);
+  background: linear-gradient(145deg, #ffffff, #f7f9fb);
+  box-shadow: 0 28px 90px rgba(20, 40, 60, 0.18);
+}
+
+:root[data-theme="light"] .pa-page .player-modal-header {
+  border-bottom-color: rgba(30, 60, 90, 0.12);
+}
+
+:root[data-theme="light"] .pa-page .player-modal-header > div > span {
+  color: #1a9e57;
+}
+
+:root[data-theme="light"] .pa-page .player-modal-header h2 {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .pa-page .player-modal-header p {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .pa-page .player-modal-close {
+  border-color: rgba(30, 60, 90, 0.14);
+  background: rgba(20, 60, 40, 0.04);
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .pa-page .player-modal-close:hover {
+  border-color: #1a9e57;
+  color: #1a9e57;
+}
+
+:root[data-theme="light"] .pa-page .production-photo-picker {
+  border-color: rgba(30, 60, 90, 0.3);
+  background: #f7f9fb;
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .pa-page .production-photo-picker:hover {
+  border-color: #1a9e57;
+}
+
+:root[data-theme="light"] .pa-page .player-form-photo-row strong {
+  color: #16222e;
+}
+
+:root[data-theme="light"] .pa-page .player-form-photo-row p {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .pa-page .production-upload-button {
+  border-color: rgba(26, 158, 87, 0.4);
+  background: rgba(26, 158, 87, 0.08);
+  color: #1a9e57;
+}
+
+:root[data-theme="light"] .pa-page .player-form-grid label > span {
+  color: #5c7186;
+}
+
+:root[data-theme="light"] .pa-page .player-form-grid input,
+:root[data-theme="light"] .pa-page .player-form-grid select {
+  border-color: rgba(30, 60, 90, 0.16);
+  background: #ffffff;
+  color: #16222e;
+}
+
+:root[data-theme="light"] .pa-page .player-form-grid input:focus,
+:root[data-theme="light"] .pa-page .player-form-grid select:focus {
+  border-color: #1a9e57;
+}
+
+:root[data-theme="light"] .pa-page .player-form-grid input::placeholder {
+  color: #8a9aa8;
+}
+
+:root[data-theme="light"] .pa-page .player-modal-error {
+  border-color: rgba(216, 53, 74, 0.32);
+  background: rgba(216, 53, 74, 0.08);
+  color: #b3273c;
+}
+
+:root[data-theme="light"] .pa-page .player-modal-actions {
+  border-top-color: rgba(30, 60, 90, 0.12);
+}
+
+:root[data-theme="light"] .pa-page .player-modal-cancel {
+  border-color: rgba(30, 60, 90, 0.16);
+  background: #f2f4f8;
+  color: #4c6070;
+}
+
+:root[data-theme="light"] .pa-page .player-modal-save {
+  border-color: #1a9e57;
+  background: #1a9e57;
+  color: #ffffff;
 }
 
 :root[data-theme="light"] .pa-page .pa-calendar-modal-header h3,
